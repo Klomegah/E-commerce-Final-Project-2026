@@ -1,0 +1,66 @@
+<?php
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../classes/BehindClass.php';
+
+require_admin();
+
+$model = new BehindClass();
+$op = $_POST['op'] ?? 'save';
+$fromWriter = !empty($_POST['from_writer']);
+$back = BASE_URL . 'views/admin/behind.php';
+
+if ($op === 'delete') {
+    $model->delete((int) ($_POST['behind_id'] ?? 0));
+    ask_form_success($back, 'Story removed.');
+}
+
+$id = (int) ($_POST['behind_id'] ?? 0);
+$title = trim($_POST['title'] ?? '');
+$writerBack = BASE_URL . 'views/admin/behind_write.php' . ($id ? '?id=' . $id : '');
+if ($title === '') {
+    ask_form_error('Give the story a title.', [], $fromWriter ? $writerBack : ($back . ($id ? '?edit=' . $id : '')));
+}
+
+$body = (string) ($_POST['body_html'] ?? '');
+/* Allow basic rich text from the editor; strip scripts. */
+$body = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $body);
+
+$links = [];
+foreach ((array) ($_POST['links'] ?? []) as $row) {
+    $label = trim($row['label'] ?? '');
+    if ($label === '' && trim($row['url'] ?? '') === '' && (int) ($row['ref_id'] ?? 0) < 1) {
+        continue;
+    }
+    $links[] = [
+        'link_type' => $row['link_type'] ?? 'url',
+        'label' => $label,
+        'url' => trim($row['url'] ?? ''),
+        'ref_id' => (int) ($row['ref_id'] ?? 0),
+    ];
+}
+
+$id = $model->save($id, [
+    'title' => $title,
+    'excerpt' => trim($_POST['excerpt'] ?? ''),
+    'body_html' => $body,
+    'theme' => $_POST['theme'] ?? 'plaster',
+    'is_published' => !empty($_POST['is_published']),
+]);
+
+$model->replaceLinks($id, $links);
+
+if (!empty($_POST['remove_cover'])) {
+    $model->setCover($id, null);
+}
+if (!empty($_FILES['cover']['name'])) {
+    [$file, $err] = ask_store_image($_FILES['cover'], 'behind');
+    if ($err) {
+        ask_form_error($err, [], $fromWriter ? (BASE_URL . 'views/admin/behind_write.php?id=' . $id) : ($back . '?edit=' . $id));
+    }
+    if ($file) {
+        $model->setCover($id, $file);
+    }
+}
+
+$msg = !empty($_POST['is_published']) ? 'Story published.' : 'Draft saved.';
+ask_form_success($fromWriter ? (BASE_URL . 'views/admin/behind_write.php?id=' . $id) : $back, $msg);

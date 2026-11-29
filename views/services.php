@@ -1,0 +1,195 @@
+<?php
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../classes/ServiceClass.php';
+require_once __DIR__ . '/../classes/AvailabilityClass.php';
+require_once __DIR__ . '/../classes/SiteClass.php';
+require_once __DIR__ . '/../classes/AwardClass.php';
+
+$services = (new ServiceClass())->getActive();
+$fixed = array_values(array_filter($services, function ($s) { return $s['price_type'] === 'fixed'; }));
+$custom = array_values(array_filter($services, function ($s) { return $s['price_type'] === 'enquiry'; }));
+$selected = (int) ask_old('service_id', $_GET['service'] ?? 0);
+$avail = new AvailabilityClass();
+$avail->ensureTable();
+$settings = (new SiteClass())->getSettings();
+$ownerTz = $settings['owner_timezone'] ?? 'Africa/Accra';
+$clientTz = $_GET['tz'] ?? (ask_old('client_tz') ?: 'Africa/Accra');
+$awardResolver = new AwardClass();
+
+$relatedHref = function ($s) use ($awardResolver) {
+    if (($s['related_type'] ?? '') === 'url' && !empty($s['related_url'])) {
+        return $s['related_url'];
+    }
+    if (!empty($s['related_url']) && empty($s['related_type'])) {
+        return $s['related_url'];
+    }
+    return $awardResolver->resolveRelatedHref($s['related_type'] ?? '', $s['related_id'] ?? 0) ?: ($s['related_url'] ?? null);
+};
+
+$slotsByService = [];
+$scheduleByService = [];
+foreach ($services as $s) {
+    $sid = (int) $s['service_id'];
+    $slotsByService[$sid] = $avail->getForService($sid);
+    $scheduleByService[$sid] = $avail->hasSchedule($sid);
+}
+$bookFirst = $avail->firstBookableDate();
+$bookLast = $avail->lastBookableDate();
+
+$pageTitle = 'Services';
+$navActive = 'services';
+require __DIR__ . '/layout/header.php';
+?>
+<section class="wrap page-head">
+    <p class="label">Services</p>
+    <h1>Photography, film &amp; research</h1>
+    <nav class="chip-row shop-tabs" aria-label="Jump to">
+        <a class="chip" href="#packages">Packages</a>
+        <a class="chip" href="#custom">Custom work</a>
+        <a class="chip" href="#enquire">Enquire / book</a>
+    </nav>
+</section>
+
+<section class="wrap section-tight">
+    <h2 class="h3 label-head" id="packages">Packages</h2>
+    <div class="service-grid">
+        <?php foreach ($fixed as $s): ?>
+            <?php $href = $relatedHref($s); ?>
+            <article class="panel service-card" id="service-<?= (int) $s['service_id'] ?>">
+                <h3><?= e($s['name']) ?></h3>
+                <p class="muted"><?= e($s['summary']) ?></p>
+                <?php if (!empty($s['is_consultation'])): ?>
+                    <p class="hint">First <?= (int) ($s['consult_free_minutes'] ?: 20) ?> minutes free · then <?= money($s['price']) ?></p>
+                <?php endif; ?>
+                <div class="service-foot">
+                    <span class="price"><?= money($s['price']) ?></span>
+                    <span class="label"><?= e($s['duration']) ?></span>
+                </div>
+                <div class="cta-pair" style="margin-top:12px">
+                    <button type="button" class="btn btn-outline btn-sm" data-service-detail
+                            data-name="<?= e($s['name']) ?>"
+                            data-detail="<?= e($s['detail_text'] ?: $s['description'] ?: $s['summary']) ?>"
+                            data-link="<?= e($href ?: '') ?>"
+                            data-consult="<?= !empty($s['is_consultation']) ? '1' : '0' ?>"
+                            data-free="<?= (int) ($s['consult_free_minutes'] ?: 20) ?>"
+                            data-price="<?= e(money($s['price'])) ?>">Details</button>
+                    <a class="btn btn-primary btn-sm" href="?service=<?= (int) $s['service_id'] ?>#enquire">Book</a>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+
+    <h2 class="h3 label-head" id="custom">Custom work</h2>
+    <div class="ruled-list">
+        <?php foreach ($custom as $i => $s): ?>
+            <?php $href = $relatedHref($s); ?>
+            <div class="ruled-row ruled-row-service" id="service-<?= (int) $s['service_id'] ?>">
+                <span class="label"><?= sprintf('%03d', $i + 1) ?></span>
+                <div class="ruled-copy">
+                    <span class="ruled-title"><?= e($s['name']) ?></span>
+                    <p class="muted"><?= e($s['summary']) ?></p>
+                </div>
+                <div class="ruled-actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-service-detail
+                            data-name="<?= e($s['name']) ?>"
+                            data-detail="<?= e($s['detail_text'] ?: $s['description'] ?: $s['summary']) ?>"
+                            data-link="<?= e($href ?: '') ?>">Details</button>
+                    <a class="btn btn-outline btn-sm" href="?service=<?= (int) $s['service_id'] ?>#enquire">Enquire</a>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+
+<section class="band band-sand" id="enquire">
+    <div class="wrap split">
+        <div>
+            <h2>Book or enquire</h2>
+        </div>
+        <?php if (is_admin()): ?>
+        <div class="panel">
+            <p class="notice">Enquiries are off · <a class="text-link" href="<?= BASE_URL ?>views/admin/bookings.php">Open bookings</a></p>
+        </div>
+        <?php else: ?>
+        <form class="panel form-stack" action="<?= BASE_URL ?>actions/booking_action.php" method="post" data-ajax-form>
+            <?= ask_csrf_field() ?>
+            <input type="hidden" name="client_tz" data-client-tz value="<?= e($clientTz) ?>">
+            <label>Service
+                <select name="service_id" data-service-select>
+                    <option value="0">General enquiry</option>
+                    <?php foreach ($services as $s): ?>
+                        <?php $sid = (int) $s['service_id']; ?>
+                        <option value="<?= $sid ?>" data-fixed="<?= $s['price_type'] === 'fixed' ? '1' : '0' ?>"
+                                data-price="<?= $s['price_type'] === 'fixed' ? e(money($s['price'])) : '' ?>"
+                                data-has-slots="<?= !empty($slotsByService[$sid]) ? '1' : '0' ?>"
+                                data-has-schedule="<?= !empty($scheduleByService[$sid]) ? '1' : '0' ?>"
+                                <?= $selected === $sid ? 'selected' : '' ?>><?= e($s['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <div class="form-2">
+                <label>Name<input name="name" required value="<?= e(ask_old('name', $_SESSION['customer_name'] ?? '')) ?>"></label>
+                <label>Email<input type="email" name="email" required value="<?= e(ask_old('email', $_SESSION['customer_email'] ?? '')) ?>"></label>
+            </div>
+            <label>Phone<input type="tel" name="phone" required value="<?= e(ask_old('phone')) ?>"></label>
+
+            <div class="ask-calendar-layout book-availability" data-book-cal <?= $selected > 0 ? '' : 'hidden' ?>
+                 data-first="<?= e($bookFirst) ?>"
+                 data-last="<?= e($bookLast) ?>"
+                 data-tz="<?= e($ownerTz) ?>">
+                <section class="ask-calendar-card">
+                    <div class="ask-calendar-head">
+                        <button type="button" class="ask-month-btn" data-book-cal-prev aria-label="Previous month">
+                            <span class="ask-arrow ask-arrow-left" aria-hidden="true"></span>
+                        </button>
+                        <h3 data-book-cal-title></h3>
+                        <button type="button" class="ask-month-btn" data-book-cal-next aria-label="Next month">
+                            <span class="ask-arrow ask-arrow-right" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="ask-calendar" data-book-cal-grid role="grid"></div>
+                    <div class="ask-calendar-key">
+                        <span><i class="ask-key ask-key-custom"></i>Open</span>
+                        <span><i class="ask-key ask-key-closed"></i>Unavailable</span>
+                        <span><i class="ask-key ask-key-selected"></i>Selected</span>
+                    </div>
+                    <input type="hidden" name="booking_date" data-booking-date value="<?= e(ask_old('booking_date', ask_old('preferred_date'))) ?>">
+                    <p class="hint">Times in <?= e($ownerTz) ?>.</p>
+                </section>
+
+                <section class="ask-day-panel" data-weekly-time-field>
+                    <div class="ask-panel-head">
+                        <h3 data-book-panel-title>Choose a date</h3>
+                        <p class="hint" data-book-panel-text>Tap an open day on the calendar to see times.</p>
+                    </div>
+                    <div data-book-panel-body hidden>
+                        <span class="ask-fieldset-legend" id="book-time-label">Available times</span>
+                        <div class="ask-chips ask-panel-chips" role="radiogroup" aria-labelledby="book-time-label" data-booking-slots></div>
+                        <input type="hidden" name="booking_time" data-booking-time value="<?= e(ask_old('booking_time')) ?>">
+                    </div>
+                </section>
+            </div>
+
+            <label data-slot-field hidden>Available time
+                <select name="slot_id" data-slot-select>
+                    <option value="0">Choose a slot</option>
+                </select>
+            </label>
+            <label data-date-field <?= $selected > 0 ? 'hidden' : '' ?>>Preferred date<input type="date" name="preferred_date" min="<?= date('Y-m-d') ?>" value="<?= e(ask_old('preferred_date')) ?>"></label>
+            <label><span data-message-label>Tell us about the project</span><textarea name="message" rows="4"><?= e(ask_old('message')) ?></textarea></label>
+            <button class="btn btn-primary btn-block" type="submit" data-booking-submit>Send enquiry</button>
+        </form>
+        <?php endif; ?>
+    </div>
+</section>
+
+<div class="ask-modal" data-service-modal hidden role="dialog" aria-modal="true" aria-labelledby="service-modal-title">
+    <div class="ask-modal-panel">
+        <button type="button" class="lightbox-close" data-service-modal-close aria-label="Close">×</button>
+        <h2 class="h3" id="service-modal-title" data-service-modal-title></h2>
+        <p data-service-modal-consult class="hint" hidden></p>
+        <p data-service-modal-body></p>
+        <p><a class="text-link" data-service-modal-link hidden target="_blank" rel="noopener">Related work</a></p>
+    </div>
+</div>
+<?php require __DIR__ . '/layout/footer.php'; ?>

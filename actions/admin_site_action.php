@@ -1,0 +1,151 @@
+<?php
+/* Admin: homepage slides/subtitle, about, portfolio items. */
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../classes/SiteClass.php';
+
+require_admin();
+
+$site = new SiteClass();
+
+switch ($_POST['op'] ?? '') {
+    case 'pages':
+        $back = BASE_URL . 'views/admin/site.php';
+
+        [$aboutFile, $aboutErr] = ask_store_image($_FILES['about_image'] ?? null, 'about');
+        if ($aboutErr) {
+            ask_form_error($aboutErr, [], $back);
+        }
+        if ($aboutFile) {
+            $site->setSetting('about_image', $aboutFile);
+        } elseif (!empty($_POST['remove_about'])) {
+            $site->setSetting('about_image', null);
+        }
+
+        $extraLines = [];
+        foreach ((array) ($_POST['social_extra_rows'] ?? []) as $row) {
+            $label = trim($row['label'] ?? '');
+            $url = trim($row['url'] ?? '');
+            if ($label === '' && $url === '') {
+                continue;
+            }
+            if ($label !== '' && $url !== '') {
+                $extraLines[] = $label . ' | ' . $url;
+            }
+        }
+        $_POST['social_extra'] = implode("\n", $extraLines);
+
+        foreach (['about_title', 'about_body', 'about_clients', 'press_names',
+                  'footer_blurb', 'social_instagram', 'social_tiktok', 'social_pinterest', 'social_linkedin',
+                  'social_extra', 'owner_timezone', 'home_subtitle'] as $key) {
+            $site->setSetting($key, trim($_POST[$key] ?? ''));
+        }
+
+        /* Homepage crossfade slides: keep posted order, apply removes/replaces, append new. */
+        $removeSet = [];
+        foreach ((array) ($_POST['slide_remove'] ?? []) as $rm) {
+            $rm = basename((string) $rm);
+            if ($rm !== '') {
+                $removeSet[$rm] = true;
+            }
+        }
+
+        $ordered = [];
+        $posted = (array) ($_POST['slide_files'] ?? []);
+        foreach ($posted as $i => $file) {
+            $file = basename((string) $file);
+            if ($file === '' || isset($removeSet[$file])) {
+                continue;
+            }
+            $replaceKey = 'slide_replace_' . (int) $i;
+            if (!empty($_FILES[$replaceKey]) && ($_FILES[$replaceKey]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                [$newName, $err] = ask_store_image($_FILES[$replaceKey], 'home');
+                if ($err) {
+                    ask_form_error($err, [], $back);
+                }
+                if ($newName) {
+                    $file = $newName;
+                }
+            }
+            $ordered[] = $file;
+            if (count($ordered) >= 5) {
+                break;
+            }
+        }
+
+        if (count($ordered) < 5 && !empty($_FILES['slide_new'])) {
+            $bundle = $_FILES['slide_new'];
+            $names = $bundle['name'] ?? [];
+            if (!is_array($names)) {
+                $names = [$names];
+                $bundle = [
+                    'name' => $names,
+                    'type' => [$bundle['type'] ?? ''],
+                    'tmp_name' => [$bundle['tmp_name'] ?? ''],
+                    'error' => [$bundle['error'] ?? UPLOAD_ERR_NO_FILE],
+                    'size' => [$bundle['size'] ?? 0],
+                ];
+            }
+            foreach ($names as $i => $unused) {
+                if (count($ordered) >= 5) {
+                    break;
+                }
+                $one = [
+                    'name' => $bundle['name'][$i] ?? '',
+                    'type' => $bundle['type'][$i] ?? '',
+                    'tmp_name' => $bundle['tmp_name'][$i] ?? '',
+                    'error' => $bundle['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                    'size' => $bundle['size'][$i] ?? 0,
+                ];
+                [$newName, $err] = ask_store_image($one, 'home');
+                if ($err) {
+                    ask_form_error($err, [], $back);
+                }
+                if ($newName) {
+                    $ordered[] = $newName;
+                }
+            }
+        }
+
+        $site->setSetting('home_slides', json_encode(array_values($ordered)));
+        /* Keep legacy hero_image as first slide for older fallbacks. */
+        $site->setSetting('hero_image', $ordered[0] ?? '');
+
+        ask_form_success($back, 'Pages updated.');
+        break;
+
+    case 'portfolio':
+        $id = (int) ($_POST['item_id'] ?? 0);
+        $back = BASE_URL . 'views/admin/portfolio.php' . ($id ? '?edit=' . $id : '');
+        $d = [
+            'title' => trim($_POST['title'] ?? ''),
+            'collection_id' => (int) ($_POST['collection_id'] ?? 0),
+            'client' => trim($_POST['client'] ?? ''),
+            'year_made' => (int) ($_POST['year_made'] ?? 0),
+            'description' => trim($_POST['description'] ?? ''),
+            'video_url' => trim($_POST['video_url'] ?? ''),
+            'is_featured' => !empty($_POST['is_featured']),
+            'is_active' => !empty($_POST['is_active']),
+        ];
+        if ($d['title'] === '') {
+            ask_form_error('Please give the work a title.', [], $back);
+        }
+        if ($d['video_url'] !== '' && video_embed_url($d['video_url']) === '') {
+            ask_form_error('That film link isn\'t a YouTube or Vimeo video address.', [], $back);
+        }
+        [$filename, $error, $orientation] = array_pad(ask_store_image($_FILES['image'] ?? null, 'work'), 3, null);
+        if ($error) {
+            ask_form_error($error, [], $back);
+        }
+        $id = $site->savePortfolioItem($id, $d);
+        if ($filename) {
+            $site->setPortfolioImage($id, $filename, $orientation);
+        }
+        ask_form_success(BASE_URL . 'views/admin/portfolio.php', 'Portfolio saved.');
+        break;
+
+    case 'delete_portfolio':
+        $site->deletePortfolioItem((int) ($_POST['item_id'] ?? 0));
+        ask_form_success(BASE_URL . 'views/admin/portfolio.php', 'Removed from portfolio.');
+        break;
+}
+ask_form_error('Unknown action.');

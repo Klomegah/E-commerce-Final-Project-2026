@@ -1,0 +1,25 @@
+<?php
+$entry = is_array($brandEntry ?? null) ? $brandEntry : ['name' => (string) ($brandName ?? ''), 'url' => null];
+$name = (string) ($entry['name'] ?? '');
+$url = $entry['url'] ?? null;
+$logo = $entry['logo_url'] ?? '';
+$fallback = $brandFallback ?? (BASE_URL . 'views/credits.php');
+$href = $url ?: $fallback;
+$external = (bool) $url;
+$slug = trim(strtolower(preg_replace('/[^a-z0-9]+/i', '-', $name)), '-');
+if (!$logo) {
+    $logoRel = 'assets/brands/' . $slug . '.svg';
+    if (is_file(__DIR__ . '/../../' . $logoRel)) {
+        $logo = asset_url($logoRel);
+    }
+}
+?>
+<li class="brand-mark brand-<?= e($slug) ?>" title="<?= e($name) ?>">
+    <a class="brand-link" href="<?= e($href) ?>"<?= $external ? ' target="_blank" rel="noopener"' : '' ?>>
+        <?php if ($logo): ?>
+            <img class="brand-logo" src="<?= e($logo) ?>" alt="<?= e($name) ?>" loading="lazy">
+        <?php else: ?>
+            <span class="brand-word"><?= e($name) ?></span>
+        <?php endif; ?>
+    </a>
+</li>

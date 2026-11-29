@@ -1,0 +1,60 @@
+/*
+ * ASK Photos — cinema black.
+ * Feature-film chrome: black ground, white type. Photos carry all color.
+ */
+:root {
+    --bg: #000000;
+    --surface: #141414;
+    --ink: #FFFFFF;
+    --muted: rgba(255, 255, 255, .55);
+    --line: rgba(255, 255, 255, .16);
+    --line-strong: rgba(255, 255, 255, .32);
+    --line-dark: rgba(255, 255, 255, .12);
+
+    /* Legacy aliases → B&W so existing CSS remaps cleanly */
+    --plaster: var(--bg);
+    --chalk: var(--surface);
+    --night: var(--ink);
+    --ember: #FFFFFF;
+    --ember-deep: #E8E8E8;
+    --ash: #1A1A1A;
+    --bark: rgba(255, 255, 255, .7);
+    --brass: rgba(255, 255, 255, .45);
+
+    --linen: var(--bg);
+    --espresso: #000000;
+    --clay: #FFFFFF;
+    --clay-deep: #E8E8E8;
+    --stone: #1A1A1A;
+    --umber: rgba(255, 255, 255, .7);
+    --moss: rgba(255, 255, 255, .45);
+
+    --chestnut: #FFFFFF;
+    --desert-tan: #0A0A0A;
+    --caramel: #FFFFFF;
+    --copper: #E8E8E8;
+    --olive: #FFFFFF;
+
+    --cream: var(--bg);
+    --white: #111111;
+    --accent: #FFFFFF;
+    --accent-2: #E8E8E8;
+    --brown: rgba(255, 255, 255, .7);
+    --sand: #181818;
+    --gold: rgba(255, 255, 255, .45);
+    --taupe: rgba(255, 255, 255, .45);
+    --near-black: #000000;
+    --tile: #1A1A1A;
+    --deep: #161616;
+
+    --success: #B8B8B8;
+    --danger: #FFFFFF;
+
+    --font-display: 'Instrument Sans', system-ui, sans-serif;
+    --font-body: 'Instrument Sans', system-ui, sans-serif;
+    --font-mono: 'Instrument Sans', system-ui, sans-serif;
+
+    --wrap: 1240px;
+    --gap: clamp(16px, 2.4vw, 28px);
+    --section: clamp(56px, 8vw, 104px);
+}

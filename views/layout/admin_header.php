@@ -1,0 +1,78 @@
+<?php
+$adminActive = $adminActive ?? '';
+$groups = [
+    'Overview' => [
+        'dashboard' => ['index.php', 'Dashboard'],
+        'analytics' => ['analytics.php', 'Analytics'],
+    ],
+    'Orders' => [
+        'orders' => ['orders.php', 'Shop orders'],
+        'bookings' => ['bookings.php', 'Service orders'],
+    ],
+    'Shop' => [
+        'prints' => ['prints.php', 'Prints'],
+        'sizes' => ['sizes.php', 'Sizes'],
+        'mediums' => ['mediums.php', 'Mediums'],
+        'presets' => ['presets.php', 'Presets'],
+        'shop_categories' => ['shop_categories.php', 'Categories'],
+    ],
+    'Services' => [
+        'services' => ['services.php', 'Services'],
+        'availability' => ['availability.php', 'Availability'],
+    ],
+    'Website' => [
+        'site' => ['site.php', 'Home & About'],
+        'credits' => ['credits.php', 'Credits'],
+        'portfolio' => ['portfolio.php', 'Portfolio'],
+        'behind' => ['behind.php', 'Behind The Image'],
+        'exhibitions' => ['exhibitions.php', 'Exhibitions'],
+        'awards' => ['awards.php', 'Awards'],
+        'collections' => ['collections.php', 'Portfolio categories'],
+    ],
+    'People' => [
+        'customers' => ['customers.php', 'Customers'],
+        'activity' => ['activity.php', 'Activity log'],
+    ],
+];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
+    <title><?= e(($pageTitle ?? 'Admin') . ' - Admin') ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= asset_url('css/tokens.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/components.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/admin.css') ?>">
+</head>
+<body class="admin-body<?= !empty($bodyClass) ? ' ' . e($bodyClass) : '' ?>">
+<aside class="admin-side" id="admin-side">
+    <div class="admin-side-top">
+        <a class="logo logo-light" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
+        <button type="button" class="admin-menu-btn" aria-controls="admin-side" aria-expanded="false" data-admin-toggle>Menu</button>
+    </div>
+    <nav class="admin-nav">
+        <?php foreach ($groups as $group => $links): ?>
+            <details <?= isset($links[$adminActive]) || $group === 'Overview' ? 'open' : '' ?>>
+                <summary><?= e($group) ?></summary>
+                <?php foreach ($links as $key => [$href, $label]): ?>
+                    <a href="<?= BASE_URL ?>views/admin/<?= $href ?>" class="<?= $adminActive === $key ? 'active' : '' ?>"><?= e($label) ?></a>
+                <?php endforeach; ?>
+            </details>
+        <?php endforeach; ?>
+    </nav>
+    <div class="admin-side-foot">
+        <a href="<?= BASE_URL ?>index.php">View site</a>
+        <a href="<?= BASE_URL ?>logout.php">Sign out</a>
+    </div>
+</aside>
+<div class="admin-main">
+    <?php foreach (['success', 'error'] as $type): ?>
+        <?php if (!empty($_SESSION[$type])): ?>
+            <div class="flash flash-<?= $type ?>" role="status"><?= e($_SESSION[$type]) ?></div>
+            <?php unset($_SESSION[$type]); ?>
+        <?php endif; ?>
+    <?php endforeach; ?>

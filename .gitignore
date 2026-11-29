@@ -1,5 +1,30 @@
-# Object file
-*.o
+# Local credentials (copy the *_example.php files)
+core/db_cred.php
+core/paystack_config.php
+core/mail_config.php
+.env
+.env.*
+!.env.example
 
-# Ada Library Information
-*.ali
+# Uploaded photos and private print masters
+uploads/*
+!uploads/.htaccess
+!uploads/index.php
+storage/*
+!storage/.htaccess
+downloads/*
+!downloads/.htaccess
+scripts/
+
+# Logs
+logs/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak

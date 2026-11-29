@@ -1,0 +1,143 @@
+<?php
+
+require_once __DIR__ . '/../classes/ServiceClass.php';
+
+/*
+ * Services. Fixed-price packages are paid online straight away.
+ * Custom work starts as an enquiry; Cianeh talks it through by email and,
+ * when she is ready, sets a price and sends the payment link from admin.
+ */
+class BookingController
+{
+    private $services;
+
+    public function __construct()
+    {
+        $this->services = new ServiceClass();
+    }
+
+    public function createEnquiry($service, array $d, $customerId)
+    {
+        $id = $this->services->createBooking([
+            'service_id' => $service ? (int) $service['service_id'] : null,
+            'service_name' => $service ? $service['name'] : 'General enquiry',
+            'customer_id' => $customerId,
+            'name' => $d['name'],
+            'email' => $d['email'],
+            'phone' => $d['phone'],
+            'message' => $d['message'],
+            'preferred_date' => $d['preferred_date'],
+            'slot_id' => $d['slot_id'] ?? null,
+            'slot_starts_at' => $d['slot_starts_at'] ?? null,
+            'status' => 'enquiry',
+            'amount' => null,
+            'access_token' => bin2hex(random_bytes(32)),
+        ]);
+
+        ask_send_mail(ASK_CONTACT_EMAIL, 'New enquiry ' . booking_number($id) . ': ' . ($service['name'] ?? 'General'),
+            "From: {$d['name']} <{$d['email']}> {$d['phone']}\nPreferred date: {$d['preferred_date']}\n\n{$d['message']}");
+        ask_send_mail($d['email'], 'We received your enquiry',
+            "Hi {$d['name']},\n\nThanks for getting in touch. " . ASK_OWNER_NAME
+            . " will reply by email to talk through the details.\n\nReference: " . booking_number($id) . "\n\n" . ASK_SITE_NAME);
+        return $id;
+    }
+
+    /** Fixed-price package: create the booking and go straight to Paystack. */
+    public function bookFixed($service, array $d, $customerId)
+    {
+        $id = $this->services->createBooking([
+            'service_id' => (int) $service['service_id'],
+            'service_name' => $service['name'],
+            'customer_id' => $customerId,
+            'name' => $d['name'],
+            'email' => $d['email'],
+            'phone' => $d['phone'],
+            'message' => $d['message'],
+            'preferred_date' => $d['preferred_date'],
+            'slot_id' => $d['slot_id'] ?? null,
+            'slot_starts_at' => $d['slot_starts_at'] ?? null,
+            'status' => 'awaiting_payment',
+            'amount' => (float) $service['price'],
+            'access_token' => bin2hex(random_bytes(32)),
+        ]);
+        return $this->startPayment($this->services->getBooking($id));
+    }
+
+    /** Returns [authorizationUrl, error]. */
+    public function startPayment($booking)
+    {
+        if ($booking['status'] !== 'awaiting_payment' || (float) $booking['amount'] <= 0) {
+            return ['', 'This booking is not ready for payment.'];
+        }
+        $reference = paystack_reference('ASKB', $booking['booking_id']);
+        $this->services->setReference($booking['booking_id'], $reference);
+
+        $res = paystack_initialize(
+            $booking['email'],
+            paystack_amount($booking['amount']),
+            $reference,
+            absolute_url('actions/verify_booking_payment_action.php'),
+            ['booking_id' => (int) $booking['booking_id'], 'type' => 'booking']
+        );
+        if (empty($res['status']) || empty($res['data']['authorization_url'])) {
+            return ['', $res['message'] ?? 'Could not start payment.'];
+        }
+        return [$res['data']['authorization_url'], ''];
+    }
+
+    public function confirmPayment($reference, array $paystackData)
+    {
+        $this->services->begin();
+        $b = $this->services->lockBookingByReference($reference);
+        if (!$b) {
+            $this->services->rollback();
+            return false;
+        }
+        if ($b['status'] !== 'awaiting_payment') {
+            $this->services->commit();
+            return $b;
+        }
+        $ok = ($paystackData['status'] ?? '') === 'success'
+            && (int) ($paystackData['amount'] ?? 0) === paystack_amount($b['amount'])
+            && strtoupper($paystackData['currency'] ?? '') === PAYSTACK_CURRENCY;
+        if (!$ok) {
+            $this->services->rollback();
+            return false;
+        }
+        $this->services->setStatus($b['booking_id'], 'paid');
+        $this->services->commit();
+
+        $b = $this->services->getBooking($b['booking_id']);
+        ask_send_mail($b['email'], 'Payment received — ' . booking_number($b['booking_id']),
+            "Hi {$b['name']},\n\nWe received " . money($b['amount']) . " for {$b['service_name']}.\n"
+            . ASK_OWNER_NAME . " will be in touch to confirm the details.\n\n" . ASK_SITE_NAME);
+        ask_send_mail(ASK_CONTACT_EMAIL, 'Booking paid: ' . booking_number($b['booking_id']),
+            "{$b['name']} paid " . money($b['amount']) . " for {$b['service_name']}.");
+        return $b;
+    }
+
+    public function paymentUrl($booking)
+    {
+        return absolute_url('views/pay.php?id=' . (int) $booking['booking_id'] . '&token=' . $booking['access_token']);
+    }
+
+    /**
+     * Admin: set the agreed price and email the payment link.
+     * Nothing is sent automatically; this only runs when Cianeh clicks "Send".
+     */
+    public function sendPaymentLink($bookingId, $amount, $note)
+    {
+        $b = $this->services->getBooking($bookingId);
+        if (!$b || in_array($b['status'], ['paid', 'confirmed', 'completed'], true)) {
+            return [false, 'This booking can\'t receive a payment link.'];
+        }
+        $this->services->setQuote($bookingId, $amount, $note);
+        $b = $this->services->getBooking($bookingId);
+
+        $sent = ask_send_mail($b['email'], 'Payment for ' . $b['service_name'],
+            "Hi {$b['name']},\n\nAs discussed, here is the payment link for {$b['service_name']}"
+            . ($note ? " ($note)" : '') . ":\n\nAmount: " . money($b['amount']) . "\n" . $this->paymentUrl($b)
+            . "\n\nYou can pay by mobile money or card.\n\n" . ASK_OWNER_NAME . "\n" . ASK_SITE_NAME);
+        return [$sent, ''];
+    }
+}
