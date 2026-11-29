@@ -25,7 +25,8 @@ require __DIR__ . '/layout/header.php';
             <span class="hint"><a class="text-link" href="<?= BASE_URL ?>views/forgot_password.php">Forgot password?</a></span>
         </label>
         <button class="btn btn-primary btn-block" type="submit">Sign in</button>
-        <p class="hint"><a class="text-link" href="<?= BASE_URL ?>views/register.php">Create an account</a></p>
+        <?php require __DIR__ . '/partials/google_auth_button.php'; ?>
+        <p class="hint">Don't have an account? <a class="text-link" href="<?= BASE_URL ?>views/register.php">Create an account</a></p>
     </form>
 </section>
 <?php require __DIR__ . '/layout/footer.php'; ?>

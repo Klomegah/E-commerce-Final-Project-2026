@@ -4,10 +4,6 @@ require_once __DIR__ . '/../classes/SiteClass.php';
 
 $settings = (new SiteClass())->getSettings();
 $slides = ask_home_slides($settings);
-$subtitle = trim((string) ($settings['home_subtitle'] ?? ''));
-if ($subtitle === '') {
-    $subtitle = 'Documentary photographer based in Accra';
-}
 
 $isLanding = true;
 $pageTitle = ASK_SITE_NAME;
@@ -20,7 +16,7 @@ require __DIR__ . '/layout/header.php';
                 <img class="landing-slide<?= $i === 0 ? ' is-active' : '' ?>"
                      src="<?= e(print_image_url($file)) ?>"
                      alt=""
-                     <?= $i === 0 ? '' : 'loading="lazy"' ?>>
+                     <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
             <?php endforeach; ?>
         <?php else: ?>
             <div class="landing-slide is-active landing-fallback"></div>
@@ -28,11 +24,16 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <header class="landing-chrome">
-        <div class="landing-brand">
-            <a class="landing-logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
-            <p class="landing-sub"><?= e($subtitle) ?></p>
+        <div class="landing-side landing-side-left">
+            <a class="landing-nav-link" href="<?= BASE_URL ?>views/shop.php">Shop</a>
         </div>
-        <button type="button" class="landing-menu-btn" data-landing-menu-open aria-expanded="false" aria-controls="landing-menu">Menu</button>
+        <a class="landing-logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
+        <div class="landing-side landing-side-right">
+            <button type="button" class="landing-menu-btn" data-landing-menu-open aria-expanded="false" aria-controls="landing-menu">
+                Menu
+                <span class="landing-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+        </div>
     </header>
 </section>
 

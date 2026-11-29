@@ -33,6 +33,51 @@ class CustomerController
         return [$customer, ''];
     }
 
+    /**
+     * Signs in an existing Google-linked user, links Google to a matching email,
+     * or creates a new customer. Returns [customer|false, error].
+     */
+    public function loginOrRegisterWithGoogle(array $profile)
+    {
+        $googleId = trim((string) ($profile['google_id'] ?? ''));
+        $email = strtolower(trim((string) ($profile['email'] ?? '')));
+        $name = trim((string) ($profile['name'] ?? ''));
+        if ($googleId === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [false, 'Google did not return a usable account.'];
+        }
+        if ($name === '' || !preg_match("/^[\p{L}][\p{L} .'-]{0,99}$/u", $name)) {
+            $name = 'Guest';
+        }
+        if (strlen($name) > 100) {
+            $name = substr($name, 0, 100);
+        }
+
+        $byGoogle = $this->customers->getByGoogleId($googleId);
+        if ($byGoogle) {
+            $this->customers->clearFailedAttempts($byGoogle['customer_email']);
+            return [$byGoogle, ''];
+        }
+
+        $byEmail = $this->customers->getByEmail($email);
+        if ($byEmail) {
+            if (!empty($byEmail['google_id']) && $byEmail['google_id'] !== $googleId) {
+                return [false, 'This email is already linked to a different Google account.'];
+            }
+            $this->customers->linkGoogleId((int) $byEmail['customer_id'], $googleId);
+            $fresh = $this->customers->getById((int) $byEmail['customer_id']);
+            $this->customers->clearFailedAttempts($email);
+            return [$fresh ?: $byEmail, ''];
+        }
+
+        $randomPass = bin2hex(random_bytes(32));
+        $id = $this->customers->create($name, $email, $randomPass, null, null, null, false, $googleId);
+        $customer = $this->customers->getById($id);
+        if (!$customer) {
+            return [false, 'Could not create your account. Please try again.'];
+        }
+        return [$customer, ''];
+    }
+
     /** Returns [customerId, fieldErrors]. */
     public function register(array $d)
     {

@@ -46,11 +46,10 @@ require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <h1>Photography, film &amp; research</h1>
-    <nav class="chip-row shop-tabs" aria-label="Jump to">
-        <a class="chip" href="#packages">Packages</a>
-        <a class="chip" href="#custom">Custom work</a>
-        <a class="chip" href="#enquire">Enquire / book</a>
+    <nav class="chip-row shop-tabs" data-section-tabs aria-label="Jump to">
+        <a class="chip active" href="#packages" data-section-tab>Packages</a>
+        <a class="chip" href="#custom" data-section-tab>Custom work</a>
+        <a class="chip" href="#enquire" data-section-tab>Enquire / book</a>
     </nav>
 </section>
 

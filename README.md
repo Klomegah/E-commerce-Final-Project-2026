@@ -13,8 +13,17 @@ PHP + MySQL + Paystack on XAMPP, no framework. Same MVC structure as the CrownCa
 4. Admin sign-in: `admin@askphotos.local` / `ChangeMe123!`
 5. For payments, copy `core/paystack_config_example.php` to `core/paystack_config.php` and add Paystack **test** keys.
    For a different database login, copy `core/db_cred_example.php` to `core/db_cred.php`.
-6. `uploads/` and `logs/` must be writable by Apache (`chmod 777 uploads logs` on XAMPP).
+6. Optional — Google sign-in on Login / Create account:
+   - Copy `core/google_config_example.php` to `core/google_config.php`.
+   - In [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), create an
+     OAuth client (Web application).
+   - Authorized JavaScript origins: `http://localhost`
+   - Authorized redirect URI:
+     `http://localhost/E-commerce-Final-Project-2026/actions/google_callback_action.php`
+   - Paste the Client ID and Client secret into `google_config.php`.
+7. `uploads/` and `logs/` must be writable by Apache (`chmod 777 uploads logs` on XAMPP).
    Emails are also written to `logs/mail.log`, since XAMPP usually can't send mail.
+   Forgot-password links appear there on local XAMPP.
 
 ## Structure
 

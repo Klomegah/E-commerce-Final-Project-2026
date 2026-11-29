@@ -25,6 +25,8 @@ class SiteClass extends Database
 
     public function getPortfolio($activeOnly = true)
     {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
         return $this->fetchAll(
             self::PORTFOLIO_SELECT . ($activeOnly ? ' WHERE w.is_active = 1' : '')
             . ' ORDER BY w.year_made DESC, w.sort_order, w.created_at DESC'
@@ -33,26 +35,41 @@ class SiteClass extends Database
 
     public function getPortfolioItem($id)
     {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
         return $this->fetchOne(self::PORTFOLIO_SELECT . ' WHERE w.item_id = ?', 'i', [(int) $id]);
     }
 
     public function savePortfolioItem($id, array $d)
     {
-        $params = [$d['title'], $d['collection_id'] ?: null, $d['client'], $d['year_made'] ?: null, $d['description'],
-                   $d['video_url'] ?: null, (int) $d['is_featured'], (int) $d['is_active']];
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $params = [
+            $d['title'],
+            $d['collection_id'] ?: null,
+            $d['client'],
+            $d['year_made'] ?: null,
+            $d['description'],
+            $d['video_url'] ?: null,
+            $d['press_label'] ?: null,
+            $d['press_url'] ?: null,
+            !empty($d['behind_id']) ? (int) $d['behind_id'] : null,
+            (int) $d['is_featured'],
+            (int) $d['is_active'],
+        ];
         if ($id > 0) {
             $params[] = (int) $id;
             $this->execute(
                 'UPDATE askphotos_portfolio SET title = ?, collection_id = ?, client = ?, year_made = ?, description = ?,
-                    video_url = ?, is_featured = ?, is_active = ? WHERE item_id = ?',
-                'sisissiii', $params
+                    video_url = ?, press_label = ?, press_url = ?, behind_id = ?, is_featured = ?, is_active = ? WHERE item_id = ?',
+                'sisissssiiii', $params
             );
             return (int) $id;
         }
         $this->execute(
-            'INSERT INTO askphotos_portfolio (title, collection_id, client, year_made, description, video_url, is_featured, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            'sisissii', $params
+            'INSERT INTO askphotos_portfolio (title, collection_id, client, year_made, description, video_url, press_label, press_url, behind_id, is_featured, is_active)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'sisissssiii', $params
         );
         return $this->lastId();
     }

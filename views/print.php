@@ -1,8 +1,6 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PrintClass.php';
-require_once __DIR__ . '/../classes/PrintLinkClass.php';
-require_once __DIR__ . '/../classes/BehindClass.php';
 require_once __DIR__ . '/../classes/MediumClass.php';
 require_once __DIR__ . '/../classes/WishlistClass.php';
 
@@ -15,14 +13,6 @@ $wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id
 $onWishlist = in_array((int) $print['print_id'], $wishIds, true);
 $variants = $model->getVariants($print['print_id']);
 $related = $model->getRelated($print['print_id'], $print['collection_id']);
-$deepLinks = (new PrintLinkClass())->getResolvedForPrint($print['print_id']);
-foreach ((new BehindClass())->getPublishedLinkingToPrint($print['print_id']) as $story) {
-    $deepLinks[] = [
-        'label' => $story['title'],
-        'href' => BASE_URL . 'views/behind_post.php?slug=' . rawurlencode($story['slug']),
-        'external' => false,
-    ];
-}
 $left = $print['edition_type'] === 'limited' ? (int) $print['edition_size'] - (int) $print['editions_sold'] : null;
 $soldOut = $left !== null && $left <= 0;
 
@@ -162,21 +152,6 @@ require __DIR__ . '/layout/header.php';
             <div class="story">
                 <p class="label">The story</p>
                 <p><?= nl2br(e($print['story'])) ?></p>
-            </div>
-        <?php endif; ?>
-
-        <?php if ($deepLinks): ?>
-            <div class="story go-deeper">
-                <p class="label">Go deeper</p>
-                <ul class="link-list">
-                    <?php foreach ($deepLinks as $link): ?>
-                        <li>
-                            <a class="text-link" href="<?= e($link['href']) ?>"<?= !empty($link['external']) ? ' target="_blank" rel="noopener"' : '' ?>>
-                                <?= e($link['label']) ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
             </div>
         <?php endif; ?>
 

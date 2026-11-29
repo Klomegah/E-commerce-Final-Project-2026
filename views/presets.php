@@ -15,8 +15,6 @@ require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <h1>Presets &amp; recipes</h1>
-    <p class="lede">The colour and tone behind my photographs, ready to use in Lightroom or on your camera. Instant download after payment.</p>
     <nav class="chip-row shop-tabs" aria-label="Shop">
         <a class="chip" href="<?= BASE_URL ?>views/shop.php">Prints</a>
         <a class="chip active" href="<?= BASE_URL ?>views/presets.php">Presets &amp; recipes</a>

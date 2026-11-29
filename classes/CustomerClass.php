@@ -12,20 +12,35 @@ class CustomerClass extends Database
         );
     }
 
+    public function getByGoogleId($googleId)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $googleId = trim((string) $googleId);
+        if ($googleId === '') {
+            return false;
+        }
+        return $this->fetchOne(
+            'SELECT * FROM askphotos_customers WHERE google_id = ?',
+            's',
+            [$googleId]
+        );
+    }
+
     public function getById($id)
     {
         return $this->fetchOne('SELECT * FROM askphotos_customers WHERE customer_id = ?', 'i', [(int) $id]);
     }
 
-    public function create($name, $email, $password, $phone = null, $location = null, $country = null, $marketingOptIn = false)
+    public function create($name, $email, $password, $phone = null, $location = null, $country = null, $marketingOptIn = false, $googleId = null)
     {
         require_once __DIR__ . '/SchemaClass.php';
         (new SchemaClass())->ensureAll();
         $this->execute(
             'INSERT INTO askphotos_customers
-             (customer_name, customer_email, customer_pass, customer_phone, customer_location, customer_country, user_role, marketing_opt_in)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            'ssssssii',
+             (customer_name, customer_email, customer_pass, customer_phone, customer_location, customer_country, user_role, marketing_opt_in, google_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'ssssssiis',
             [
                 trim($name),
                 strtolower(trim($email)),
@@ -35,9 +50,22 @@ class CustomerClass extends Database
                 $country,
                 ROLE_CUSTOMER,
                 $marketingOptIn ? 1 : 0,
+                $googleId !== null && $googleId !== '' ? (string) $googleId : null,
             ]
         );
         return $this->lastId();
+    }
+
+    /** Links a Google account id to an existing customer row. */
+    public function linkGoogleId($id, $googleId)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        return $this->execute(
+            'UPDATE askphotos_customers SET google_id = ? WHERE customer_id = ? AND (google_id IS NULL OR google_id = ?)',
+            'sis',
+            [(string) $googleId, (int) $id, (string) $googleId]
+        );
     }
 
     public function setMarketingOptIn($id, $optIn)

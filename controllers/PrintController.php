@@ -70,24 +70,6 @@ class PrintController
             return [0, 'Add at least one size and price.'];
         }
 
-        $links = [];
-        foreach ((array) ($post['links'] ?? []) as $row) {
-            $label = trim($row['label'] ?? '');
-            $type = $row['link_type'] ?? 'url';
-            if ($label === '' && trim($row['url'] ?? '') === '' && (int) ($row['ref_id'] ?? 0) < 1) {
-                continue;
-            }
-            if ($label === '' || !isset(PRINT_LINK_TYPES[$type])) {
-                return [0, 'Each Go deeper link needs a label and a valid type.'];
-            }
-            $links[] = [
-                'link_type' => $type,
-                'label' => $label,
-                'url' => trim($row['url'] ?? ''),
-                'ref_id' => (int) ($row['ref_id'] ?? 0),
-            ];
-        }
-
         [$filename, $error, $orientation] = array_pad(ask_store_image($file, 'print'), 3, null);
         if ($error) {
             return [0, $error];
@@ -106,11 +88,18 @@ class PrintController
             }
         }
 
+        if ($needsSoftcopy && !$softStored) {
+            $existing = $id ? $this->prints->getById($id) : null;
+            if (empty($existing['softcopy_file'])) {
+                return [0, 'Upload a softcopy file.'];
+            }
+        }
+
         $this->prints->begin();
         try {
             $printId = $this->prints->save($id, $d);
             $this->prints->replaceVariants($printId, $variants);
-            (new PrintLinkClass())->replaceForPrint($printId, $links);
+            (new PrintLinkClass())->replaceForPrint($printId, []);
             if ($filename) {
                 $this->prints->setImage($printId, $filename, $orientation);
             }
@@ -123,12 +112,6 @@ class PrintController
             throw $e;
         }
 
-        if ($needsSoftcopy) {
-            $saved = $this->prints->getById($printId);
-            if (empty($saved['softcopy_file'])) {
-                return [$printId, 'Print saved. Upload a softcopy file before customers can buy the digital download.'];
-            }
-        }
         return [$printId, ''];
     }
 }

@@ -200,13 +200,13 @@ const PRINT_FRAMES = [
     'oak' => 'Natural oak (preview)',
 ];
 
-/** Link targets a print can point to in “Go deeper”. Behind The Image wired in Portfolio section. */
+/** Where a print can connect on its shop page. */
 const PRINT_LINK_TYPES = [
-    'url' => 'Custom link',
-    'print' => 'Another print',
-    'portfolio' => 'Portfolio work',
-    'exhibition' => 'Exhibition',
-    'behind' => 'Behind The Image',
+    'url' => 'A website',
+    'print' => 'A shop print',
+    'portfolio' => 'A portfolio page',
+    'exhibition' => 'An exhibition',
+    'behind' => 'A Behind The Image story',
 ];
 
 function print_image_url($path)

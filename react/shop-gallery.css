@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 4%;
+    --foreground: 40 20% 96%;
+    --card: 0 0% 9%;
+    --card-foreground: 40 20% 96%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 68%;
+    --border: 0 0% 100% / 0.12;
+    --ring: 40 20% 96%;
+    --chart-2: 43 82% 62%;
+  }
+}
+
+@layer components {
+  .shop-react-gallery-shell {
+    margin-bottom: 1.5rem;
+  }
+
+  .shop-react-gallery {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+      radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 35%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
+  }
+
+  .shop-react-gallery [data-slot="picture-rail-gallery"] {
+    min-height: 100%;
+  }
+}

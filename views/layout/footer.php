@@ -51,6 +51,9 @@ $fallbackIcon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 
 <script>window.ASK_BASE = <?= json_encode(BASE_URL) ?>;</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<?php foreach (($extraScripts ?? []) as $src): ?>
+<script src="<?= e($src) ?>"></script>
+<?php endforeach; ?>
 <script src="<?= asset_url('js/app.js') ?>"></script>
 </body>
 </html>

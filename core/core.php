@@ -190,6 +190,13 @@ if (!is_file($paystackConfig)) {
 }
 require_once $paystackConfig;
 require_once __DIR__ . '/paystack.php';
+
+$googleConfig = __DIR__ . '/google_config.php';
+if (!is_file($googleConfig)) {
+    $googleConfig = __DIR__ . '/google_config_example.php';
+}
+require_once $googleConfig;
+require_once __DIR__ . '/google_oauth.php';
 require_once __DIR__ . '/mailer.php';
 
 /* A signed-in account that no longer exists (deleted, or the database was reinstalled) is signed out. */

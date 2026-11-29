@@ -9,6 +9,8 @@ class SchemaClass extends Database
     {
         $this->addColumn('askphotos_customers', 'customer_country', "VARCHAR(80) DEFAULT NULL");
         $this->addColumn('askphotos_customers', 'marketing_opt_in', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->addColumn('askphotos_customers', 'google_id', 'VARCHAR(64) DEFAULT NULL');
+        $this->addUniqueIndex('askphotos_customers', 'uq_customers_google_id', 'google_id');
         $this->addColumn('askphotos_orders', 'ship_country', "VARCHAR(80) DEFAULT NULL");
         $this->addColumn('askphotos_orders', 'ship_city', "VARCHAR(100) DEFAULT NULL");
         $this->addColumn('askphotos_prints', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
@@ -18,6 +20,9 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_order_items', 'download_token', 'CHAR(64) DEFAULT NULL');
         $this->addColumn('askphotos_order_items', 'download_count', 'INT NOT NULL DEFAULT 0');
         $this->addColumn('askphotos_order_items', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
+        $this->addColumn('askphotos_portfolio', 'press_label', 'VARCHAR(160) DEFAULT NULL');
+        $this->addColumn('askphotos_portfolio', 'press_url', 'VARCHAR(500) DEFAULT NULL');
+        $this->addColumn('askphotos_portfolio', 'behind_id', 'INT DEFAULT NULL');
         $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_social_links (
                 social_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -81,6 +86,21 @@ class SchemaClass extends Database
         );
         if ($exists && (int) $exists['n'] === 0) {
             $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        }
+    }
+
+    private function addUniqueIndex($table, $indexName, $column)
+    {
+        $exists = $this->fetchOne(
+            "SELECT COUNT(*) AS n FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?",
+            'ss',
+            [$table, $indexName]
+        );
+        if ($exists && (int) $exists['n'] === 0) {
+            $this->conn->query(
+                "ALTER TABLE `$table` ADD UNIQUE KEY `$indexName` (`$column`)"
+            );
         }
     }
 }

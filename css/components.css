@@ -27,6 +27,42 @@
 .btn-block { width: 100%; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
+.auth-divider {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    height: 1px;
+    background: var(--line-strong);
+}
+.btn-google {
+    background: #FFFFFF;
+    color: #1F1F1F;
+    border-color: #DADCE0;
+    text-transform: none;
+    letter-spacing: .2px;
+    font: 600 14px/1 var(--font-body);
+}
+.btn-google:hover { background: #F7F8F8; color: #1F1F1F; }
+.btn-google-icon { flex-shrink: 0; }
+.auth-google-hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+.auth-google-hint code {
+    font-size: 12px;
+    color: #FFFFFF;
+}
+
 .text-link {
     font: 600 12px var(--font-mono);
     letter-spacing: 1.2px;

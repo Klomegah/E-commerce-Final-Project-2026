@@ -39,6 +39,7 @@ require __DIR__ . '/layout/header.php';
         </label>
         <p class="hint">You can turn this off anytime in your account. We never sell your email.</p>
         <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        <?php require __DIR__ . '/partials/google_auth_button.php'; ?>
         <p class="hint">Already have one? <a class="text-link" href="<?= BASE_URL ?>views/login.php">Sign in</a></p>
     </form>
 </section>
