@@ -1,6 +1,7 @@
 # Local credentials (copy the *_example.php files)
 core/db_cred.php
 core/paystack_config.php
+core/google_config.php
 core/mail_config.php
 .env
 .env.*
@@ -24,7 +25,33 @@ logs/
 .DS_Store
 .idea/
 .vscode/
+.cursor/
+.agents/
 *.swp
 *.swo
 *~
 *.bak
+
+# Dependencies and package-manager artifacts
+node_modules/
+vendor/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.npm/
+.pnpm-store/
+composer.lock
+.pnp/
+.yarn/
+bower_components/
+
+# Build and tooling artifacts
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+.next/
+coverage/
+*.tsbuildinfo
+skills-lock.json

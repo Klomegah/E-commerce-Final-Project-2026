@@ -16,7 +16,10 @@ CREATE TABLE askphotos_customers (
     customer_location VARCHAR(100) DEFAULT NULL,
     customer_country VARCHAR(80) DEFAULT NULL,
     user_role TINYINT NOT NULL DEFAULT 2,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    marketing_opt_in TINYINT(1) NOT NULL DEFAULT 0,
+    google_id VARCHAR(64) DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_customers_google_id (google_id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE askphotos_login_attempts (
@@ -257,6 +260,8 @@ CREATE TABLE askphotos_portfolio (
     description TEXT,
     image VARCHAR(255) DEFAULT NULL,
     video_url VARCHAR(255) DEFAULT NULL,
+    press_label VARCHAR(160) DEFAULT NULL,
+    press_url VARCHAR(500) DEFAULT NULL,
     orientation ENUM('landscape','portrait','square') NOT NULL DEFAULT 'landscape',
     sort_order INT NOT NULL DEFAULT 0,
     is_featured TINYINT(1) NOT NULL DEFAULT 0,

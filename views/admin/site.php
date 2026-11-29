@@ -10,17 +10,37 @@ if ($homeSubtitle === '') {
     $homeSubtitle = 'Documentary photographer based in Accra';
 }
 
+$socialRows = [];
+foreach ([
+    'Instagram' => $settings['social_instagram'] ?? '',
+    'TikTok' => $settings['social_tiktok'] ?? '',
+    'Pinterest' => $settings['social_pinterest'] ?? '',
+    'LinkedIn' => $settings['social_linkedin'] ?? '',
+] as $label => $url) {
+    if (trim((string) $url) !== '') {
+        $socialRows[] = ['name' => $label, 'url' => $url];
+    }
+}
+foreach (ask_credit_entries($settings['social_extra'] ?? '') as $extra) {
+    if (!empty($extra['url'])) {
+        $socialRows[] = ['name' => $extra['name'], 'url' => $extra['url']];
+    }
+}
+if (!$socialRows) {
+    $socialRows = [['name' => '', 'url' => '']];
+}
+
 $pageTitle = 'Home & About';
 $adminActive = 'site';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
 <h1>Home &amp; About</h1>
-<form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" enctype="multipart/form-data">
+<form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" enctype="multipart/form-data" data-site-form>
     <?= ask_csrf_field() ?>
     <input type="hidden" name="op" value="pages">
 
     <h2 class="group-title">Home</h2>
-    <p class="notice">Full-bleed images fade slowly into each other on the homepage (not a carousel). Up to 5 photos. Use <strong>Move up</strong> / <strong>Move down</strong> (or drag ⠿) to change the order they appear in the fade.</p>
+    <p class="notice">Full-bleed images fade on the homepage. Up to 5. Drag ⠿ or use Move up / down to reorder.</p>
 
     <section class="card form-stack" style="margin-bottom:20px;max-width:720px">
         <label>Subtitle under AskPhotos
@@ -59,6 +79,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <?php else: ?>
             <p class="muted" style="margin-top:12px">Five images in use. Remove one to add another.</p>
         <?php endif; ?>
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
     </section>
 
     <section class="card form-stack" style="max-width:560px;margin-bottom:20px">
@@ -72,6 +93,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <section class="card form-stack">
             <label>Heading<input name="about_title" value="<?= e($settings['about_title'] ?? '') ?>"></label>
             <label>Bio<textarea name="about_body" rows="9"><?= e($settings['about_body'] ?? '') ?></textarea></label>
+            <button class="btn btn-primary btn-sm" type="submit">Save</button>
         </section>
         <section class="card form-stack">
             <h2>Portrait</h2>
@@ -84,25 +106,14 @@ require __DIR__ . '/../layout/admin_header.php';
         </section>
     </div>
 
-    <h2 class="group-title">Social links</h2>
+    <h2 class="group-title">Socials</h2>
     <section class="card form-stack" style="max-width:560px">
-        <label>Instagram<input type="url" name="social_instagram" value="<?= e($settings['social_instagram'] ?? '') ?>" placeholder="https://www.instagram.com/askphotos_/"></label>
-        <label>TikTok<input type="url" name="social_tiktok" value="<?= e($settings['social_tiktok'] ?? '') ?>"></label>
-        <label>Pinterest<input type="url" name="social_pinterest" value="<?= e($settings['social_pinterest'] ?? '') ?>"></label>
-        <label>LinkedIn<input type="url" name="social_linkedin" value="<?= e($settings['social_linkedin'] ?? '') ?>"></label>
-
-        <?php
-        $extraSocials = ask_credit_entries($settings['social_extra'] ?? '');
-        if (!$extraSocials) {
-            $extraSocials = [['name' => '', 'url' => '']];
-        }
-        ?>
-        <div data-social-extra-list>
-            <?php foreach ($extraSocials as $n => $row): ?>
-                <div class="form-2" data-social-extra-row style="align-items:end">
-                    <label>Label<input name="social_extra_rows[<?= (int) $n ?>][label]" value="<?= e($row['name'] ?? '') ?>" placeholder="YouTube"></label>
-                    <label>URL<input type="url" name="social_extra_rows[<?= (int) $n ?>][url]" value="<?= e($row['url'] ?? '') ?>" placeholder="https://"></label>
-                    <button type="button" class="link-btn danger" data-remove-social style="margin-bottom:10px">Remove</button>
+        <div data-social-list>
+            <?php foreach ($socialRows as $n => $row): ?>
+                <div class="social-row" data-social-row>
+                    <label>Name<input name="social_rows[<?= (int) $n ?>][label]" value="<?= e($row['name'] ?? '') ?>" placeholder="Instagram"></label>
+                    <label>URL<input type="url" name="social_rows[<?= (int) $n ?>][url]" value="<?= e($row['url'] ?? '') ?>" placeholder="https://"></label>
+                    <button type="button" class="link-btn danger" data-remove-social>Remove</button>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -111,98 +122,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <label>Timezone
             <input name="owner_timezone" value="<?= e($settings['owner_timezone'] ?? ASK_OWNER_TZ) ?>" placeholder="Africa/Accra">
         </label>
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
     </section>
-    <script>
-    (function () {
-        var list = document.querySelector('[data-social-extra-list]');
-        var add = document.querySelector('[data-add-social]');
-        if (list && add) {
-            function reindex() {
-                Array.prototype.forEach.call(list.querySelectorAll('[data-social-extra-row]'), function (row, i) {
-                    row.querySelectorAll('[name]').forEach(function (el) {
-                        el.name = el.name.replace(/social_extra_rows\[\d+]/, 'social_extra_rows[' + i + ']');
-                    });
-                });
-            }
-            function bind(row) {
-                var rm = row.querySelector('[data-remove-social]');
-                if (!rm) return;
-                rm.addEventListener('click', function () {
-                    if (list.querySelectorAll('[data-social-extra-row]').length <= 1) {
-                        row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
-                        return;
-                    }
-                    row.remove();
-                    reindex();
-                });
-            }
-            list.querySelectorAll('[data-social-extra-row]').forEach(bind);
-            add.addEventListener('click', function () {
-                var first = list.querySelector('[data-social-extra-row]');
-                if (!first) return;
-                var clone = first.cloneNode(true);
-                clone.querySelectorAll('input').forEach(function (i) { i.value = ''; });
-                list.appendChild(clone);
-                reindex();
-                bind(clone);
-            });
-        }
-
-        var slides = document.querySelector('[data-home-slides]');
-        if (!slides) return;
-
-        function reindexReplace() {
-            Array.prototype.forEach.call(slides.querySelectorAll('[data-slide-row]'), function (row, i) {
-                var file = row.querySelector('input[type="file"]');
-                if (file) file.name = 'slide_replace_' + i;
-            });
-        }
-
-        function moveRow(row, dir) {
-            if (dir < 0 && row.previousElementSibling) {
-                slides.insertBefore(row, row.previousElementSibling);
-            } else if (dir > 0 && row.nextElementSibling) {
-                slides.insertBefore(row.nextElementSibling, row);
-            }
-            reindexReplace();
-        }
-
-        slides.addEventListener('click', function (e) {
-            var up = e.target.closest('[data-slide-up]');
-            var down = e.target.closest('[data-slide-down]');
-            var row = e.target.closest('[data-slide-row]');
-            if (!row) return;
-            if (up) moveRow(row, -1);
-            if (down) moveRow(row, 1);
-        });
-
-        var dragRow = null;
-        slides.addEventListener('dragstart', function (e) {
-            var row = e.target.closest('[data-slide-row]');
-            if (!row) return;
-            dragRow = row;
-            row.classList.add('is-dragging');
-            e.dataTransfer.effectAllowed = 'move';
-        });
-        slides.addEventListener('dragend', function () {
-            if (dragRow) dragRow.classList.remove('is-dragging');
-            dragRow = null;
-            reindexReplace();
-        });
-        slides.addEventListener('dragover', function (e) {
-            e.preventDefault();
-            var over = e.target.closest('[data-slide-row]');
-            if (!dragRow || !over || over === dragRow) return;
-            var rect = over.getBoundingClientRect();
-            var before = (e.clientY - rect.top) < rect.height / 2;
-            slides.insertBefore(dragRow, before ? over : over.nextSibling);
-        });
-        slides.querySelectorAll('[data-slide-row]').forEach(function (row) {
-            row.setAttribute('draggable', 'true');
-        });
-    })();
-    </script>
-
-    <p style="margin-top:20px"><button class="btn btn-primary">Save</button></p>
 </form>
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

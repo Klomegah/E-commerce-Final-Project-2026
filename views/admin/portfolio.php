@@ -2,21 +2,23 @@
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/SiteClass.php';
 require_once __DIR__ . '/../../classes/PrintClass.php';
+require_once __DIR__ . '/../../classes/BehindClass.php';
 
 require_admin();
 $site = new SiteClass();
 $categories = (new PrintClass())->getCollections('portfolio');
 $items = $site->getPortfolio(false);
+$behindStories = (new BehindClass())->getAllForAdmin();
 $editing = isset($_GET['edit']) ? $site->getPortfolioItem((int) $_GET['edit']) : null;
 $w = function ($key, $default = '') use ($editing) {
     return ask_old($key, $editing[$key] ?? $default);
 };
 
-$pageTitle = 'Portfolio';
+$pageTitle = 'Images';
 $adminActive = 'portfolio';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
-<h1>Portfolio</h1>
+<h1>Images</h1>
 <div class="admin-cols">
     <section class="card">
         <table class="table">
@@ -67,7 +69,24 @@ require __DIR__ . '/../layout/admin_header.php';
             <img class="hero-preview" data-file-preview hidden alt="">
             <label>Photo<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview></label>
             <label>Film link<input type="url" name="video_url" placeholder="YouTube or Vimeo" value="<?= e($w('video_url')) ?>"></label>
-            <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $w('is_featured') ? 'checked' : '' ?>> Featured</label>
+            <div class="form-2">
+                <label>Featured in (publication)
+                    <input name="press_label" placeholder="e.g. Photo Vogue" value="<?= e($w('press_label')) ?>">
+                </label>
+                <label>Publication link
+                    <input type="url" name="press_url" placeholder="https://…" value="<?= e($w('press_url')) ?>">
+                </label>
+            </div>
+            <h2>Connect</h2>
+            <label>Behind The Image
+                <select name="behind_id">
+                    <option value="0">None</option>
+                    <?php foreach ($behindStories as $s): ?>
+                        <option value="<?= (int) $s['behind_id'] ?>" <?= (int) $w('behind_id') === (int) $s['behind_id'] ? 'selected' : '' ?>><?= e($s['title']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $w('is_featured') ? 'checked' : '' ?>> Featured in journal</label>
             <label class="check"><input type="checkbox" name="is_active" value="1" <?= $w('is_active', 1) ? 'checked' : '' ?>> Live</label>
             <button class="btn btn-primary btn-sm">Save</button>
         </form>

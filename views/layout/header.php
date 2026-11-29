@@ -22,6 +22,9 @@ $navActive = $navActive ?? '';
     <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/components.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/store.css') ?>">
+    <?php foreach (($extraStyles ?? []) as $href): ?>
+        <link rel="stylesheet" href="<?= e($href) ?>">
+    <?php endforeach; ?>
 </head>
 <body class="<?= !empty($isLanding) ? 'is-landing' : '' ?>">
 <?php if (empty($isLanding)): ?>

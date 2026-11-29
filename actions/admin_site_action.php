@@ -21,22 +21,33 @@ switch ($_POST['op'] ?? '') {
             $site->setSetting('about_image', null);
         }
 
+        $known = [
+            'instagram' => 'social_instagram',
+            'tiktok' => 'social_tiktok',
+            'pinterest' => 'social_pinterest',
+            'linkedin' => 'social_linkedin',
+        ];
+        foreach ($known as $settingKey) {
+            $site->setSetting($settingKey, '');
+        }
         $extraLines = [];
-        foreach ((array) ($_POST['social_extra_rows'] ?? []) as $row) {
+        foreach ((array) ($_POST['social_rows'] ?? []) as $row) {
             $label = trim($row['label'] ?? '');
             $url = trim($row['url'] ?? '');
-            if ($label === '' && $url === '') {
+            if ($label === '' || $url === '') {
                 continue;
             }
-            if ($label !== '' && $url !== '') {
+            $key = strtolower($label);
+            if (isset($known[$key])) {
+                $site->setSetting($known[$key], $url);
+            } else {
                 $extraLines[] = $label . ' | ' . $url;
             }
         }
-        $_POST['social_extra'] = implode("\n", $extraLines);
+        $site->setSetting('social_extra', implode("\n", $extraLines));
 
         foreach (['about_title', 'about_body', 'about_clients', 'press_names',
-                  'footer_blurb', 'social_instagram', 'social_tiktok', 'social_pinterest', 'social_linkedin',
-                  'social_extra', 'owner_timezone', 'home_subtitle'] as $key) {
+                  'footer_blurb', 'owner_timezone', 'home_subtitle'] as $key) {
             $site->setSetting($key, trim($_POST[$key] ?? ''));
         }
 
@@ -123,6 +134,9 @@ switch ($_POST['op'] ?? '') {
             'year_made' => (int) ($_POST['year_made'] ?? 0),
             'description' => trim($_POST['description'] ?? ''),
             'video_url' => trim($_POST['video_url'] ?? ''),
+            'press_label' => trim($_POST['press_label'] ?? ''),
+            'press_url' => trim($_POST['press_url'] ?? ''),
+            'behind_id' => (int) ($_POST['behind_id'] ?? 0),
             'is_featured' => !empty($_POST['is_featured']),
             'is_active' => !empty($_POST['is_active']),
         ];
@@ -131,6 +145,12 @@ switch ($_POST['op'] ?? '') {
         }
         if ($d['video_url'] !== '' && video_embed_url($d['video_url']) === '') {
             ask_form_error('That film link isn\'t a YouTube or Vimeo video address.', [], $back);
+        }
+        if ($d['press_url'] !== '' && !filter_var($d['press_url'], FILTER_VALIDATE_URL)) {
+            ask_form_error('That publication link doesn\'t look like a valid URL.', [], $back);
+        }
+        if ($d['press_url'] !== '' && $d['press_label'] === '') {
+            $d['press_label'] = 'Featured elsewhere';
         }
         [$filename, $error, $orientation] = array_pad(ask_store_image($_FILES['image'] ?? null, 'work'), 3, null);
         if ($error) {

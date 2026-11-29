@@ -23,11 +23,13 @@ $groups = [
     'Website' => [
         'site' => ['site.php', 'Home & About'],
         'credits' => ['credits.php', 'Credits'],
-        'portfolio' => ['portfolio.php', 'Portfolio'],
+    ],
+    'Portfolio' => [
+        'portfolio' => ['portfolio.php', 'Images'],
         'behind' => ['behind.php', 'Behind The Image'],
         'exhibitions' => ['exhibitions.php', 'Exhibitions'],
         'awards' => ['awards.php', 'Awards'],
-        'collections' => ['collections.php', 'Portfolio categories'],
+        'collections' => ['collections.php', 'Categories'],
     ],
     'People' => [
         'customers' => ['customers.php', 'Customers'],
