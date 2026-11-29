@@ -1,0 +1,27 @@
+-- Section 1: print sizes catalog + Go deeper links.
+-- Softcopy is a medium key (no schema change). Frames stay preview-only (frame_price unused).
+
+CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
+    size_id INT AUTO_INCREMENT PRIMARY KEY,
+    label VARCHAR(40) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    UNIQUE KEY uq_size_label (label)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO askphotos_print_sizes (label, sort_order) VALUES
+    ('A1', 1),
+    ('A2', 2),
+    ('A4', 3);
+
+CREATE TABLE IF NOT EXISTS askphotos_print_links (
+    link_id INT AUTO_INCREMENT PRIMARY KEY,
+    print_id INT NOT NULL,
+    link_type VARCHAR(40) NOT NULL DEFAULT 'url',
+    label VARCHAR(200) NOT NULL,
+    url VARCHAR(500) DEFAULT NULL,
+    ref_id INT DEFAULT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    KEY idx_print_links_print (print_id),
+    CONSTRAINT fk_print_links_print FOREIGN KEY (print_id) REFERENCES askphotos_prints (print_id) ON DELETE CASCADE
+) ENGINE=InnoDB;

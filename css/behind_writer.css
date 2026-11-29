@@ -1,0 +1,128 @@
+/* Behind The Image — continuous writing flow (admin-native) */
+
+.writer-flow {
+    display: grid;
+    gap: 16px;
+}
+
+.writer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+.writer-top-left,
+.writer-top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.writer-status {
+    font: 500 12px var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--muted);
+}
+
+.writer-doc {
+    width: min(720px, 100%);
+    margin: 0 auto;
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: clamp(28px, 4vw, 48px) clamp(20px, 3vw, 40px) 40px;
+    min-height: 70vh;
+}
+
+.writer-title,
+.writer-excerpt {
+    width: 100%;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: var(--ink) !important;
+}
+.writer-title {
+    font: 700 clamp(1.8rem, 3.5vw, 2.6rem) / 1.15 var(--font-display) !important;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px !important;
+}
+.writer-excerpt {
+    font: 400 1.1rem / 1.4 var(--font-body) !important;
+    color: var(--muted) !important;
+    margin-bottom: 24px !important;
+}
+.writer-title::placeholder,
+.writer-excerpt::placeholder { color: rgba(26, 22, 18, .28); }
+
+.writer-cover-inline {
+    margin: 0 0 22px;
+    display: grid;
+    gap: 10px;
+}
+.writer-cover-inline img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    display: block;
+}
+.writer-cover-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    font: 500 11px var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.writer-cover-actions label { cursor: pointer; }
+.writer-cover-actions input[type="file"] { display: none; }
+.writer-cover-actions .check {
+    font: 500 13px var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.writer-body-shell .tox-tinymce {
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+.writer-body-shell .tox-editor-header {
+    border: 1px solid var(--line) !important;
+    border-radius: 6px !important;
+    margin-bottom: 14px !important;
+    box-shadow: none !important;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--chalk) !important;
+}
+.writer-body-shell .tox-statusbar { display: none !important; }
+
+.writer-foot {
+    width: min(720px, 100%);
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+}
+.writer-foot h2 {
+    margin: 0 0 8px;
+    font: 600 12px var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.writer-link {
+    display: grid;
+    gap: 6px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+.writer-link:last-of-type { border: 0; margin-bottom: 0; }

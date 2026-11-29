@@ -1,0 +1,32 @@
+<?php
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../classes/AwardClass.php';
+
+require_admin();
+
+$model = new AwardClass();
+$back = BASE_URL . 'views/admin/awards.php';
+$op = $_POST['op'] ?? 'save';
+
+if ($op === 'delete') {
+    $model->delete((int) ($_POST['award_id'] ?? 0));
+    ask_form_success($back, 'Award removed.');
+}
+
+$id = (int) ($_POST['award_id'] ?? 0);
+$title = trim($_POST['title'] ?? '');
+$body = trim($_POST['body'] ?? '');
+if ($title === '' || $body === '') {
+    ask_form_error('Title and awarding body are required.', [], $back . ($id ? '?edit=' . $id : ''));
+}
+
+$model->save($id, [
+    'title' => $title,
+    'body' => $body,
+    'year_label' => trim($_POST['year_label'] ?? ''),
+    'url' => trim($_POST['url'] ?? ''),
+    'related_type' => trim($_POST['related_type'] ?? '') ?: null,
+    'related_id' => (int) ($_POST['related_id'] ?? 0),
+    'is_active' => !empty($_POST['is_active']) ? 1 : 0,
+]);
+ask_form_success($back, 'Award saved.');

@@ -1,0 +1,63 @@
+<?php
+
+require_once __DIR__ . '/../core/db_class.php';
+
+/** Lightweight column/table patches for live DBs (no full reinstall). */
+class SchemaClass extends Database
+{
+    public function ensureAll()
+    {
+        $this->addColumn('askphotos_customers', 'customer_country', "VARCHAR(80) DEFAULT NULL");
+        $this->addColumn('askphotos_orders', 'ship_country', "VARCHAR(80) DEFAULT NULL");
+        $this->addColumn('askphotos_orders', 'ship_city', "VARCHAR(100) DEFAULT NULL");
+        $this->addColumn('askphotos_prints', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
+        $this->addColumn('askphotos_prints', 'softcopy_original', 'VARCHAR(255) DEFAULT NULL');
+        $this->addColumn('askphotos_prints', 'deleted_at', 'DATETIME DEFAULT NULL');
+        $this->addColumn('askphotos_order_items', 'is_softcopy', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->addColumn('askphotos_order_items', 'download_token', 'CHAR(64) DEFAULT NULL');
+        $this->addColumn('askphotos_order_items', 'download_count', 'INT NOT NULL DEFAULT 0');
+        $this->addColumn('askphotos_order_items', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_social_links (
+                social_id INT AUTO_INCREMENT PRIMARY KEY,
+                label VARCHAR(60) NOT NULL,
+                url VARCHAR(500) NOT NULL,
+                icon_key VARCHAR(40) DEFAULT 'link',
+                sort_order INT NOT NULL DEFAULT 0,
+                is_active TINYINT(1) NOT NULL DEFAULT 1
+            ) ENGINE=InnoDB"
+        );
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_service_hours (
+                hour_id INT AUTO_INCREMENT PRIMARY KEY,
+                service_id INT NOT NULL DEFAULT 0,
+                weekday TINYINT NOT NULL,
+                start_time TIME NOT NULL,
+                end_time TIME NOT NULL,
+                KEY idx_hours (service_id, weekday)
+            ) ENGINE=InnoDB"
+        );
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_service_blocks (
+                block_id INT AUTO_INCREMENT PRIMARY KEY,
+                service_id INT NOT NULL DEFAULT 0,
+                block_date DATE NOT NULL,
+                note VARCHAR(200) DEFAULT NULL,
+                UNIQUE KEY uq_block (service_id, block_date)
+            ) ENGINE=InnoDB"
+        );
+    }
+
+    private function addColumn($table, $column, $definition)
+    {
+        $exists = $this->fetchOne(
+            "SELECT COUNT(*) AS n FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
+            'ss',
+            [$table, $column]
+        );
+        if ($exists && (int) $exists['n'] === 0) {
+            $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        }
+    }
+}
