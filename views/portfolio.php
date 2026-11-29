@@ -1,12 +1,14 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
+require_once __DIR__ . '/../classes/BehindClass.php';
 
 $all = (new SiteClass())->getPortfolio();
+$behindModel = new BehindClass();
 
-/* Up to five featured works for the top reel. If none are featured, use the newest five. */
+/* Selected works for the flipbook. If none are featured, use the newest five. */
 $featured = array_values(array_filter($all, function ($i) { return $i['is_featured']; }));
-$reel = array_slice($featured ?: $all, 0, 5);
+$book = array_slice($featured ?: $all, 0, 8);
 
 $categories = [];
 foreach ($all as $i) {
@@ -18,49 +20,88 @@ foreach ($all as $i) {
     }
 }
 
-$media = function ($w, $playable) {
-    $embed = $playable ? video_embed_url($w['video_url']) : '';
-    if ($embed) {
-        return '<div class="video-frame"><iframe src="' . e($embed) . '" title="' . e($w['title']) . '" loading="lazy" '
-            . 'allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';
-    }
-    return print_visual([
-        'image' => $w['image'],
-        'title' => $w['title'],
-        'code' => '',
-        'print_id' => $w['item_id'],
-        'orientation' => $w['orientation'] ?: 'landscape',
-    ]);
-};
-
 $pageTitle = 'Portfolio';
 $navActive = 'portfolio';
 $portfolioTab = 'images';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Portfolio', 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
-<section class="wrap page-head portfolio-tabs-head">
-    <p class="label">Portfolio</p>
-    <h1>Images</h1>
+<section class="wrap behind-tabs-head">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <?php require __DIR__ . '/partials/portfolio_tabs.php'; ?>
 </section>
-<?php if ($reel): ?>
-<section class="reel-section">
-    <div class="reel" data-reel>
-        <?php foreach ($reel as $w): ?>
-            <article class="reel-item">
-                <div class="reel-media"><?= $media($w, true) ?></div>
-                <h2 class="reel-title"><?= e($w['title']) ?></h2>
-                <p class="label"><?= e(implode(' · ', array_filter([$w['category'], $w['year_made']]))) ?></p>
-            </article>
-        <?php endforeach; ?>
-    </div>
-    <?php if (count($reel) > 1): ?>
-        <div class="reel-controls">
-            <button type="button" class="reel-btn" data-reel-prev aria-label="Previous work">‹</button>
-            <button type="button" class="reel-btn" data-reel-next aria-label="Next work">›</button>
+
+<?php if ($book): ?>
+<section class="wrap section-tight" aria-label="Selected works">
+    <p class="label">Selected works</p>
+    <div class="photo-book" data-flipbook>
+        <div class="photo-book-shell">
+            <div class="st-book" data-st-book>
+                <?php
+                $n = count($book);
+                for ($i = $n - 1; $i >= 0; $i--):
+                    $w = $book[$i];
+                    $stories = $behindModel->getPublishedLinkingToPortfolio((int) $w['item_id']);
+                    $story = $stories[0] ?? null;
+                    $embed = video_embed_url($w['video_url']);
+                    $z = $n - $i;
+                ?>
+                    <div class="st-page" data-st-page="<?= $i ?>" style="z-index:<?= (int) $z ?>">
+                        <div class="st-face st-face--front">
+                            <div class="st-spread">
+                                <div class="st-plate">
+                                    <?php if ($embed): ?>
+                                        <div class="video-frame">
+                                            <iframe src="<?= e($embed) ?>" title="<?= e($w['title']) ?>" loading="lazy"
+                                                    allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                                        </div>
+                                    <?php else: ?>
+                                        <?= print_visual([
+                                            'image' => $w['image'],
+                                            'title' => $w['title'],
+                                            'code' => '',
+                                            'print_id' => $w['item_id'],
+                                            'orientation' => $w['orientation'] ?: 'landscape',
+                                        ]) ?>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="st-colophon">
+                                    <p class="label">Plate <?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></p>
+                                    <h2 class="photo-book-title"><?= e($w['title']) ?></h2>
+                                    <p class="photo-book-meta"><?= e(implode(' · ', array_filter([$w['category'], $w['client'], $w['year_made']]))) ?></p>
+                                    <?php if ($w['description']): ?>
+                                        <p class="photo-book-blurb"><?= e($w['description']) ?></p>
+                                    <?php endif; ?>
+                                    <?php if ($story): ?>
+                                        <p class="photo-book-deeper">
+                                            <a class="text-link" href="<?= BASE_URL ?>views/behind_post.php?slug=<?= urlencode($story['slug']) ?>">
+                                                Behind The Image · <?= e($story['title']) ?>
+                                            </a>
+                                        </p>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="st-face st-face--back" aria-hidden="true">
+                            <div class="st-back-paper">
+                                <span class="label"><?= e($w['title']) ?></span>
+                            </div>
+                        </div>
+                    </div>
+                <?php endfor; ?>
+            </div>
         </div>
-    <?php endif; ?>
-    <p class="cta-center"><a class="btn btn-outline" href="#archive">Explore archive</a></p>
+
+        <div class="photo-book-bar">
+            <button type="button" class="photo-book-nav" data-flip-prev aria-label="Previous plate" disabled>‹</button>
+            <p class="photo-book-count"><span data-flip-current>1</span> / <?= count($book) ?></p>
+            <button type="button" class="photo-book-nav" data-flip-next aria-label="Next plate" <?= count($book) < 2 ? 'disabled' : '' ?>>›</button>
+        </div>
+        <p class="cta-center"><a class="btn btn-outline" href="#archive">Explore archive</a></p>
+    </div>
 </section>
 <?php endif; ?>
 

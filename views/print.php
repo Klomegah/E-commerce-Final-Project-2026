@@ -4,12 +4,15 @@ require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/PrintLinkClass.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
 require_once __DIR__ . '/../classes/MediumClass.php';
+require_once __DIR__ . '/../classes/WishlistClass.php';
 
 $model = new PrintClass();
 $print = $model->getBySlug((string) ($_GET['slug'] ?? ''));
 if (!$print) {
     ask_not_found();
 }
+$wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
+$onWishlist = in_array((int) $print['print_id'], $wishIds, true);
 $variants = $model->getVariants($print['print_id']);
 $related = $model->getRelated($print['print_id'], $print['collection_id']);
 $deepLinks = (new PrintLinkClass())->getResolvedForPrint($print['print_id']);
@@ -139,6 +142,21 @@ require __DIR__ . '/layout/header.php';
             </div>
             <?php endif; ?>
         </form>
+        <?php if (!is_admin()): ?>
+            <?php if (is_customer()): ?>
+                <form action="<?= BASE_URL ?>actions/wishlist_action.php" method="post" data-wishlist-heart data-ajax-form>
+                    <?= ask_csrf_field() ?>
+                    <input type="hidden" name="op" value="<?= $onWishlist ? 'remove' : 'add' ?>" data-wish-op>
+                    <input type="hidden" name="print_id" value="<?= (int) $print['print_id'] ?>">
+                    <button type="submit" class="wish-heart-inline<?= $onWishlist ? ' is-on' : '' ?>" aria-label="<?= $onWishlist ? 'Remove from wishlist' : 'Save to wishlist' ?>">
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <span data-wish-label><?= $onWishlist ? 'Saved' : 'Save to wishlist' ?></span>
+                    </button>
+                </form>
+            <?php else: ?>
+                <p class="hint" style="margin-top:12px"><a class="text-link" href="<?= BASE_URL ?>views/login.php">Sign in</a> to save this print with a ♥ on the shop.</p>
+            <?php endif; ?>
+        <?php endif; ?>
 
         <?php if ($print['story']): ?>
             <div class="story">

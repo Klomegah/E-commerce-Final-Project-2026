@@ -109,6 +109,31 @@ class ServiceClass extends Database
         return $this->fetchAll('SELECT * FROM askphotos_bookings ORDER BY created_at DESC LIMIT 200');
     }
 
+    public function getForCustomer($customerId)
+    {
+        return $this->fetchAll(
+            'SELECT * FROM askphotos_bookings WHERE customer_id = ? ORDER BY created_at DESC',
+            'i',
+            [(int) $customerId]
+        );
+    }
+
+    /** Customer or token holder can view; admin uses admin screens. */
+    public function getForViewer($bookingId, $token, $customerId)
+    {
+        $b = $this->getBooking($bookingId);
+        if (!$b) {
+            return false;
+        }
+        if ($token !== '' && hash_equals($b['access_token'], (string) $token)) {
+            return $b;
+        }
+        if ($customerId > 0 && (int) $b['customer_id'] === (int) $customerId) {
+            return $b;
+        }
+        return false;
+    }
+
     public function countByStatus()
     {
         $rows = $this->fetchAll('SELECT status, COUNT(*) AS n FROM askphotos_bookings GROUP BY status');

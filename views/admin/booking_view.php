@@ -38,7 +38,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <section class="card">
             <h2>Send payment link</h2>
             <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" class="form-stack"
-                  onsubmit="return confirm('Email the payment link to <?= e($b['email']) ?>?')">
+                  data-confirm="Email the payment link to <?= e($b['email']) ?>?">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="send_link">
                 <input type="hidden" name="booking_id" value="<?= (int) $b['booking_id'] ?>">

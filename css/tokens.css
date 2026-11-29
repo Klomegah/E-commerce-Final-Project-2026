@@ -54,7 +54,8 @@
     --font-body: 'Instrument Sans', system-ui, sans-serif;
     --font-mono: 'Instrument Sans', system-ui, sans-serif;
 
-    --wrap: 1240px;
-    --gap: clamp(16px, 2.4vw, 28px);
+    /* Wide enough on large Macs; still gutters, without a skinny island of content */
+    --wrap: clamp(1120px, 92vw, 1680px);
+    --gap: clamp(16px, 2.2vw, 36px);
     --section: clamp(56px, 8vw, 104px);
 }

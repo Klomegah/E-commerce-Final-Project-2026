@@ -38,10 +38,14 @@ $bookLast = $avail->lastBookableDate();
 
 $pageTitle = 'Services';
 $navActive = 'services';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Services', 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
-    <p class="label">Services</p>
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <h1>Photography, film &amp; research</h1>
     <nav class="chip-row shop-tabs" aria-label="Jump to">
         <a class="chip" href="#packages">Packages</a>

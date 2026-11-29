@@ -6,10 +6,15 @@ $presets = (new PresetClass())->getActive();
 
 $pageTitle = 'Presets & recipes';
 $navActive = 'shop';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Shop', 'url' => BASE_URL . 'views/shop.php'],
+    ['label' => 'Presets', 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
-    <p class="label">Shop</p>
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <h1>Presets &amp; recipes</h1>
     <p class="lede">The colour and tone behind my photographs, ready to use in Lightroom or on your camera. Instant download after payment.</p>
     <nav class="chip-row shop-tabs" aria-label="Shop">

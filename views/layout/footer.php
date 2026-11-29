@@ -50,6 +50,7 @@ $fallbackIcon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 <?php endif; ?>
 
 <script>window.ASK_BASE = <?= json_encode(BASE_URL) ?>;</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="<?= asset_url('js/app.js') ?>"></script>
 </body>
 </html>

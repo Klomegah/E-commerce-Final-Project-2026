@@ -10,10 +10,14 @@ $socials = array_filter([
 ]);
 
 $pageTitle = 'Contact';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Contact', 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap contact-page">
-    <p class="label">Contact</p>
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <h1>Say hello</h1>
 
     <dl class="spec-list contact-facts">

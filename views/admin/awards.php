@@ -81,7 +81,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php if ($editing): ?><a class="muted" href="awards.php">Cancel</a><?php endif; ?>
         </form>
         <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" onsubmit="return confirm('Delete this award?')" style="margin-top:16px">
+            <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" data-confirm="Delete this award?" style="margin-top:16px">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="delete">
                 <input type="hidden" name="award_id" value="<?= (int) $editing['award_id'] ?>">

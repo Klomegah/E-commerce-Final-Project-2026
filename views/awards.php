@@ -15,10 +15,8 @@ $breadcrumbs = [
 ];
 require __DIR__ . '/layout/header.php';
 ?>
-<section class="wrap page-head">
+<section class="wrap behind-tabs-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <p class="label">Portfolio</p>
-    <h1>Awards</h1>
     <?php require __DIR__ . '/partials/portfolio_tabs.php'; ?>
 </section>
 

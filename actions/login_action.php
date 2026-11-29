@@ -3,11 +3,18 @@ require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 
+if (!ask_rate_limit('login', 30, 900)) {
+    ask_form_error('Too many sign-in attempts from this network. Please wait and try again.');
+}
+
 $email = trim($_POST['email'] ?? '');
 $password = (string) ($_POST['password'] ?? '');
 
 if ($email === '' || $password === '') {
     ask_form_error('Please enter your email and password.');
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    ask_form_error('Please enter a valid email address.', ['email' => 'Invalid email.']);
 }
 
 [$customer, $error] = (new CustomerController())->login($email, $password);

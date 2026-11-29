@@ -56,6 +56,78 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]), select, textarea 
 input:focus, select:focus, textarea:focus { outline: 1px solid #FFFFFF; outline-offset: -1px; }
 .form-stack label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .notice { border-left: 2px solid #FFFFFF; background: var(--surface); padding: 12px 14px; font-size: 14px; }
+
+/* SweetAlert2 — cinema chrome (no clipping; input stays inside) */
+.swal2-container { padding: 1rem !important; }
+.swal-ask {
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 0 !important;
+    width: min(28rem, calc(100vw - 2rem)) !important;
+    max-width: calc(100vw - 2rem) !important;
+    box-sizing: border-box !important;
+    padding: 2.25rem 1.5rem 1.5rem !important;
+    overflow: visible !important;
+}
+.swal-ask .swal2-title {
+    font-family: var(--font-display) !important;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+    margin: 0 0 .5rem !important;
+    padding: 0 !important;
+    line-height: 1.25 !important;
+}
+.swal-ask .swal2-html-container {
+    font-family: var(--font-body) !important;
+    max-width: 100% !important;
+    overflow-wrap: break-word;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.swal-ask .swal2-icon {
+    margin: 0 auto 1rem !important;
+    border-color: rgba(255,255,255,.35) !important;
+}
+.swal-ask .swal2-icon .swal2-icon-content { color: #fff !important; }
+.swal-ask .swal2-input,
+.swal2-popup.swal-ask input.swal2-input {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 1rem 0 0 !important;
+    padding: 11px 12px !important;
+    background: #121212 !important;
+    color: #fff !important;
+    border: 1px solid rgba(255,255,255,.32) !important;
+    border-radius: 0 !important;
+    font-family: var(--font-body) !important;
+    box-shadow: none !important;
+}
+.swal-ask .swal2-validation-message {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow-wrap: break-word;
+    background: #1f1f1f !important;
+    color: #fff !important;
+}
+.swal-ask .swal2-actions {
+    width: 100% !important;
+    margin: 1.25rem 0 0 !important;
+    padding: 0 !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible !important;
+}
+.swal-confirm, .swal-cancel {
+    border-radius: 0 !important;
+    font: 600 11px var(--font-mono) !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+}
+.swal-confirm { color: #000 !important; }
+.swal-cancel { color: #fff !important; border: 1px solid rgba(255,255,255,.32) !important; }
 .notice p { margin: 4px 0 0; color: var(--muted); }
 .rule-ok { color: var(--success); }
 .rule-ok::before { content: '✓ '; }
