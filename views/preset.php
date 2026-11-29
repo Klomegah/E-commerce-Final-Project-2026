@@ -11,6 +11,12 @@ $me = is_logged_in() ? (new CustomerController())->getById(get_customer_id()) : 
 
 $pageTitle = $preset['title'];
 $navActive = 'shop';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Shop', 'url' => BASE_URL . 'views/shop.php'],
+    ['label' => 'Presets', 'url' => BASE_URL . 'views/presets.php'],
+    ['label' => $preset['title'], 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap print-page">
@@ -24,7 +30,8 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <div class="print-panel panel">
-        <p class="label"><a href="<?= BASE_URL ?>views/presets.php">Presets &amp; recipes</a> · <?= e($preset['code']) ?></p>
+        <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+        <p class="label"><?= e($preset['code']) ?></p>
         <h1 class="h2"><?= e($preset['title']) ?></h1>
         <?php if ($preset['summary']): ?><p class="muted"><?= e($preset['summary']) ?></p><?php endif; ?>
         <p class="price"><?= money($preset['price']) ?></p>

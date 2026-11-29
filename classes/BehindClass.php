@@ -195,6 +195,20 @@ class BehindClass extends Database
         );
     }
 
+    /** Posts that link to a portfolio work (featured flipbook → Behind The Image). */
+    public function getPublishedLinkingToPortfolio($itemId)
+    {
+        $this->ensureTable();
+        return $this->fetchAll(
+            "SELECT b.behind_id, b.title, b.slug, b.excerpt FROM askphotos_behind b
+             JOIN askphotos_behind_links l ON l.behind_id = b.behind_id
+             WHERE b.is_published = 1 AND l.link_type = 'portfolio' AND l.ref_id = ?
+             ORDER BY b.published_at DESC",
+            'i',
+            [(int) $itemId]
+        );
+    }
+
     private function resolveHref(array $row)
     {
         $type = $row['link_type'];

@@ -8,6 +8,7 @@ class SchemaClass extends Database
     public function ensureAll()
     {
         $this->addColumn('askphotos_customers', 'customer_country', "VARCHAR(80) DEFAULT NULL");
+        $this->addColumn('askphotos_customers', 'marketing_opt_in', 'TINYINT(1) NOT NULL DEFAULT 0');
         $this->addColumn('askphotos_orders', 'ship_country', "VARCHAR(80) DEFAULT NULL");
         $this->addColumn('askphotos_orders', 'ship_city', "VARCHAR(100) DEFAULT NULL");
         $this->addColumn('askphotos_prints', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
@@ -25,6 +26,28 @@ class SchemaClass extends Database
                 icon_key VARCHAR(40) DEFAULT 'link',
                 sort_order INT NOT NULL DEFAULT 0,
                 is_active TINYINT(1) NOT NULL DEFAULT 1
+            ) ENGINE=InnoDB"
+        );
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_wishlist (
+                wishlist_id INT AUTO_INCREMENT PRIMARY KEY,
+                customer_id INT NOT NULL,
+                print_id INT NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_wish (customer_id, print_id),
+                KEY idx_wish_customer (customer_id)
+            ) ENGINE=InnoDB"
+        );
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_password_resets (
+                reset_id INT AUTO_INCREMENT PRIMARY KEY,
+                customer_id INT NOT NULL,
+                token_hash CHAR(64) NOT NULL,
+                expires_at DATETIME NOT NULL,
+                used_at DATETIME DEFAULT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_reset_customer (customer_id),
+                KEY idx_reset_hash (token_hash)
             ) ENGINE=InnoDB"
         );
         $this->conn->query(

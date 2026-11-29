@@ -31,7 +31,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td><?= !$i['is_active'] ? 'Hidden' : ($i['is_featured'] ? 'Featured' : 'Archive') ?></td>
                     <td class="row-actions">
                         <a href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" onsubmit="return confirm('Delete this work?')">
+                        <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Delete this work?">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="delete_portfolio">
                             <input type="hidden" name="item_id" value="<?= (int) $i['item_id'] ?>">
@@ -72,7 +72,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <button class="btn btn-primary btn-sm">Save</button>
         </form>
         <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" onsubmit="return confirm('Remove this work from the portfolio?')">
+            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Remove this work from the portfolio?">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="delete_portfolio">
                 <input type="hidden" name="item_id" value="<?= (int) $editing['item_id'] ?>">

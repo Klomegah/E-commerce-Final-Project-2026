@@ -1,0 +1,90 @@
+<?php
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../controllers/CustomerController.php';
+
+require_customer();
+$me = (new CustomerController())->getById(get_customer_id());
+if (!$me) {
+    ask_not_found();
+}
+$marketingOn = !empty($me['marketing_opt_in']);
+
+$pageTitle = 'Account settings';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'My account', 'url' => BASE_URL . 'views/account.php'],
+    ['label' => 'Settings', 'url' => null],
+];
+require __DIR__ . '/layout/header.php';
+?>
+<section class="wrap page-head account-head">
+    <div>
+        <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+        <h1>Account settings</h1>
+        <p class="muted">Profile, password, email preferences</p>
+    </div>
+</section>
+
+<section class="wrap section-tight">
+    <h2 class="h3">Profile</h2>
+    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form data-profile-form>
+        <?= ask_csrf_field() ?>
+        <input type="hidden" name="op" value="profile">
+        <label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name" value="<?= e(ask_old('name', $me['customer_name'])) ?>"></label>
+        <label>Email<input type="email" name="email" required maxlength="150" autocomplete="email" value="<?= e(ask_old('email', $me['customer_email'])) ?>"></label>
+        <div class="form-2">
+            <label>Phone<input type="tel" name="phone" required autocomplete="tel" value="<?= e(ask_old('phone', $me['customer_phone'])) ?>"></label>
+            <label>Country
+                <select name="country" required autocomplete="country-name">
+                    <option value="">Select country</option>
+                    <?php foreach (ask_countries() as $c): ?>
+                        <option value="<?= e($c) ?>" <?= ask_old('country', $me['customer_country'] ?? '') === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:auto">Save profile</button>
+    </form>
+</section>
+
+<section class="wrap section-tight">
+    <h2 class="h3">Password</h2>
+    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form data-password-form>
+        <?= ask_csrf_field() ?>
+        <input type="hidden" name="op" value="password">
+        <label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label>
+        <label>New password
+            <input type="password" name="password" required minlength="8" autocomplete="new-password" data-password>
+            <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
+        </label>
+        <label>Confirm new password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
+        <button class="btn btn-outline" type="submit" style="width:auto">Update password</button>
+    </form>
+</section>
+
+<section class="wrap section-tight">
+    <h2 class="h3">Email updates</h2>
+    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form>
+        <?= ask_csrf_field() ?>
+        <input type="hidden" name="op" value="marketing">
+        <label class="check">
+            <input type="checkbox" name="marketing_opt_in" value="1" <?= $marketingOn ? 'checked' : '' ?>>
+            Send me new prints, webinars, and occasional offers
+        </label>
+        <button class="btn btn-outline" type="submit" style="width:auto">Save preference</button>
+    </form>
+</section>
+
+<section class="wrap section-tight">
+    <h2 class="h3">Delete account</h2>
+    <div class="panel form-stack">
+        <p class="muted">Permanently delete your account. Past orders stay in our records for fulfilment.</p>
+        <button type="button" class="btn btn-outline" data-delete-account>Delete my account</button>
+        <form id="delete-account-form" action="<?= BASE_URL ?>actions/account_action.php" method="post" hidden>
+            <?= ask_csrf_field() ?>
+            <input type="hidden" name="op" value="delete">
+            <input type="hidden" name="password" value="" data-delete-password>
+        </form>
+    </div>
+</section>
+<?php require __DIR__ . '/layout/footer.php'; ?>

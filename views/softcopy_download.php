@@ -9,9 +9,15 @@ if (!$item || !in_array($item['order_status'], ['paid', 'in_production', 'packed
 }
 
 $pageTitle = 'Your softcopy';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Order ' . order_number($item['order_id']), 'url' => BASE_URL . 'views/order.php?id=' . (int) $item['order_id'] . (!empty($item['order_token']) ? '&token=' . urlencode($item['order_token']) : '')],
+    ['label' => 'Download', 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap narrow section">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <div class="panel form-stack">
         <p class="label">Digital download</p>
         <h1 class="h2"><?= e($item['print_title']) ?></h1>
@@ -27,6 +33,15 @@ require __DIR__ . '/layout/header.php';
             <p class="label">Licence</p>
             <p class="muted" style="white-space:pre-wrap"><?= e(ask_softcopy_license_text()) ?></p>
         </div>
+        <div class="cta-pair" style="margin-top:20px">
+            <a class="btn btn-outline" href="<?= BASE_URL ?>views/order.php?id=<?= (int) $item['order_id'] ?><?= !empty($item['order_token']) ? '&amp;token=' . e($item['order_token']) : '' ?>">Back to order</a>
+            <a class="btn btn-outline" href="<?= BASE_URL ?>views/shop.php">Continue shopping</a>
+        </div>
+        <?php if (is_logged_in()): ?>
+            <p class="hint"><a class="text-link" href="<?= BASE_URL ?>views/account.php">View my account</a></p>
+        <?php else: ?>
+            <p class="hint"><a class="text-link" href="<?= BASE_URL ?>index.php">Home</a></p>
+        <?php endif; ?>
     </div>
 </section>
 <?php require __DIR__ . '/layout/footer.php'; ?>

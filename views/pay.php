@@ -14,9 +14,15 @@ if (!$booking) {
 $paid = in_array($booking['status'], ['paid', 'confirmed', 'completed'], true);
 
 $pageTitle = 'Payment - ' . $booking['service_name'];
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Services', 'url' => BASE_URL . 'views/services.php'],
+    ['label' => booking_number($booking['booking_id']), 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap narrow section">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <div class="panel">
         <p class="label"><?= booking_number($booking['booking_id']) ?></p>
         <h1 class="h2"><?= e($booking['service_name']) ?></h1>
@@ -41,8 +47,20 @@ require __DIR__ . '/layout/header.php';
                 <input type="hidden" name="token" value="<?= e($booking['access_token']) ?>">
                 <button class="btn btn-primary btn-block" type="submit">Pay with Paystack</button>
             </form>
+            <div class="cta-pair" style="margin-top:20px">
+                <a class="btn btn-outline" href="<?= BASE_URL ?>views/services.php">Back to services</a>
+                <?php if (is_logged_in()): ?>
+                    <a class="btn btn-outline" href="<?= BASE_URL ?>views/account.php">My account</a>
+                <?php else: ?>
+                    <a class="btn btn-outline" href="<?= BASE_URL ?>index.php">Home</a>
+                <?php endif; ?>
+            </div>
         <?php else: ?>
             <p>This booking isn't ready for payment yet. <?= e(ASK_OWNER_NAME) ?> will send a link once the details are agreed.</p>
+            <div class="cta-pair" style="margin-top:20px">
+                <a class="btn btn-outline" href="<?= BASE_URL ?>views/services.php">Back to services</a>
+                <a class="btn btn-outline" href="<?= BASE_URL ?>index.php">Home</a>
+            </div>
         <?php endif; ?>
     </div>
 </section>

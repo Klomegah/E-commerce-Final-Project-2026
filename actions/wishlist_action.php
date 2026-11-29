@@ -1,0 +1,45 @@
+<?php
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../classes/WishlistClass.php';
+require_once __DIR__ . '/../classes/PrintClass.php';
+
+require_customer();
+block_admin_purchase();
+
+$op = $_POST['op'] ?? '';
+$printId = (int) ($_POST['print_id'] ?? 0);
+$back = ask_back_url(BASE_URL . 'views/account.php#wishlist');
+$wish = new WishlistClass();
+$print = $printId ? (new PrintClass())->getById($printId) : false;
+
+if (!$print || !empty($print['deleted_at']) || empty($print['is_active'])) {
+    ask_form_error('That print is not available.', [], $back);
+}
+
+$cid = get_customer_id();
+
+$done = function ($message, $onWishlist) use ($back, $printId, $op) {
+    if (ask_is_ajax()) {
+        ask_json([
+            'ok' => true,
+            'message' => $message,
+            'on_wishlist' => (bool) $onWishlist,
+            'print_id' => (int) $printId,
+            'op' => $op,
+            'redirect' => $back,
+        ]);
+    }
+    ask_form_success($back, $message);
+};
+
+if ($op === 'add') {
+    $wish->add($cid, $printId);
+    $done('Saved to your wishlist.', true);
+}
+
+if ($op === 'remove') {
+    $wish->remove($cid, $printId);
+    $done('Removed from your wishlist.', false);
+}
+
+ask_form_error('Unknown action.', [], $back);

@@ -88,6 +88,9 @@ if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
     session_start();
 }
 
+require_once __DIR__ . '/security.php';
+ask_security_headers();
+
 if (isset($_SESSION['customer_id'])) {
     $lastActive = $_SESSION['last_active'] ?? time();
 

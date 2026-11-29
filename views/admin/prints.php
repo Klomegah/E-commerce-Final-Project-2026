@@ -53,7 +53,7 @@ require __DIR__ . '/../layout/admin_header.php';
                             <input type="hidden" name="trashed" value="1">
                             <button class="link-btn" type="submit">Restore</button>
                         </form>
-                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" style="display:inline" onsubmit="return confirm('Permanently delete this print? Paid softcopy downloads will keep working.');">
+                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" style="display:inline" data-confirm="Permanently delete this print? Paid softcopy downloads will keep working.">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="purge">
                             <input type="hidden" name="print_id" value="<?= (int) $p['print_id'] ?>">
@@ -62,7 +62,7 @@ require __DIR__ . '/../layout/admin_header.php';
                         </form>
                     <?php else: ?>
                         <a href="print_form.php?id=<?= (int) $p['print_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" style="display:inline" onsubmit="return confirm('Move this print to trash? Shop listing disappears; paid downloads stay.');">
+                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" style="display:inline" data-confirm="Move this print to trash? Shop listing disappears; paid downloads stay.">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="trash">
                             <input type="hidden" name="print_id" value="<?= (int) $p['print_id'] ?>">

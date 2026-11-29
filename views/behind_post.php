@@ -9,53 +9,36 @@ if (!$post) {
 }
 $links = $model->getResolvedLinks((int) $post['behind_id']);
 
-$metaParts = [];
-if (!empty($post['published_at'])) {
-    $metaParts[] = strtoupper(date('M j', strtotime($post['published_at'] . ' UTC')));
-}
-$metaParts[] = strtoupper(ASK_OWNER_NAME);
-$metaLine = implode(' · ', $metaParts);
-
 $pageTitle = $post['title'];
 $navActive = 'portfolio';
-$portfolioTab = 'behind';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Portfolio', 'url' => BASE_URL . 'views/portfolio.php'],
     ['label' => 'Behind The Image', 'url' => BASE_URL . 'views/behind.php'],
-    ['label' => $post['title'], 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
 ?>
-<article class="behind-post-cinema">
-    <section class="wrap behind-tabs-head">
+<article class="wrap dispatch-article">
+    <section class="behind-tabs-head">
         <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-        <?php require __DIR__ . '/partials/portfolio_tabs.php'; ?>
         <?php if (!$post['is_published']): ?><p class="label">Draft preview</p><?php endif; ?>
     </section>
 
-    <section class="cinema-hero cinema-hero-article">
-        <div class="cinema-hero-media">
-            <?php if ($post['cover_image']): ?>
-                <img src="<?= e(print_image_url($post['cover_image'])) ?>" alt="">
-            <?php else: ?>
-                <div class="cinema-hero-fallback" aria-hidden="true"></div>
-            <?php endif; ?>
-        </div>
-        <div class="cinema-hero-card">
-            <h1 class="cinema-title"><?= e($post['title']) ?></h1>
-            <?php if ($post['excerpt']): ?>
-                <p class="cinema-sub"><?= e($post['excerpt']) ?></p>
-            <?php endif; ?>
-            <p class="cinema-meta"><?= e($metaLine) ?></p>
-        </div>
-    </section>
+    <header class="dispatch-article-head">
+        <h1><?= e($post['title']) ?></h1>
+    </header>
 
-    <section class="wrap behind-body cinema-body">
+    <?php if ($post['cover_image']): ?>
+        <figure class="dispatch-article-cover">
+            <img src="<?= e(print_image_url($post['cover_image'])) ?>" alt="">
+        </figure>
+    <?php endif; ?>
+
+    <section class="behind-body dispatch-article-body">
         <div class="behind-prose"><?= $post['body_html'] ?></div>
 
         <?php if ($links): ?>
             <div class="go-deeper">
+                <p class="label">Related</p>
                 <ul class="link-list">
                     <?php foreach ($links as $link): ?>
                         <li>
@@ -68,7 +51,7 @@ require __DIR__ . '/layout/header.php';
             </div>
         <?php endif; ?>
 
-        <p class="cinema-back"><a class="text-link" href="<?= BASE_URL ?>views/behind.php">All stories</a></p>
+        <p class="cinema-back"><a class="text-link" href="<?= BASE_URL ?>views/behind.php">← All stories</a></p>
     </section>
 </article>
 <?php require __DIR__ . '/layout/footer.php'; ?>

@@ -128,7 +128,7 @@ require __DIR__ . '/../layout/admin_header.php';
 </form>
 
 <?php if ($editing): ?>
-<form action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" onsubmit="return confirm('Delete this story?')" style="width:min(720px,100%);margin:16px auto 0">
+<form action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" data-confirm="Delete this story?" style="width:min(720px,100%);margin:16px auto 0">
     <?= ask_csrf_field() ?>
     <input type="hidden" name="op" value="delete">
     <input type="hidden" name="behind_id" value="<?= (int) $editing['behind_id'] ?>">

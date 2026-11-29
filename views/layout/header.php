@@ -2,7 +2,9 @@
 require_once __DIR__ . '/../../controllers/CartController.php';
 
 $cartCount = is_admin() ? 0 : (new CartController())->getCount(get_customer_id());
-$pageTitle = isset($pageTitle) ? $pageTitle . ' - ' . ASK_SITE_NAME : ASK_SITE_NAME . ' - Prints & Services';
+$docTitle = isset($pageTitle) && $pageTitle !== ''
+    ? $pageTitle . ' - ' . ASK_SITE_NAME
+    : ASK_SITE_NAME . ' - Prints & Services';
 $navActive = $navActive ?? '';
 ?>
 <!DOCTYPE html>
@@ -12,7 +14,7 @@ $navActive = $navActive ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <meta name="base-url" content="<?= e(BASE_URL) ?>">
-    <title><?= e($pageTitle) ?></title>
+    <title><?= e($docTitle) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

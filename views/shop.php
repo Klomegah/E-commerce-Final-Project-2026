@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PrintClass.php';
+require_once __DIR__ . '/../classes/WishlistClass.php';
 
 $model = new PrintClass();
 $collections = $model->getCollections('shop');
@@ -9,6 +10,7 @@ $edition = (string) ($_GET['edition'] ?? '');
 $sort = (string) ($_GET['sort'] ?? 'newest');
 $search = trim((string) ($_GET['q'] ?? ''));
 $prints = $model->getShopPrints($current ? (int) $current['collection_id'] : 0, $edition, $sort, $search);
+$wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
 
 $pageTitle = $current ? $current['name'] : ($edition === 'limited' ? 'Limited editions' : 'Prints');
 $navActive = 'shop';

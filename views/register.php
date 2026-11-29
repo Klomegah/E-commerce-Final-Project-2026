@@ -4,9 +4,14 @@ if (is_logged_in()) {
     redirect(ask_home_for_role());
 }
 $pageTitle = 'Create account';
+$breadcrumbs = [
+    ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Create account', 'url' => null],
+];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap narrow section">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <form class="panel form-stack" action="<?= BASE_URL ?>actions/register_action.php" method="post" data-ajax-form data-register-form>
         <?= ask_csrf_field() ?>
         <h1 class="h2">Create an account</h1>
@@ -28,6 +33,11 @@ require __DIR__ . '/layout/header.php';
             <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
         </label>
         <label>Confirm password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
+        <label class="check">
+            <input type="checkbox" name="marketing_opt_in" value="1" <?= ask_old('marketing_opt_in') ? 'checked' : 'checked' ?>>
+            Email me about new prints, webinars, and occasional offers
+        </label>
+        <p class="hint">You can turn this off anytime in your account. We never sell your email.</p>
         <button class="btn btn-primary btn-block" type="submit">Create account</button>
         <p class="hint">Already have one? <a class="text-link" href="<?= BASE_URL ?>views/login.php">Sign in</a></p>
     </form>

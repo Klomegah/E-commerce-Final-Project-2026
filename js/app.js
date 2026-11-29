@@ -6,16 +6,77 @@
         return 'GH₵' + Number(n).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
 
+    var swalDark = {
+        background: '#1A1A1A',
+        color: '#FFFFFF',
+        confirmButtonColor: '#FFFFFF',
+        cancelButtonColor: '#333333',
+        customClass: {
+            confirmButton: 'swal-confirm',
+            cancelButton: 'swal-cancel',
+            popup: 'swal-ask'
+        }
+    };
+
+    function askSwal(opts) {
+        if (typeof Swal === 'undefined') {
+            return Promise.resolve({ isConfirmed: window.confirm(opts.text || opts.title || 'Continue?') });
+        }
+        return Swal.fire(Object.assign({}, swalDark, opts, {
+            confirmButtonText: opts.confirmButtonText || 'Confirm',
+            cancelButtonText: opts.cancelButtonText || 'Cancel',
+            showCancelButton: opts.showCancelButton !== false
+        }));
+    }
+
     /* ---------- Toast ---------- */
     var toastEl = document.querySelector('[data-toast]');
     var toastTimer;
     function toast(message) {
-        if (!toastEl || !message) return;
+        if (!message) return;
+        if (typeof Swal !== 'undefined') {
+            Swal.fire(Object.assign({}, swalDark, {
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                showCancelButton: false,
+                timer: 3200,
+                timerProgressBar: true,
+                title: message
+            }));
+            return;
+        }
+        if (!toastEl) return;
         toastEl.textContent = message;
         toastEl.hidden = false;
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toastEl.hidden = true; }, 3500);
     }
+
+    /* ---------- SweetAlert confirms for data-confirm forms ---------- */
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) return;
+        if (form.getAttribute('data-confirmed') === '1') {
+            form.removeAttribute('data-confirmed');
+            return;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var msg = form.getAttribute('data-confirm') || 'Are you sure?';
+        askSwal({
+            title: 'Please confirm',
+            text: msg,
+            icon: 'warning',
+            confirmButtonText: 'Yes, continue',
+            confirmButtonColor: '#FFFFFF'
+        }).then(function (res) {
+            if (!res.isConfirmed) return;
+            form.setAttribute('data-confirmed', '1');
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.submit();
+        });
+    }, true);
 
     function post(form) {
         var data = new FormData(form);
@@ -44,6 +105,72 @@
             msg.textContent = errors[name];
             label.appendChild(msg);
         });
+    }
+
+    /* JS validation first; HTML required/type stay as no-JS fallback. */
+    document.querySelectorAll('form').forEach(function (form) {
+        form.setAttribute('novalidate', 'novalidate');
+    });
+
+    function fieldLabel(el) {
+        var label = el.closest('label');
+        if (!label) return 'This field';
+        var text = (label.childNodes[0] && label.childNodes[0].textContent || '').trim();
+        return text || 'This field';
+    }
+
+    function clientValidate(form) {
+        var errors = {};
+        var seenRadio = {};
+        form.querySelectorAll('input, select, textarea').forEach(function (el) {
+            if (el.disabled || el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.type === 'file') return;
+            var name = el.name;
+            if (!name || name === 'csrf_token') return;
+
+            if (el.type === 'radio') {
+                if (seenRadio[name]) return;
+                seenRadio[name] = true;
+                var group = form.querySelectorAll('[name="' + name + '"]');
+                var needed = Array.prototype.some.call(group, function (r) { return r.hasAttribute('required'); });
+                var checked = Array.prototype.some.call(group, function (r) { return r.checked; });
+                if (needed && !checked) errors[name] = 'Please choose an option.';
+                return;
+            }
+
+            if (el.type === 'checkbox') {
+                if (el.hasAttribute('required') && !el.checked) {
+                    errors[name] = 'Please confirm this before continuing.';
+                }
+                return;
+            }
+
+            var val = String(el.value || '').trim();
+            if (el.hasAttribute('required') && !val) {
+                errors[name] = 'Please enter your ' + fieldLabel(el).toLowerCase() + '.';
+            }
+            if (val && (el.type === 'email' || name === 'email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                errors[name] = 'Please enter a valid email address.';
+            }
+            var min = parseInt(el.getAttribute('minlength') || '0', 10);
+            if (val && min > 0 && val.length < min) {
+                errors[name] = 'Please enter at least ' + min + ' characters.';
+            }
+            if (name === 'phone' && val && !/^\+?[0-9 ]{7,16}$/.test(val)) {
+                errors[name] = 'Please enter a phone number, e.g. 024 123 4567.';
+            }
+            if ((el.hasAttribute('data-password') || name === 'password') && val) {
+                if (val.length < 8 || !/[A-Za-z]/.test(val) || !/[0-9]/.test(val)) {
+                    errors[name] = 'Use at least 8 characters, with a letter and a number.';
+                }
+            }
+            if (el.hasAttribute('data-password-confirm')) {
+                var pw = form.querySelector('[data-password]');
+                if (pw && val !== pw.value) {
+                    errors[name] = 'The two passwords don\'t match.';
+                }
+            }
+        });
+        return errors;
     }
 
     /* ---------- Admin: show image as soon as a file is chosen ---------- */
@@ -111,11 +238,18 @@
         document.addEventListener('submit', function (e) {
             var form = e.target;
             if (e.defaultPrevented || form.hasAttribute('data-ajax-form') || form.hasAttribute('data-calendar-save')
+                || (form.hasAttribute('data-confirm') && form.getAttribute('data-confirmed') !== '1')
                 || form.method.toLowerCase() !== 'post' || !form.closest('.admin-main')) return;
             e.preventDefault();
+            clearErrors(form);
+            var localErrors = clientValidate(form);
+            if (Object.keys(localErrors).length) {
+                showErrors(form, localErrors);
+                toast('Please check the highlighted fields.');
+                return;
+            }
             var data = new FormData(form, e.submitter || undefined);
             if (!data.has('csrf_token')) data.append('csrf_token', csrf);
-            clearErrors(form);
             adminMain.classList.add('is-loading');
             fetch(form.action, {
                 method: 'POST', body: data, credentials: 'same-origin',
@@ -174,28 +308,33 @@
         }, 15000);
     }
 
-    /* ---------- Sign-up password checks ---------- */
+    /* ---------- Sign-up password hint (visual only; submit uses JS validate) ---------- */
     var regForm = document.querySelector('form[data-register-form]');
     if (regForm) {
         var pw = regForm.querySelector('[data-password]');
-        var pw2 = regForm.querySelector('[data-password-confirm]');
         var rules = regForm.querySelector('[data-password-rules]');
-        var checkPw = function () {
-            var ok = pw.value.length >= 8 && /[A-Za-z]/.test(pw.value) && /[0-9]/.test(pw.value);
-            pw.setCustomValidity(ok || !pw.value ? '' : 'Use at least 8 characters, with a letter and a number.');
-            rules.classList.toggle('rule-ok', ok);
-            pw2.setCustomValidity(pw2.value && pw2.value !== pw.value ? 'The two passwords don\'t match.' : '');
-        };
-        pw.addEventListener('input', checkPw);
-        pw2.addEventListener('input', checkPw);
-        regForm.addEventListener('submit', function (e) {
-            checkPw();
-            if (!regForm.checkValidity()) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                regForm.reportValidity();
+        if (pw && rules) {
+            pw.addEventListener('input', function () {
+                var ok = pw.value.length >= 8 && /[A-Za-z]/.test(pw.value) && /[0-9]/.test(pw.value);
+                rules.classList.toggle('rule-ok', ok);
+            });
+        }
+    }
+
+    function applyWishlistHeart(form, on) {
+        var op = form.querySelector('[data-wish-op]');
+        var btn = form.querySelector('.wish-heart, .wish-heart-inline');
+        if (op) op.value = on ? 'remove' : 'add';
+        if (btn) {
+            btn.classList.toggle('is-on', !!on);
+            var label = on ? 'Remove from wishlist' : 'Save to wishlist';
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', on ? 'Saved' : 'Save');
+            if (btn.classList.contains('wish-heart-inline')) {
+                var text = btn.querySelector('[data-wish-label]');
+                if (text) text.textContent = on ? 'Saved' : 'Save to wishlist';
             }
-        });
+        }
     }
 
     /* ---------- Forms sent without reloading ---------- */
@@ -205,7 +344,20 @@
             var btn = form.querySelector('[type="submit"]');
             if (btn) btn.disabled = true;
             clearErrors(form);
+            var localErrors = clientValidate(form);
+            if (Object.keys(localErrors).length) {
+                showErrors(form, localErrors);
+                toast('Please check the highlighted fields.');
+                if (btn) btn.disabled = false;
+                return;
+            }
             post(form).then(function (res) {
+                if (res.ok && form.hasAttribute('data-wishlist-heart')) {
+                    applyWishlistHeart(form, !!res.on_wishlist);
+                    toast(res.message || (res.on_wishlist ? 'Saved.' : 'Removed.'));
+                    if (btn) btn.disabled = false;
+                    return;
+                }
                 if (res.ok && res.redirect) {
                     window.location.href = res.redirect;
                     return;
@@ -218,6 +370,21 @@
             });
         });
     });
+
+    /* Non-ajax storefront forms: same JS validation (HTML required is fallback only). */
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-ajax-form') || form.hasAttribute('data-calendar-save')) return;
+        if (form.closest('.admin-body')) return;
+        if (form.getAttribute('data-confirmed') === '1') return;
+        clearErrors(form);
+        var errors = clientValidate(form);
+        if (!Object.keys(errors).length) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showErrors(form, errors);
+        toast('Please check the highlighted fields.');
+    }, true);
 
     /* ---------- Cart confirm modal (reference layout, ASK colours) ---------- */
     var cartModal = document.querySelector('[data-cart-modal]');
@@ -593,17 +760,99 @@
         apply();
     }
 
-    /* ---------- Portfolio reel: arrows scroll one work at a time ---------- */
-    var reel = document.querySelector('[data-reel]');
-    if (reel) {
-        var step = function (dir) {
-            var item = reel.querySelector('.reel-item');
-            reel.scrollBy({ left: dir * (item ? item.getBoundingClientRect().width + 24 : reel.clientWidth), behavior: 'smooth' });
+    /* ---------- Portfolio flipbook — stacked pages, flip from left spine ---------- */
+    var flipbook = document.querySelector('[data-flipbook]');
+    if (flipbook) {
+        var book = flipbook.querySelector('[data-st-book]');
+        var pages = Array.prototype.slice.call(flipbook.querySelectorAll('[data-st-page]'))
+            .sort(function (a, b) {
+                return Number(a.getAttribute('data-st-page')) - Number(b.getAttribute('data-st-page'));
+            });
+        var prevBtn = flipbook.querySelector('[data-flip-prev]');
+        var nextBtn = flipbook.querySelector('[data-flip-next]');
+        var currentEl = flipbook.querySelector('[data-flip-current]');
+        var index = 0;
+        var busy = false;
+        var total = pages.length;
+
+        var syncNav = function () {
+            if (currentEl) currentEl.textContent = String(index + 1);
+            if (prevBtn) prevBtn.disabled = index <= 0 || busy;
+            if (nextBtn) nextBtn.disabled = index >= total - 1 || busy;
         };
-        var prev = document.querySelector('[data-reel-prev]');
-        var next = document.querySelector('[data-reel-next]');
-        if (prev) prev.addEventListener('click', function () { step(-1); });
-        if (next) next.addEventListener('click', function () { step(1); });
+
+        var syncLayers = function () {
+            pages.forEach(function (page, i) {
+                var flipped = i < index;
+                page.classList.toggle('is-flipped', flipped);
+                /* Flipped pages sit under the stack on the left; active page stays on top */
+                page.style.zIndex = flipped ? String(i + 1) : String(total - i + total);
+            });
+        };
+
+        var go = function (next) {
+            if (busy || next === index || next < 0 || next >= total) return;
+            busy = true;
+            syncNav();
+
+            var forward = next > index;
+            var page = forward ? pages[index] : pages[next];
+            if (!page) {
+                busy = false;
+                syncNav();
+                return;
+            }
+
+            if (forward) {
+                page.classList.add('is-flipping');
+                page.classList.add('is-flipped');
+            } else {
+                page.style.zIndex = String(total * 2);
+                page.classList.add('is-flipping');
+                page.classList.remove('is-flipped');
+            }
+
+            var settled = false;
+            var done = function () {
+                if (settled) return;
+                settled = true;
+                page.removeEventListener('transitionend', onEnd);
+                page.classList.remove('is-flipping');
+                index = next;
+                syncLayers();
+                busy = false;
+                syncNav();
+            };
+            var onEnd = function (e) {
+                if (e.target !== page || e.propertyName !== 'transform') return;
+                done();
+            };
+            page.addEventListener('transitionend', onEnd);
+            window.setTimeout(done, 1000);
+        };
+
+        if (prevBtn) prevBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            go(index - 1);
+        });
+        if (nextBtn) nextBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            go(index + 1);
+        });
+        if (book) {
+            book.addEventListener('click', function (e) {
+                if (e.target.closest('a, button, iframe')) return;
+                if (index < total - 1) go(index + 1);
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (!flipbook.offsetParent) return;
+            if (e.key === 'ArrowLeft') go(index - 1);
+            if (e.key === 'ArrowRight') go(index + 1);
+        });
+
+        syncLayers();
+        syncNav();
     }
 
     /* ---------- Portfolio archive: filter by category ---------- */
@@ -1170,6 +1419,52 @@
         render();
     }
     initAvailabilityCalendar();
+
+    /* ---------- Account: password-gated delete (SweetAlert) ---------- */
+    var deleteBtn = document.querySelector('[data-delete-account]');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', function () {
+            askSwal({
+                title: 'Delete your account?',
+                html: 'This cannot be undone. Enter your password to confirm.',
+                input: 'password',
+                inputPlaceholder: 'Your password',
+                inputAttributes: { autocomplete: 'current-password' },
+                icon: 'warning',
+                confirmButtonText: 'Delete account',
+                confirmButtonColor: '#FFFFFF',
+                preConfirm: function (value) {
+                    if (!value) {
+                        Swal.showValidationMessage('Password is required');
+                        return false;
+                    }
+                    return value;
+                }
+            }).then(function (res) {
+                if (!res.isConfirmed || !res.value) return;
+                var form = document.getElementById('delete-account-form');
+                var field = form && form.querySelector('[data-delete-password]');
+                if (!form || !field) return;
+                field.value = res.value;
+                var data = new FormData(form);
+                if (!data.has('csrf_token')) data.append('csrf_token', csrf);
+                fetch(form.action, {
+                    method: 'POST',
+                    body: data,
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                }).then(function (r) { return r.json(); }).then(function (out) {
+                    if (out.ok && out.redirect) {
+                        window.location.href = out.redirect;
+                        return;
+                    }
+                    toast(out.message || 'Could not delete account.');
+                }).catch(function () {
+                    toast('Could not delete account.');
+                });
+            });
+        });
+    }
 
     /* ---------- Landing home: slow crossfade + Menu ---------- */
     (function () {
