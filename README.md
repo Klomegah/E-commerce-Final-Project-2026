@@ -1,7 +1,6 @@
 # ASK Photos — Prints & Services
 
-Online print shop and services booking for ASK Photos (Cianeh), a documentary photographer in Accra.
-PHP + MySQL + Paystack on XAMPP, no framework. Same MVC structure as the CrownCare team project.
+Online print shop and service booking for ASK Photos (Sianeh), a documentary photographer in Accra.
 
 ## Setup (XAMPP)
 
