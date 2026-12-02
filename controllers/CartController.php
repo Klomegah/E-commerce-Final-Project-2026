@@ -187,7 +187,7 @@ class CartController
                 'edition_type' => $v['edition_type'],
                 'medium' => $v['medium'],
                 'softcopy_file' => $v['softcopy_file'] ?? null,
-                'variant_label' => $v['size_label'] . ' · ' . $mediumLabel,
+                'variant_label' => $v['medium'] === 'softcopy' ? $mediumLabel : ($v['size_label'] . ' · ' . $mediumLabel),
                 'frame' => $frame,
                 'frame_label' => $v['medium'] === 'softcopy' ? 'Digital download' : 'Unframed',
                 'unit_price' => $unit,

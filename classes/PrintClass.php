@@ -5,7 +5,7 @@ require_once __DIR__ . '/../core/db_class.php';
 class PrintClass extends Database
 {
     private const LIST_SELECT = 'SELECT p.*, c.name AS collection_name, c.slug AS collection_slug,
-            (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1) AS from_price
+            (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1 AND v.medium <> \'softcopy\') AS from_price
         FROM askphotos_prints p
         LEFT JOIN askphotos_collections c ON c.collection_id = p.collection_id';
 
@@ -268,7 +268,7 @@ class PrintClass extends Database
         return $this->fetchAll(
             'SELECT * FROM askphotos_print_variants WHERE print_id = ?' . ($activeOnly ? ' AND is_active = 1' : '') .
             " ORDER BY FIELD(medium, 'luster', 'canvas', 'acrylic', 'softcopy'),
-                      FIELD(size_label, 'A1', 'A2', 'A3', 'A4'), size_label, price",
+                      FIELD(size_label, 'A1', 'A2', 'A3', 'A4', 'A5'), size_label, price",
             'i', [(int) $printId]
         );
     }

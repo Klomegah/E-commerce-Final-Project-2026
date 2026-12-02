@@ -20,6 +20,10 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_order_items', 'download_token', 'CHAR(64) DEFAULT NULL');
         $this->addColumn('askphotos_order_items', 'download_count', 'INT NOT NULL DEFAULT 0');
         $this->addColumn('askphotos_order_items', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
+        $this->conn->query(
+            "ALTER TABLE askphotos_print_variants
+             MODIFY medium ENUM('luster','canvas','acrylic','softcopy') NOT NULL DEFAULT 'luster'"
+        );
         $this->addColumn('askphotos_portfolio', 'press_label', 'VARCHAR(160) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'press_url', 'VARCHAR(500) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'behind_id', 'INT DEFAULT NULL');
