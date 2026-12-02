@@ -63,7 +63,6 @@ class PrintController
                 'size_label' => $size,
                 'medium' => $row['medium'],
                 'price' => $price,
-                'frame_price' => 0,
             ];
         }
         if (!$variants) {

@@ -7,6 +7,7 @@
     };
 
     var swalDark = {
+        heightAuto: false,
         background: '#1A1A1A',
         color: '#FFFFFF',
         confirmButtonColor: '#FFFFFF',
@@ -17,6 +18,66 @@
             popup: 'swal-ask'
         }
     };
+
+    function syncThemeToggle() {
+        var light = document.documentElement.getAttribute('data-theme') === 'light';
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+            btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+            btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+        });
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', light ? '#F4F1EB' : '#000000');
+    }
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-theme-toggle]');
+        if (!btn) return;
+        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('ask-theme', next); } catch (err) {}
+        syncThemeToggle();
+    });
+    syncThemeToggle();
+
+    (function () {
+        var label = document.body.getAttribute('data-page-label') || '';
+        var url = location.pathname + location.search;
+        var here = { label: label, url: url };
+        var stored = null;
+        var from = null;
+        function deadEnd(entry) {
+            if (!entry) return false;
+            var name = entry.label || '';
+            if (name === 'Sign in' || name === 'Create account' || name === 'Forgot password' || name === 'Reset password') return true;
+            return /\/(login|register|forgot_password|reset_password)\.php(?:\?|$)/.test(entry.url || '');
+        }
+        try { stored = JSON.parse(sessionStorage.getItem('ask-here') || 'null'); } catch (err) {}
+        try { from = JSON.parse(sessionStorage.getItem('ask-from') || 'null'); } catch (err) {}
+        if (stored && stored.url && stored.url !== url && stored.label && stored.label !== 'Home' && !deadEnd(stored)) {
+            from = stored;
+            try { sessionStorage.setItem('ask-from', JSON.stringify(from)); } catch (err) {}
+        }
+        if (deadEnd(from)) {
+            from = null;
+            try { sessionStorage.removeItem('ask-from'); } catch (err) {}
+        }
+        try { sessionStorage.setItem('ask-here', JSON.stringify(here)); } catch (err) {}
+        var nav = document.querySelector('[data-crumbs]');
+        if (!nav || !from || !from.url || from.url === url || from.label === 'Home' || from.label === label) return;
+        var crumbs = nav.querySelectorAll('a, [aria-current="page"]');
+        if (crumbs.length !== 2) return;
+        var current = nav.querySelector('[aria-current="page"]');
+        if (!current || current.textContent.trim() === from.label) return;
+        var sep = document.createElement('span');
+        sep.className = 'crumb-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = '/';
+        var link = document.createElement('a');
+        link.href = from.url;
+        link.textContent = from.label;
+        link.title = from.label;
+        current.parentNode.insertBefore(sep, current);
+        current.parentNode.insertBefore(link, sep);
+    })();
 
     function askSwal(opts) {
         if (typeof Swal === 'undefined') {
@@ -214,7 +275,14 @@
     /* ---------- Admin: save forms and switch pages without a full reload ---------- */
     var adminMain = document.querySelector('.admin-body .admin-main');
     if (adminMain) {
+        var writerPage = function (url) {
+            return String(url).indexOf('behind_write.php') !== -1 || document.body.classList.contains('writer-mode');
+        };
         var loadAdminPage = function (url, push) {
+            if (writerPage(url)) {
+                window.location.href = url;
+                return Promise.resolve();
+            }
             adminMain.classList.add('is-loading');
             return fetch(url, { credentials: 'same-origin' }).then(function (r) {
                 if (!r.ok || r.url.indexOf('/views/admin/') === -1) throw new Error('reload');
@@ -248,6 +316,7 @@
                 toast('Please check the highlighted fields.');
                 return;
             }
+            if (window.tinymce) window.tinymce.triggerSave();
             var data = new FormData(form, e.submitter || undefined);
             if (!data.has('csrf_token')) data.append('csrf_token', csrf);
             adminMain.classList.add('is-loading');
@@ -273,25 +342,13 @@
             if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.hasAttribute('download')) return;
             var url = new URL(a.href, window.location.href);
             if (url.origin !== window.location.origin || url.pathname.indexOf('/views/admin/') === -1 || url.hash) return;
+            if (writerPage(url.href)) return;
             e.preventDefault();
             loadAdminPage(url.href, true);
         });
 
         window.addEventListener('popstate', function () { loadAdminPage(window.location.href, false); });
     }
-
-    /* ---------- Admin order: rider fields only for "Out for delivery" ---------- */
-    document.addEventListener('change', function (e) {
-        if (e.target.name !== 'status') return;
-        var rider = e.target.form && e.target.form.querySelector('[data-rider-fields]');
-        if (rider) rider.hidden = e.target.value !== 'shipped';
-    });
-    function syncRider() {
-        var rider = document.querySelector('[data-rider-fields]');
-        if (rider) rider.hidden = rider.closest('form').querySelector('[name="status"]').value !== 'shipped';
-    }
-    syncRider();
-    if (adminMain) new MutationObserver(syncRider).observe(adminMain, { childList: true });
 
     /* ---------- Customer order page: follow status changes live ---------- */
     var liveOrder = document.querySelector('[data-live-order]');
@@ -622,13 +679,34 @@
         var priceEl = form.querySelector('[data-price]');
         var noteEl = form.querySelector('[data-price-note]');
         var frameField = form.querySelector('[data-frame-field]');
-        var frameHint = form.querySelector('[data-frame-hint]');
         var stageFrame = document.querySelector('[data-stage-frame]');
+        var stageWall = document.querySelector('[data-stage-wall]');
         var caption = document.querySelector('[data-stage-caption]');
+        var frameNoted = false;
+        var paper = {
+            A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420],
+            A4: [210, 297], A5: [148, 210], A6: [105, 148], A7: [74, 105], A8: [52, 74]
+        };
 
         function checked(name) {
             var el = form.querySelector('input[name="' + name + '"]:checked');
             return el ? el.value : null;
+        }
+
+        function paperSize(label) {
+            var key = String(label || '').toUpperCase().replace(/\s+/g, '');
+            return paper[key] || null;
+        }
+
+        function sheetWidth(label) {
+            var mm = paperSize(label);
+            var shortSide = mm ? mm[0] : null;
+            if (!shortSide) {
+                var inch = String(label || '').match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);
+                if (inch) shortSide = Math.min(parseFloat(inch[1]), parseFloat(inch[2])) * 25.4;
+            }
+            if (!shortSide) return 42;
+            return Math.max(16, Math.min(78, 72 * shortSide / 594));
         }
 
         function renderSizes() {
@@ -636,14 +714,28 @@
             var previous = sizeBox.querySelector('input:checked');
             var prevSize = previous ? previous.value : null;
             var list = variants.filter(function (v) { return v.medium === medium; });
+            if (!list.length) list = variants;
             sizeBox.innerHTML = '';
             list.forEach(function (v, i) {
                 var label = document.createElement('label');
                 label.className = 'option';
-                label.innerHTML = '<input type="radio" name="size" value=""><span></span>';
-                label.querySelector('input').value = v.size;
-                label.querySelector('span').textContent = v.size;
-                if (v.size === prevSize || (!prevSize && i === 0)) label.querySelector('input').checked = true;
+                var span = document.createElement('span');
+                var name = document.createElement('b');
+                name.textContent = v.size;
+                span.appendChild(name);
+                var mm = paperSize(v.size);
+                if (mm) {
+                    var small = document.createElement('small');
+                    small.textContent = mm[0] + ' × ' + mm[1] + ' mm';
+                    span.appendChild(small);
+                }
+                var input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'size';
+                input.value = v.size;
+                if (v.size === prevSize || (!prevSize && i === 0)) input.checked = true;
+                label.appendChild(input);
+                label.appendChild(span);
                 sizeBox.appendChild(label);
             });
             if (!sizeBox.querySelector('input:checked') && sizeBox.querySelector('input')) {
@@ -655,36 +747,22 @@
             var medium = checked('medium');
             var size = checked('size');
             var v = variants.filter(function (x) { return x.medium === medium && x.size === size; })[0];
-            var noFramePreview = medium === 'acrylic' || medium === 'softcopy';
-
-            if (frameField) {
-                frameField.querySelectorAll('input[name="preview_frame"]').forEach(function (i) {
-                    i.disabled = noFramePreview && i.value !== 'none';
-                });
-                if (noFramePreview) {
-                    var noneInput = frameField.querySelector('input[value="none"]');
-                    if (noneInput) noneInput.checked = true;
-                }
-                if (frameHint) frameHint.hidden = !noFramePreview;
-            }
-
             var frameEl = form.querySelector('input[name="preview_frame"]:checked');
-            var frame = frameEl ? frameEl.value : 'none';
+            var frame = frameEl ? frameEl.value : '';
             if (!v) { priceEl.textContent = '-'; idInput.value = ''; return; }
 
             idInput.value = v.id;
             priceEl.textContent = money(v.price);
-            noteEl.textContent = medium === 'softcopy' ? 'Digital download · same size as print' : 'Ships unframed';
+            if (noteEl) noteEl.textContent = '';
 
             if (stageFrame) {
-                var sizeScale = { A1: 20, A2: 16, A4: 10 };
-                var longest = sizeScale[size] || ((size.match(/\d+/g) || [10]).map(Number).sort(function (a, b) { return b - a; })[0]);
-                var width = Math.min(68, Math.max(38, 28 + longest * 1.35));
-                stageFrame.style.setProperty('--stage-w', width + '%');
-                var showFrame = !noFramePreview && frame !== 'none';
+                stageFrame.style.setProperty('--stage-w', sheetWidth(size) + '%');
+                var showFrame = frame === 'black' || frame === 'oak';
                 stageFrame.className = 'stage-frame medium-' + medium + (showFrame ? ' frame-' + frame : '');
+                if (stageWall) stageWall.classList.toggle('is-room', showFrame);
                 if (caption) {
-                    caption.textContent = size + ' · ' + medium + (showFrame ? ' · ' + frame + ' frame preview' : ' · unframed');
+                    var mm = paperSize(size);
+                    caption.textContent = mm ? (size + ' · ' + mm[0] + ' × ' + mm[1] + ' mm') : (size || '');
                 }
             }
         }
@@ -696,6 +774,15 @@
 
         form.addEventListener('change', function (e) {
             if (e.target.name === 'medium') renderSizes();
+            if (e.target.name === 'preview_frame' && e.target.checked && !frameNoted) {
+                frameNoted = true;
+                askSwal({
+                    title: 'Sold without a frame',
+                    text: '',
+                    showCancelButton: false,
+                    confirmButtonText: 'Continue'
+                });
+            }
             update();
         });
     }
@@ -801,7 +888,7 @@
             return clamp(Math.round(pos + clamp(velocity * 0.18, -1.5, 1.5)), 0, Math.max(0, n - 1));
         };
         var durationFor = function (steps) {
-            return steps <= 0 ? 0 : Math.round(560 * Math.sqrt(Math.min(steps, 12)));
+            return steps <= 0 ? 0 : Math.round(380 * Math.sqrt(Math.min(steps, 12)));
         };
         var easeInOut = function (t) {
             return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -870,6 +957,16 @@
             if (!raf) raf = requestAnimationFrame(frame);
         };
 
+        var openHashedWork = function () {
+            var match = (location.hash || '').match(/^#work-(\d+)$/);
+            if (!match) return;
+            var want = -1;
+            items.forEach(function (el, i) {
+                if (el.id === 'work-' + match[1]) want = i;
+            });
+            if (want >= 0) go(want, easeOut);
+        };
+
         var go = function (to, ease) {
             var next = clamp(to, 0, Math.max(0, n - 1));
             if (next !== target) {
@@ -887,6 +984,9 @@
             };
             kick();
         };
+
+        openHashedWork();
+        window.addEventListener('hashchange', openHashedWork);
 
         var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
         var onMotion = function () { reduced = mq.matches; };
@@ -1068,12 +1168,12 @@
             if (!boxActions) return;
             boxActions.innerHTML = '';
             var storyUrl = el.getAttribute('data-story-url') || '';
-            var storyLabel = el.getAttribute('data-story-label') || 'Read story';
+            var storyLabel = el.getAttribute('data-story-label') || 'Read about this image';
             var pressUrl = el.getAttribute('data-press-url') || '';
             var pressLabel = el.getAttribute('data-press-label') || 'Featured elsewhere';
             if (storyUrl) {
                 var story = document.createElement('a');
-                story.className = 'btn btn-light';
+                story.className = 'lightbox-story';
                 story.href = storyUrl;
                 story.textContent = storyLabel;
                 boxActions.appendChild(story);
@@ -1185,7 +1285,7 @@
             if (bookingTime) bookingTime.value = '';
             if (panelBody) panelBody.hidden = true;
             if (panelTitle) panelTitle.textContent = 'Choose a date';
-            if (panelText) panelText.textContent = note || 'Tap an open day on the calendar to see times.';
+            if (panelText) panelText.textContent = note || '';
             if (slotsBox) slotsBox.innerHTML = '';
         };
 
@@ -1231,12 +1331,12 @@
                 credentials: 'same-origin'
             }).then(function (r) { return r.json(); }).then(function (res) {
                 if (!res.ok || !res.options || !res.options.length) {
-                    if (panelText) panelText.textContent = 'No open times that day. Pick another date.';
+                    if (panelText) panelText.textContent = 'No open times';
                     if (panelBody) panelBody.hidden = true;
                     if (bookingTime) bookingTime.value = '';
                     return;
                 }
-                if (panelText) panelText.textContent = 'Pick a time to continue.';
+                if (panelText) panelText.textContent = '';
                 renderSlots(res.options);
             }).catch(function () {
                 if (panelText) panelText.textContent = 'Could not load times.';
@@ -1717,7 +1817,7 @@
                 body.hidden = true;
                 title.textContent = 'Choose a date';
                 text.hidden = false;
-                text.textContent = 'Tap a date to set times.';
+                text.textContent = '';
                 return;
             }
 
@@ -1758,7 +1858,8 @@
             var cell = e.target.closest('.ask-day[data-date]');
             if (!cell || cell.disabled) return;
             var d = cell.dataset.date;
-            var multi = e.metaKey || e.ctrlKey;
+            var keep = document.querySelector('[data-keep-selecting]');
+            var multi = (keep && keep.checked) || e.metaKey || e.ctrlKey || e.shiftKey;
             if (multi) {
                 var i = selected.indexOf(d);
                 if (i === -1) selected.push(d); else selected.splice(i, 1);
@@ -1789,15 +1890,16 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var isReset = opField && opField.value === 'reset_dates';
-            var open = form.querySelector('input[name="mode"]:checked').value === 'open';
+            var modeEl = form.querySelector('input[name="mode"]:checked');
+            var open = !modeEl || modeEl.value === 'open';
             if (!isReset && open && !timesBox.querySelector('input:checked')) {
                 timesBox.classList.add('is-invalid');
                 bookedNote.hidden = false;
-                bookedNote.textContent = 'Choose at least one time, or choose Closed all day.';
+                bookedNote.textContent = 'Choose a time.';
                 return;
             }
             if (!selected.length) {
-                toast('Tap a date on the calendar first.');
+                toast('Choose a date.');
                 return;
             }
 

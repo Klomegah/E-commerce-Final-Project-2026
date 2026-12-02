@@ -11,7 +11,7 @@ $details = [
     'phone' => trim($_POST['phone'] ?? ''),
     'address' => trim($_POST['address'] ?? ''),
     'city' => trim($_POST['city'] ?? ''),
-    'country' => trim($_POST['country'] ?? ''),
+    'country' => trim($_POST['country'] ?? '') ?: 'Ghana',
 ];
 
 $errors = [];

@@ -26,8 +26,6 @@ require __DIR__ . '/layout/header.php';
             <a class="btn btn-primary btn-block" href="<?= BASE_URL ?>actions/softcopy_download_action.php?id=<?= (int) $item['item_id'] ?>&amp;token=<?= e($item['download_token']) ?>">
                 Download file
             </a>
-        <?php else: ?>
-            <p class="hint">This file is being prepared. Email us and we’ll send it directly.</p>
         <?php endif; ?>
         <div class="story">
             <p class="label">Licence</p>

@@ -157,13 +157,12 @@ require __DIR__ . '/layout/header.php';
                         <span><i class="ask-key ask-key-selected"></i>Selected</span>
                     </div>
                     <input type="hidden" name="booking_date" data-booking-date value="<?= e(ask_old('booking_date', ask_old('preferred_date'))) ?>">
-                    <p class="hint">Times in <?= e($ownerTz) ?>.</p>
                 </section>
 
                 <section class="ask-day-panel" data-weekly-time-field>
                     <div class="ask-panel-head">
                         <h3 data-book-panel-title>Choose a date</h3>
-                        <p class="hint" data-book-panel-text>Tap an open day on the calendar to see times.</p>
+                        <p class="hint" data-book-panel-text hidden></p>
                     </div>
                     <div data-book-panel-body hidden>
                         <span class="ask-fieldset-legend" id="book-time-label">Available times</span>

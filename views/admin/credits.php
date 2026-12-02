@@ -23,25 +23,24 @@ require __DIR__ . '/../layout/admin_header.php';
     <section class="card table-scroll">
         <table class="table">
             <thead>
-                <tr><th></th><th>Name</th><th>Type</th><th>Ticker</th><th></th></tr>
+                <tr><th>Logo</th><th>Name</th><th>Featured in</th><th></th></tr>
             </thead>
             <tbody>
             <?php if (!$credits): ?>
-                <tr><td colspan="5" class="muted">None yet.</td></tr>
+                <tr><td colspan="4" class="muted">None yet.</td></tr>
             <?php endif; ?>
             <?php foreach ($credits as $c): ?>
-                <tr class="<?= $c['is_active'] ? '' : 'row-muted' ?> <?= $editing && (int) $editing['credit_id'] === (int) $c['credit_id'] ? 'row-active' : '' ?>">
+                <tr class="<?= $editing && (int) $editing['credit_id'] === (int) $c['credit_id'] ? 'row-active' : '' ?>">
                     <td>
                         <?php $src = credit_image_url($c['image']); ?>
                         <?php if ($src): ?>
-                            <img src="<?= e($src) ?>" alt="" style="height:28px;max-width:72px;object-fit:contain">
+                            <img src="<?= e($src) ?>" alt="" style="height:36px;max-width:96px;object-fit:contain">
                         <?php else: ?>
                             <span class="muted">—</span>
                         <?php endif; ?>
                     </td>
-                    <td><strong><?= e($c['name']) ?></strong><?= $c['is_active'] ? '' : ' <span class="muted">(hidden)</span>' ?></td>
+                    <td><strong><?= e($c['name']) ?></strong></td>
                     <td><?= $c['kind'] === 'press' ? 'Featured in' : 'Worked with' ?></td>
-                    <td><?= $c['show_marquee'] ? 'Yes' : 'No' ?></td>
                     <td class="row-actions">
                         <a href="?edit=<?= (int) $c['credit_id'] ?>">Edit</a>
                         <form action="<?= BASE_URL ?>actions/admin_credit_action.php" method="post" data-confirm="Delete this credit?">
@@ -66,38 +65,24 @@ require __DIR__ . '/../layout/admin_header.php';
 
             <label>Name<input name="name" required maxlength="150" value="<?= e($v('name')) ?>"></label>
             <label>Link<input type="url" name="url" value="<?= e($v('url')) ?>" placeholder="https://…"></label>
-            <label>Type
-                <select name="kind">
+            <label>
+                <select name="kind" aria-label="Featured in">
                     <option value="press" <?= $v('kind', 'client') === 'press' ? 'selected' : '' ?>>Featured in</option>
                     <option value="client" <?= $v('kind', 'client') === 'client' ? 'selected' : '' ?>>Worked with</option>
                 </select>
             </label>
-            <label>Order<input type="number" name="sort_order" value="<?= e($v('sort_order', '0')) ?>"></label>
 
             <?php if ($editing && $editing['image']): ?>
                 <img src="<?= e(credit_image_url($editing['image'])) ?>" alt="" class="hero-preview" data-preview-current>
-                <label class="check"><input type="checkbox" name="remove_image" value="1"> Remove logo</label>
             <?php endif; ?>
             <img class="hero-preview" data-file-preview hidden alt="">
             <label>Logo<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview></label>
-
-            <label class="check"><input type="checkbox" name="show_marquee" value="1" <?= $editing ? ($editing['show_marquee'] ? 'checked' : '') : 'checked' ?>> Show in ticker</label>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $editing ? ($editing['is_active'] ? 'checked' : '') : 'checked' ?>> Visible</label>
 
             <button class="btn btn-primary" type="submit">Save</button>
             <?php if ($editing): ?>
                 <a class="muted" href="credits.php">Cancel</a>
             <?php endif; ?>
         </form>
-
-        <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_credit_action.php" method="post" data-confirm="Delete this credit?" style="margin-top:16px">
-                <?= ask_csrf_field() ?>
-                <input type="hidden" name="op" value="delete">
-                <input type="hidden" name="credit_id" value="<?= (int) $editing['credit_id'] ?>">
-                <button class="link-btn danger" type="submit">Delete</button>
-            </form>
-        <?php endif; ?>
     </section>
 </div>
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

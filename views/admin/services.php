@@ -1,9 +1,6 @@
 <?php
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/ServiceClass.php';
-require_once __DIR__ . '/../../classes/PrintClass.php';
-require_once __DIR__ . '/../../classes/SiteClass.php';
-require_once __DIR__ . '/../../classes/BehindClass.php';
 
 require_admin();
 $model = new ServiceClass();
@@ -12,10 +9,6 @@ $editing = isset($_GET['edit']) ? $model->getById((int) $_GET['edit']) : null;
 $s = function ($key, $default = '') use ($editing) {
     return ask_old($key, $editing[$key] ?? $default);
 };
-$prints = (new PrintClass())->getAllForAdmin();
-$portfolio = (new SiteClass())->getPortfolio(false);
-$behind = (new BehindClass())->getAllForAdmin();
-
 $pageTitle = 'Services';
 $adminActive = 'services';
 require __DIR__ . '/../layout/admin_header.php';
@@ -59,30 +52,6 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
             <label class="check"><input type="checkbox" name="is_consultation" value="1" <?= $s('is_consultation') ? 'checked' : '' ?>> AskPhotos / Creative Consultation (first N minutes free)</label>
             <label>Free minutes<input type="number" name="consult_free_minutes" min="0" value="<?= e($s('consult_free_minutes', 20)) ?>"></label>
-            <label>Related link type
-                <select name="related_type">
-                    <option value="">None</option>
-                    <option value="print" <?= $s('related_type') === 'print' ? 'selected' : '' ?>>Print</option>
-                    <option value="portfolio" <?= $s('related_type') === 'portfolio' ? 'selected' : '' ?>>Portfolio</option>
-                    <option value="behind" <?= $s('related_type') === 'behind' ? 'selected' : '' ?>>Behind The Image</option>
-                    <option value="url" <?= $s('related_type') === 'url' ? 'selected' : '' ?>>Custom URL</option>
-                </select>
-            </label>
-            <label>Related item
-                <select name="related_id">
-                    <option value="0">—</option>
-                    <?php foreach ($prints as $p): ?>
-                        <option value="<?= (int) $p['print_id'] ?>" <?= (int) $s('related_id') === (int) $p['print_id'] && $s('related_type') === 'print' ? 'selected' : '' ?>><?= e($p['title']) ?> (print)</option>
-                    <?php endforeach; ?>
-                    <?php foreach ($portfolio as $w): ?>
-                        <option value="<?= (int) $w['item_id'] ?>" <?= (int) $s('related_id') === (int) $w['item_id'] && $s('related_type') === 'portfolio' ? 'selected' : '' ?>><?= e($w['title']) ?> (portfolio)</option>
-                    <?php endforeach; ?>
-                    <?php foreach ($behind as $b): ?>
-                        <option value="<?= (int) $b['behind_id'] ?>" <?= (int) $s('related_id') === (int) $b['behind_id'] && $s('related_type') === 'behind' ? 'selected' : '' ?>><?= e($b['title']) ?> (story)</option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>Or custom URL<input type="url" name="related_url" value="<?= e($s('related_url')) ?>"></label>
             <label class="check"><input type="checkbox" name="is_active" value="1" <?= $s('is_active', 1) ? 'checked' : '' ?>> Show on site</label>
             <button class="btn btn-primary btn-sm">Save service</button>
             <?php if ($editing): ?><a href="services.php" class="muted">Cancel</a><?php endif; ?>

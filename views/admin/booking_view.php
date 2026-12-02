@@ -17,7 +17,7 @@ $adminActive = 'bookings';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
 <a href="bookings.php" class="muted">← Bookings</a>
-<h1><?= booking_number($b['booking_id']) ?> <span class="status b-<?= e($b['status']) ?>"><?= e(booking_status_label($b['status'])) ?></span></h1>
+<h1><?= booking_number($b['booking_id']) ?> <span class="status b-<?= e($b['status']) ?>"><?= e(booking_status_label($b['status'], $b['payment_link_sent_at'] ?? null)) ?></span></h1>
 
 <div class="admin-cols">
     <section class="card">

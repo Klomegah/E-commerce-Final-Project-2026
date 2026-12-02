@@ -1,7 +1,5 @@
--- Adds customer location and digital presets to an existing askphotos database.
--- Safe to run on live data: it only adds columns and tables.
-
-ALTER TABLE askphotos_customers ADD COLUMN IF NOT EXISTS customer_location VARCHAR(100) DEFAULT NULL AFTER customer_phone;
+-- Adds digital presets to an existing askphotos database.
+-- Safe to run on live data: it only adds tables.
 
 CREATE TABLE IF NOT EXISTS askphotos_presets (
     preset_id INT AUTO_INCREMENT PRIMARY KEY,

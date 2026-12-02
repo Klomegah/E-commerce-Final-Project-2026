@@ -25,12 +25,12 @@ require __DIR__ . '/../layout/admin_header.php';
             <thead><tr><th></th><th>Title</th><th>Category</th><th>Year</th><th>Shown as</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($items as $i): ?>
-                <tr class="<?= $i['is_active'] ? '' : 'row-muted' ?>">
+                <tr>
                     <td class="thumb-cell"><?= print_visual(['image' => $i['image'], 'title' => $i['title'], 'code' => '', 'print_id' => $i['item_id'], 'orientation' => 'square']) ?></td>
                     <td><?= e($i['title']) ?></td>
                     <td><?= e($i['category'] ?: '-') ?></td>
                     <td><?= e($i['year_made'] ?: '-') ?></td>
-                    <td><?= !$i['is_active'] ? 'Hidden' : ($i['is_featured'] ? 'Featured' : 'Archive') ?></td>
+                    <td><?= $i['is_featured'] ? 'Selected works' : 'Archive' ?></td>
                     <td class="row-actions">
                         <a href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
                         <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Delete this work?">
@@ -70,7 +70,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <label>Photo<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview></label>
             <label>Film link<input type="url" name="video_url" placeholder="YouTube or Vimeo" value="<?= e($w('video_url')) ?>"></label>
             <div class="form-2">
-                <label>Featured in (publication)
+                <label>Publication
                     <input name="press_label" placeholder="e.g. Photo Vogue" value="<?= e($w('press_label')) ?>">
                 </label>
                 <label>Publication link
@@ -86,8 +86,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <?php endforeach; ?>
                 </select>
             </label>
-            <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $w('is_featured') ? 'checked' : '' ?>> Featured in journal</label>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $w('is_active', 1) ? 'checked' : '' ?>> Live</label>
+            <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $w('is_featured') ? 'checked' : '' ?>> Selected works</label>
             <button class="btn btn-primary btn-sm">Save</button>
         </form>
         <?php if ($editing): ?>

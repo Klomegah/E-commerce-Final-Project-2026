@@ -21,10 +21,10 @@ class Database
 
             mysqli_report(MYSQLI_REPORT_OFF);
             $port = defined('DB_PORT') ? (int) DB_PORT : 3306;
-            /* 127.0.0.1 uses TCP (Homebrew MariaDB). "localhost" would hit a Unix socket (often the dead XAMPP one). */
+            /* "localhost" uses the XAMPP socket. 127.0.0.1 would use TCP on port 3306. */
             self::$shared = @new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, $port);
             if (self::$shared->connect_errno) {
-                $hint = 'Database is offline. Double-click scripts/setup-mariadb.command once to install Homebrew MariaDB, or run: brew services start mariadb';
+                $hint = 'Database is offline. Start MySQL in the XAMPP control panel, then reload this page.';
                 if (function_exists('ask_is_ajax') && ask_is_ajax() && function_exists('ask_json')) {
                     ask_json(['ok' => false, 'message' => $hint], 503);
                 }
@@ -33,7 +33,7 @@ class Database
                     . '<title>Database offline</title><style>body{font:16px/1.5 system-ui;max-width:36rem;margin:12vh auto;padding:0 20px;color:#1a1a1a}'
                     . 'h1{font-size:1.4rem}code{background:#f0eeea;padding:2px 6px}</style></head><body>'
                     . '<h1>Database offline</h1><p>' . htmlspecialchars($hint) . '</p>'
-                    . '<p>Lasting fix: <code>scripts/setup-mariadb.command</code></p></body></html>';
+                    . '<p>Local login is <code>root</code> on <code>localhost</code>, database <code>askphotos_db</code>.</p></body></html>';
                 exit;
             }
             self::$shared->set_charset('utf8mb4');

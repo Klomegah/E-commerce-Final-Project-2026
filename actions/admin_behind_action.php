@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
+require_once __DIR__ . '/../classes/SiteClass.php';
 
 require_admin();
 
@@ -39,15 +40,18 @@ foreach ((array) ($_POST['links'] ?? []) as $row) {
     ];
 }
 
+$publish = ($_POST['save_mode'] ?? '') === 'publish' || !empty($_POST['is_published']);
 $id = $model->save($id, [
     'title' => $title,
     'excerpt' => trim($_POST['excerpt'] ?? ''),
     'body_html' => $body,
     'theme' => $_POST['theme'] ?? 'plaster',
-    'is_published' => !empty($_POST['is_published']),
+    'is_published' => $publish,
 ]);
 
-$model->replaceLinks($id, $links);
+if (isset($_POST['portfolio_item_id'])) {
+    (new SiteClass())->attachStory($id, (int) $_POST['portfolio_item_id']);
+}
 
 if (!empty($_POST['remove_cover'])) {
     $model->setCover($id, null);
@@ -62,5 +66,5 @@ if (!empty($_FILES['cover']['name'])) {
     }
 }
 
-$msg = !empty($_POST['is_published']) ? 'Story published.' : 'Draft saved.';
+$msg = $publish ? 'Story published.' : 'Draft saved.';
 ask_form_success($fromWriter ? (BASE_URL . 'views/admin/behind_write.php?id=' . $id) : $back, $msg);

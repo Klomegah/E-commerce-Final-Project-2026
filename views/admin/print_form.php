@@ -120,7 +120,6 @@ require __DIR__ . '/../layout/admin_header.php';
         <section class="card form-stack">
             <h2>Visibility</h2>
             <label class="check"><input type="checkbox" name="is_active" value="1" <?= $v('is_active', 1) ? 'checked' : '' ?>> Live in shop</label>
-            <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $v('is_featured') ? 'checked' : '' ?>> Featured in gallery wall</label>
             <button class="btn btn-primary">Save print</button>
         </section>
     </div>

@@ -19,6 +19,21 @@ class AwardClass extends Database
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB"
         );
+        $col = $this->fetchOne("SHOW COLUMNS FROM askphotos_awards LIKE 'image'");
+        if (!$col) {
+            $this->conn->query('ALTER TABLE askphotos_awards ADD COLUMN image VARCHAR(255) DEFAULT NULL AFTER url');
+        }
+        $this->conn->query('UPDATE askphotos_awards SET is_active = 1');
+    }
+
+    public function setImage($id, $filename)
+    {
+        $this->ensureTable();
+        return $this->execute(
+            'UPDATE askphotos_awards SET image = ? WHERE award_id = ?',
+            'si',
+            [$filename ?: null, (int) $id]
+        );
     }
 
     public function getAll($activeOnly = false)
@@ -87,8 +102,14 @@ class AwardClass extends Database
         }
         if ($type === 'behind') {
             try {
-                $b = $this->fetchOne('SELECT slug FROM askphotos_behind WHERE behind_id = ? AND is_published = 1', 'i', [$id]);
-                return $b ? BASE_URL . 'views/behind_post.php?slug=' . rawurlencode($b['slug']) : null;
+                $b = $this->fetchOne('SELECT slug, is_published FROM askphotos_behind WHERE behind_id = ?', 'i', [$id]);
+                if (!$b || $b['slug'] === '') {
+                    return null;
+                }
+                if (empty($b['is_published']) && !is_admin()) {
+                    return null;
+                }
+                return BASE_URL . 'views/behind_post.php?slug=' . rawurlencode($b['slug']);
             } catch (Throwable $e) {
                 return null;
             }

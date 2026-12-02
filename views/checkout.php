@@ -41,17 +41,8 @@ require __DIR__ . '/layout/header.php';
                 <label>Email<input type="email" name="email" required value="<?= e(ask_old('email', $me['customer_email'] ?? '')) ?>"></label>
                 <label>Phone<input type="tel" name="phone" required placeholder="024 123 4567" value="<?= e(ask_old('phone', $me['customer_phone'] ?? '')) ?>"></label>
             </div>
-            <div class="form-2">
-                <label>Country
-                    <select name="country" required>
-                        <option value="">Select country</option>
-                        <?php foreach (ask_countries() as $c): ?>
-                            <option value="<?= e($c) ?>" <?= ask_old('country', $me['customer_country'] ?? 'Ghana') === $c ? 'selected' : '' ?>><?= e($c) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
-                <label>City / town<input name="city" required maxlength="100" placeholder="e.g. Accra" value="<?= e(ask_old('city')) ?>"></label>
-            </div>
+            <input type="hidden" name="country" value="Ghana">
+            <label>City / town<input name="city" required maxlength="100" placeholder="e.g. Accra" value="<?= e(ask_old('city')) ?>"></label>
             <label>Address or landmark<textarea name="address" rows="3" required placeholder="House number, street, area, nearest landmark"><?= e(ask_old('address')) ?></textarea></label>
         </div>
 

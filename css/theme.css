@@ -1,0 +1,406 @@
+/* Light mode overrides for rules that still use cinema black literals.
+   Home film, lightbox, and the portfolio journal stay photographic. */
+
+.theme-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+.theme-toggle:hover { background: transparent; opacity: .55; }
+.theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+html[data-theme="dark"] .theme-toggle-light,
+html:not([data-theme="light"]) .theme-toggle-light { display: none; }
+html[data-theme="light"] .theme-toggle-dark { display: none; }
+.theme-toggle-on-photo {
+    border: 0;
+    color: #FFFFFF;
+    background: transparent;
+}
+.theme-toggle-on-photo:hover { background: transparent; color: #FFFFFF; opacity: .7; }
+.theme-toggle-on-photo:focus-visible { outline-color: #FFFFFF; }
+.landing-side-right { gap: 16px; }
+.admin-side .theme-toggle { justify-self: start; }
+
+html[data-theme="light"] .site-header {
+    background: var(--header-bg);
+}
+html[data-theme="light"] .logo,
+html[data-theme="light"] .logo span,
+html[data-theme="light"] .main-nav a,
+html[data-theme="light"] .label-link,
+html[data-theme="light"] .icon-btn {
+    color: var(--ink);
+}
+html[data-theme="light"] .main-nav a:hover,
+html[data-theme="light"] .main-nav a.active { border-color: var(--ink); }
+html[data-theme="light"] .cart-count {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .btn-light {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .btn-primary:hover,
+html[data-theme="light"] .btn-light:hover { background: var(--accent-2); color: var(--on-ink); }
+html[data-theme="light"] .btn-outline,
+html[data-theme="light"] .btn-ghost-light {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+html[data-theme="light"] .btn-outline:hover,
+html[data-theme="light"] .btn-ghost-light:hover {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .lightbox .btn-outline,
+html[data-theme="light"] .lightbox .btn-light,
+html[data-theme="light"] .lightbox .lightbox-story {
+    background: transparent;
+    border-color: rgba(255, 255, 255, .55);
+    color: #fff;
+}
+html[data-theme="light"] .lightbox .btn-outline:hover,
+html[data-theme="light"] .lightbox .btn-light:hover {
+    background: #fff;
+    color: #000;
+}
+html[data-theme="light"] .auth-google-hint code { color: var(--ink); }
+
+html[data-theme="light"] input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=range]),
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .admin-main input,
+html[data-theme="light"] .admin-main select,
+html[data-theme="light"] .admin-main textarea {
+    background: var(--field-bg);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+html[data-theme="light"] input:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus { outline-color: var(--ink); }
+
+html[data-theme="light"] .notice { border-left-color: var(--ink); }
+html[data-theme="light"] .crumbs a:hover { color: var(--ink); }
+html[data-theme="light"] .badge {
+    background: var(--ash);
+    color: var(--ink);
+}
+html[data-theme="light"] .badge-dark {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .flash-success,
+html[data-theme="light"] .flash-error {
+    background: var(--surface);
+    color: var(--ink);
+}
+html[data-theme="light"] .toast {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+
+html[data-theme="light"] .cart-modal-panel {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+html[data-theme="light"] .cart-modal-title span[aria-hidden],
+html[data-theme="light"] .cart-modal-close { color: var(--ink); }
+
+html[data-theme="light"] .site-footer {
+    background: var(--header-bg);
+    color: var(--ink);
+    border-top-color: var(--line);
+}
+html[data-theme="light"] .site-footer .label,
+html[data-theme="light"] .footer-base { color: var(--muted); }
+html[data-theme="light"] .footer-email a,
+html[data-theme="light"] .footer-social {
+    color: var(--ink);
+    border-color: var(--ink);
+}
+html[data-theme="light"] .footer-email a:hover { color: var(--muted); }
+html[data-theme="light"] .footer-social:hover {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .footer-base { border-top-color: var(--line); }
+
+html[data-theme="light"] .print-frame,
+html[data-theme="light"] .print-card:hover .print-frame {
+    background: transparent;
+    padding: 0;
+}
+html[data-theme="light"] .archive-open { background: transparent; }
+html[data-theme="light"] .wish-heart,
+html[data-theme="light"] .wish-heart.is-on {
+    background: transparent;
+    color: #fff;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55));
+}
+html[data-theme="light"] .wish-heart:hover {
+    background: transparent;
+    color: var(--ink);
+    filter: none;
+}
+html[data-theme="light"] .footer-social { border-color: var(--line); }
+html[data-theme="light"] .ask-calendar-key,
+html[data-theme="light"] .book-availability .ask-calendar-key { color: var(--ink); }
+html[data-theme="light"] .ask-key,
+html[data-theme="light"] .book-availability .ask-key {
+    width: 16px;
+    height: 16px;
+    border-color: #161513;
+}
+html[data-theme="light"] .ask-key-custom,
+html[data-theme="light"] .book-availability .ask-key-custom {
+    background: #161513;
+    border-color: #161513;
+}
+html[data-theme="light"] .ask-key-closed,
+html[data-theme="light"] .book-availability .ask-key-closed {
+    background: repeating-linear-gradient(135deg, #FFFCF7 0 4px, #161513 4px 6px);
+    border-color: #161513;
+}
+html[data-theme="light"] .ask-key-selected,
+html[data-theme="light"] .book-availability .ask-key-selected {
+    background: #FFFCF7;
+    border: 2px solid #161513;
+}
+html[data-theme="light"] .photo-journal.jsc-root {
+    background: var(--bg);
+    color: var(--ink);
+}
+html[data-theme="light"] .jsc-sheet { background: var(--bg) !important; }
+html[data-theme="light"] .jsc-kicker { color: var(--muted); }
+html[data-theme="light"] .jsc-archive-link { color: var(--ink); }
+html[data-theme="light"] .jsc-archive-link:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+}
+html[data-theme="light"] .stage-wall { border-color: transparent; }
+html[data-theme="light"] .print-panel .wish-heart-inline { color: var(--ink); }
+html[data-theme="light"] .print-panel .wish-heart-inline:hover {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .stage-wall {
+    background:
+        radial-gradient(120% 92% at 50% 36%, #fbf8f3 0%, #e6dfd3 60%, #d4cbbd 100%);
+    border-color: transparent;
+    box-shadow: inset 0 0 70px rgba(80, 64, 42, .08);
+}
+html[data-theme="light"] .stage-wall.is-hung {
+    background:
+        radial-gradient(120% 96% at 50% 32%, #fffdf9 0%, #e8e0d4 54%, #c9bfb0 100%);
+}
+html[data-theme="light"] .progress li::after {
+    background: var(--bg);
+    border-color: var(--line-strong);
+}
+html[data-theme="light"] .progress li.done::before,
+html[data-theme="light"] .progress li.done::after {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+html[data-theme="light"] .qty-stepper {
+    border-color: var(--ink);
+    background: var(--field-bg);
+}
+html[data-theme="light"] .qty-stepper button,
+html[data-theme="light"] .qty-stepper .qty-input { color: var(--ink); }
+html[data-theme="light"] .account-settings-link { color: var(--ink); }
+html[data-theme="light"] .account-settings-link:hover {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] a.ruled-row:hover { background: rgba(22, 21, 19, .04); }
+
+html[data-theme="light"] .trust-section,
+html[data-theme="light"] .trust-on-photo {
+    background: #000000;
+    color: #fff;
+    border-color: rgba(255, 255, 255, .12);
+}
+html[data-theme="light"] .trust-band-lead { color: rgba(255, 255, 255, .5); }
+html[data-theme="light"] .trust-band-lead strong,
+html[data-theme="light"] .trust-band-logos .brand-word {
+    color: #fff;
+    border-color: rgba(255, 255, 255, .35);
+}
+html[data-theme="light"] .trust-band-logos .brand-logo-mono { filter: brightness(0) invert(1); }
+html[data-theme="light"] .trust-dash { color: rgba(255, 255, 255, .25); }
+
+html[data-theme="light"] .admin-body,
+html[data-theme="light"] .admin-main {
+    background: var(--bg);
+    color: var(--ink);
+}
+html[data-theme="light"] .admin-side {
+    background: var(--sand);
+    color: var(--ink);
+    border-right-color: var(--line-strong);
+    box-shadow: none;
+}
+html[data-theme="light"] .admin-side .logo,
+html[data-theme="light"] .admin-side .logo span,
+html[data-theme="light"] .admin-nav summary { color: var(--muted); }
+html[data-theme="light"] .admin-side nav a { color: var(--ink); }
+html[data-theme="light"] .admin-side nav a:hover {
+    color: var(--ink);
+    background: rgba(22, 21, 19, .06);
+}
+html[data-theme="light"] .admin-side nav a.active {
+    color: var(--on-ink);
+    background: var(--ink);
+}
+html[data-theme="light"] .admin-side-foot { color: var(--muted); }
+html[data-theme="light"] .admin-main .flash,
+html[data-theme="light"] .card,
+html[data-theme="light"] .stat {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+}
+html[data-theme="light"] a.stat:hover,
+html[data-theme="light"] .stat-alert { border-color: var(--ink); }
+html[data-theme="light"] .seg,
+html[data-theme="light"] .seg a + a { border-color: var(--line-strong); }
+html[data-theme="light"] .seg a { color: var(--ink); }
+html[data-theme="light"] .seg a.active {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .lg-prints,
+html[data-theme="light"] .v-prints,
+html[data-theme="light"] .hbar-track i { background: var(--ink); }
+html[data-theme="light"] .lg-services,
+html[data-theme="light"] .v-services { background: #6F675E; }
+html[data-theme="light"] .vchart { border-bottom-color: var(--line-strong); }
+html[data-theme="light"] .vstack,
+html[data-theme="light"] .hbar-track { background: rgba(22, 21, 19, .12); }
+html[data-theme="light"] .vcol span,
+html[data-theme="light"] .group-title { color: var(--muted); }
+html[data-theme="light"] .status,
+html[data-theme="light"] .s-paid,
+html[data-theme="light"] .b-enquiry,
+html[data-theme="light"] .s-in_production,
+html[data-theme="light"] .s-quality_check,
+html[data-theme="light"] .s-packed,
+html[data-theme="light"] .b-in_discussion,
+html[data-theme="light"] .b-awaiting_payment {
+    background: var(--ash);
+    color: var(--ink);
+}
+html[data-theme="light"] .s-shipped,
+html[data-theme="light"] .s-delivered,
+html[data-theme="light"] .b-paid,
+html[data-theme="light"] .b-confirmed,
+html[data-theme="light"] .b-completed {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .s-on_hold,
+html[data-theme="light"] .s-reprint,
+html[data-theme="light"] .s-cancelled,
+html[data-theme="light"] .s-failed,
+html[data-theme="light"] .s-refunded,
+html[data-theme="light"] .b-declined,
+html[data-theme="light"] .b-cancelled {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+html[data-theme="light"] .home-slide-row,
+html[data-theme="light"] .row-active td,
+html[data-theme="light"] .admin-main .notice,
+html[data-theme="light"] .ask-day.is-custom {
+    background: var(--ash);
+    border-color: var(--line);
+    color: var(--ink);
+}
+html[data-theme="light"] .home-slide-handle,
+html[data-theme="light"] .home-slide-thumb { color: var(--muted); background: var(--sand); }
+html[data-theme="light"] .admin-main .table th { background: var(--sand); color: var(--muted); }
+html[data-theme="light"] .admin-menu-btn {
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+html[data-theme="light"] .timeline li { border-left-color: var(--line-strong); }
+html[data-theme="light"] .req { color: var(--danger); }
+
+html[data-theme="light"] .ask-day,
+html[data-theme="light"] .book-availability .ask-calendar-card,
+html[data-theme="light"] .book-availability .ask-day-panel,
+html[data-theme="light"] .ask-day-panel {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+}
+html[data-theme="light"] .ask-day:not(:disabled):hover,
+html[data-theme="light"] .ask-month-btn:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .ask-day.is-selected,
+html[data-theme="light"] .ask-chip input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .ask-key-selected,
+html[data-theme="light"] .book-availability .ask-key-selected {
+    background: #FFFCF7;
+    border: 2px solid #161513;
+    color: #161513;
+}
+html[data-theme="light"] .ask-day.is-selected .ask-day-number,
+html[data-theme="light"] .ask-day.is-selected .ask-day-hours { color: var(--on-ink); }
+html[data-theme="light"] .ask-day.is-today .ask-day-number {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+html[data-theme="light"] .ask-day.is-closed,
+html[data-theme="light"] .book-availability .ask-day.is-closed {
+    background: repeating-linear-gradient(135deg, #FFFCF7 0 4px, #161513 4px 6px);
+    color: var(--ink);
+}
+html[data-theme="light"] .ask-day.is-unset {
+    background: var(--sand);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+html[data-theme="light"] .ask-day.is-closed .ask-day-hours,
+html[data-theme="light"] .ask-day.is-unset .ask-day-hours { color: var(--muted); }
+html[data-theme="light"] .ask-calendar-key,
+html[data-theme="light"] .book-availability .ask-calendar-key { color: var(--ink); }
+html[data-theme="light"] .ask-day.is-selected.is-today .ask-day-number {
+    background: var(--on-ink);
+    color: var(--ink);
+}
+html[data-theme="light"] .ask-day-hours,
+html[data-theme="light"] .ask-calendar-weekday { color: var(--muted); }
+html[data-theme="light"] .ask-chip span,
+html[data-theme="light"] .ask-month-btn {
+    border-color: var(--line-strong);
+    color: var(--ink);
+    background: transparent;
+}
+html[data-theme="light"] .ask-panel-booked {
+    background: var(--ash);
+    color: var(--ink);
+    border-color: var(--line);
+}

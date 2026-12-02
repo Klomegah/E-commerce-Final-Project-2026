@@ -37,10 +37,7 @@ require __DIR__ . '/layout/header.php';
         <p class="price"><?= money($preset['price']) ?></p>
         <?php if ($preset['works_with']): ?><p><span class="badge badge-outline"><?= e($preset['works_with']) ?></span></p><?php endif; ?>
 
-        <?php if (is_admin()): ?>
-            <p class="hint">Buying is off for admin accounts.</p>
-        <?php elseif (!$preset['file_name']): ?>
-            <p class="hint">Available soon.</p>
+        <?php if (!$preset['file_name'] || is_admin()): ?>
         <?php else: ?>
             <form class="form-stack" action="<?= BASE_URL ?>actions/preset_buy_action.php" method="post" data-ajax-form>
                 <?= ask_csrf_field() ?>
@@ -53,7 +50,7 @@ require __DIR__ . '/layout/header.php';
 
         <?php if ($preset['description']): ?>
             <div class="story">
-                <p class="label">About this preset</p>
+                <p class="label"></p>
                 <p><?= nl2br(e($preset['description'])) ?></p>
             </div>
         <?php endif; ?>

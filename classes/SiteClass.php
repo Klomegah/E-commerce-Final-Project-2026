@@ -74,6 +74,19 @@ class SiteClass extends Database
         return $this->lastId();
     }
 
+    /** One story belongs to one portfolio piece. Passing 0 clears it. */
+    public function attachStory($storyId, $itemId)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $storyId = (int) $storyId;
+        $itemId = (int) $itemId;
+        $this->execute('UPDATE askphotos_portfolio SET behind_id = NULL WHERE behind_id = ?', 'i', [$storyId]);
+        if ($itemId > 0) {
+            $this->execute('UPDATE askphotos_portfolio SET behind_id = ? WHERE item_id = ?', 'ii', [$storyId, $itemId]);
+        }
+    }
+
     public function setPortfolioImage($id, $filename, $orientation = null)
     {
         return $this->execute(

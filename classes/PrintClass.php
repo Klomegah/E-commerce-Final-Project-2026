@@ -118,14 +118,6 @@ class PrintClass extends Database
         return $this->fetchAll(self::LIST_SELECT . ' WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $order, $types, $params);
     }
 
-    public function getFeatured($limit = 4)
-    {
-        return $this->fetchAll(
-            self::LIST_SELECT . ' WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_featured = 1 ORDER BY p.created_at DESC LIMIT ?',
-            'i', [(int) $limit]
-        );
-    }
-
     public function getBySlug($slug)
     {
         return $this->fetchOne(self::LIST_SELECT . ' WHERE p.slug = ? AND p.is_active = 1 AND p.deleted_at IS NULL', 's', [$slug]);
@@ -164,7 +156,7 @@ class PrintClass extends Database
     public function restore($id)
     {
         return $this->execute(
-            'UPDATE askphotos_prints SET deleted_at = NULL WHERE print_id = ? AND deleted_at IS NOT NULL',
+            'UPDATE askphotos_prints SET deleted_at = NULL, is_active = 1 WHERE print_id = ? AND deleted_at IS NOT NULL',
             'i',
             [(int) $id]
         );
@@ -276,7 +268,7 @@ class PrintClass extends Database
         return $this->fetchAll(
             'SELECT * FROM askphotos_print_variants WHERE print_id = ?' . ($activeOnly ? ' AND is_active = 1' : '') .
             " ORDER BY FIELD(medium, 'luster', 'canvas', 'acrylic', 'softcopy'),
-                      FIELD(size_label, 'A1', 'A3', 'A4'), size_label, price",
+                      FIELD(size_label, 'A1', 'A2', 'A3', 'A4'), size_label, price",
             'i', [(int) $printId]
         );
     }
@@ -301,13 +293,13 @@ class PrintClass extends Database
         foreach ($rows as $r) {
             if (!empty($r['variant_id'])) {
                 $this->execute(
-                    'UPDATE askphotos_print_variants SET size_label = ?, medium = ?, price = ?, frame_price = 0, is_active = 1
+                    'UPDATE askphotos_print_variants SET size_label = ?, medium = ?, price = ?, is_active = 1
                      WHERE variant_id = ? AND print_id = ?',
                     'ssdii', [$r['size_label'], $r['medium'], $r['price'], (int) $r['variant_id'], (int) $printId]
                 );
             } else {
                 $this->execute(
-                    'INSERT INTO askphotos_print_variants (print_id, size_label, medium, price, frame_price) VALUES (?, ?, ?, ?, 0)',
+                    'INSERT INTO askphotos_print_variants (print_id, size_label, medium, price) VALUES (?, ?, ?, ?)',
                     'issd', [(int) $printId, $r['size_label'], $r['medium'], $r['price']]
                 );
             }

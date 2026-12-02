@@ -21,7 +21,6 @@ require __DIR__ . '/layout/header.php';
     <div>
         <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
         <h1>Account settings</h1>
-        <p class="muted">Profile, password, email preferences</p>
     </div>
 </section>
 
@@ -78,7 +77,6 @@ require __DIR__ . '/layout/header.php';
 <section class="wrap section-tight">
     <h2 class="h3">Delete account</h2>
     <div class="panel form-stack">
-        <p class="muted">Permanently delete your account. Past orders stay in our records for fulfilment.</p>
         <button type="button" class="btn btn-outline" data-delete-account>Delete my account</button>
         <form id="delete-account-form" action="<?= BASE_URL ?>actions/account_action.php" method="post" hidden>
             <?= ask_csrf_field() ?>

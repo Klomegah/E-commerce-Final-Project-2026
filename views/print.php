@@ -47,7 +47,7 @@ require __DIR__ . '/layout/header.php';
             </div>
         </div>
         <div class="stage-bar">
-            <p class="label stage-caption" data-stage-caption>Preview · ships unframed</p>
+            <p class="label stage-caption" data-stage-caption></p>
             <div class="zoom-controls" aria-label="Zoom">
                 <button type="button" class="zoom-btn" data-zoom-out aria-label="Zoom out">−</button>
                 <button type="button" class="zoom-btn" data-zoom-reset aria-label="Reset zoom">100%</button>
@@ -60,6 +60,11 @@ require __DIR__ . '/layout/header.php';
         <p class="label"><a href="<?= BASE_URL ?>views/shop.php<?= $print['collection_slug'] ? '?collection=' . e($print['collection_slug']) : '' ?>"><?= e($print['collection_name'] ?: 'Prints') ?></a> · <?= e($print['code']) ?></p>
         <h1><?= e($print['title']) ?></h1>
         <p class="muted"><?= e(trim($print['location'] . ($print['year_taken'] ? ', ' . $print['year_taken'] : ''), ', ')) ?></p>
+        <?php if ($print['story']): ?>
+            <div class="story">
+                <p><?= nl2br(e($print['story'])) ?></p>
+            </div>
+        <?php endif; ?>
 
         <?php if ($print['edition_type'] === 'limited'): ?>
             <p class="edition-line">
@@ -82,28 +87,61 @@ require __DIR__ . '/layout/header.php';
             <fieldset>
                 <legend class="label">Medium</legend>
                 <div class="option-row" data-medium-options>
-                    <?php foreach (ask_print_mediums() as $key => $label): ?>
-                        <?php if (in_array($key, array_column($variants, 'medium'), true)): ?>
-                            <label class="option"><input type="radio" name="medium" value="<?= e($key) ?>"><span><?= e($label) ?></span></label>
-                        <?php endif; ?>
+                    <?php
+                    $shownMediums = [];
+                    $variantMediums = array_column($variants, 'medium');
+                    foreach (ask_print_mediums() as $key => $label):
+                        if (!in_array($key, $variantMediums, true)) {
+                            continue;
+                        }
+                        $shownMediums[$key] = true;
+                    ?>
+                        <label class="option"><input type="radio" name="medium" value="<?= e($key) ?>"><span><?= e($label) ?></span></label>
+                    <?php endforeach; ?>
+                    <?php foreach ($variants as $mediumRow):
+                        if (isset($shownMediums[$mediumRow['medium']])) {
+                            continue;
+                        }
+                        $shownMediums[$mediumRow['medium']] = true;
+                    ?>
+                        <label class="option"><input type="radio" name="medium" value="<?= e($mediumRow['medium']) ?>"><span><?= e(ucfirst($mediumRow['medium'])) ?></span></label>
                     <?php endforeach; ?>
                 </div>
             </fieldset>
 
             <fieldset>
                 <legend class="label">Size</legend>
-                <div class="option-row" data-size-options></div>
+                <div class="option-row" data-size-options>
+                    <?php
+                    $sizeMedium = null;
+                    foreach (ask_print_mediums() as $sizeKey => $sizeLabel) {
+                        if (in_array($sizeKey, array_column($variants, 'medium'), true)) {
+                            $sizeMedium = $sizeKey;
+                            break;
+                        }
+                    }
+                    $sizeShown = [];
+                    foreach ($variants as $sizeRow) {
+                        if ($sizeMedium && $sizeRow['medium'] !== $sizeMedium) {
+                            continue;
+                        }
+                        if (isset($sizeShown[$sizeRow['size_label']])) {
+                            continue;
+                        }
+                        $sizeShown[$sizeRow['size_label']] = true;
+                    ?>
+                        <label class="option"><input type="radio" name="size" value="<?= e($sizeRow['size_label']) ?>"><span><?= e($sizeRow['size_label']) ?></span></label>
+                    <?php } ?>
+                </div>
             </fieldset>
 
             <fieldset data-frame-field>
-                <legend class="label">Frame preview</legend>
+                <legend class="label">Frame</legend>
                 <div class="option-row">
                     <?php foreach (PRINT_FRAMES as $key => $label): ?>
-                        <label class="option"><input type="radio" name="preview_frame" value="<?= $key ?>" <?= $key === 'none' ? 'checked' : '' ?>><span><?= e($label) ?></span></label>
+                        <label class="option"><input type="radio" name="preview_frame" value="<?= $key ?>"><span><?= e($label) ?></span></label>
                     <?php endforeach; ?>
                 </div>
-                <p class="hint">Visualisation only — all prints are sold unframed.</p>
-                <p class="hint" data-frame-hint hidden>Frame preview is off for acrylic and softcopy.</p>
             </fieldset>
 
             <div class="price-row">
@@ -144,15 +182,10 @@ require __DIR__ . '/layout/header.php';
                     </button>
                 </form>
             <?php else: ?>
-                <p class="hint" style="margin-top:12px"><a class="text-link" href="<?= BASE_URL ?>views/login.php">Sign in</a> to save this print with a ♥ on the shop.</p>
+                <a class="wish-heart-inline" href="<?= BASE_URL ?>views/login.php" aria-label="Save to wishlist">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </a>
             <?php endif; ?>
-        <?php endif; ?>
-
-        <?php if ($print['story']): ?>
-            <div class="story">
-                <p class="label">The story</p>
-                <p><?= nl2br(e($print['story'])) ?></p>
-            </div>
         <?php endif; ?>
 
     </div>

@@ -16,7 +16,6 @@ require __DIR__ . '/layout/header.php';
     <form class="panel form-stack" action="<?= BASE_URL ?>actions/forgot_password_action.php" method="post" data-ajax-form data-forgot-form>
         <?= ask_csrf_field() ?>
         <h1 class="h2">Forgot password</h1>
-        <p class="muted">Enter the email for your account. If it matches, we’ll send a reset link.</p>
         <label>Email<input type="email" name="email" required maxlength="150" autocomplete="email" value="<?= e(ask_old('email')) ?>"></label>
         <button class="btn btn-primary btn-block" type="submit">Send reset link</button>
         <p class="hint"><a class="text-link" href="<?= BASE_URL ?>views/login.php">Back to sign in</a></p>

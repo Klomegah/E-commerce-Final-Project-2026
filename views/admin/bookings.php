@@ -35,7 +35,7 @@ require __DIR__ . '/../layout/admin_header.php';
                 <td><?= e($b['service_name']) ?></td>
                 <td><?= $b['preferred_date'] ? ask_date($b['preferred_date']) : '-' ?></td>
                 <td><?= $b['amount'] !== null ? money($b['amount']) : '-' ?></td>
-                <td><span class="status b-<?= e($b['status']) ?>"><?= e(booking_status_label($b['status'])) ?></span></td>
+                <td><span class="status b-<?= e($b['status']) ?>"><?= e(booking_status_label($b['status'], $b['payment_link_sent_at'] ?? null)) ?></span></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

@@ -20,13 +20,26 @@ if ($title === '' || $body === '') {
     ask_form_error('Title and awarding body are required.', [], $back . ($id ? '?edit=' . $id : ''));
 }
 
-$model->save($id, [
+$relatedType = trim($_POST['related_type'] ?? '');
+if (!in_array($relatedType, ['portfolio', 'behind'], true)) {
+    $relatedType = '';
+}
+[$image, $imageError] = ask_store_image($_FILES['image'] ?? null, 'award');
+if ($imageError) {
+    ask_form_error($imageError, [], $back . ($id ? '?edit=' . $id : ''));
+}
+$savedId = $model->save($id, [
     'title' => $title,
     'body' => $body,
     'year_label' => trim($_POST['year_label'] ?? ''),
     'url' => trim($_POST['url'] ?? ''),
-    'related_type' => trim($_POST['related_type'] ?? '') ?: null,
+    'related_type' => $relatedType ?: null,
     'related_id' => (int) ($_POST['related_id'] ?? 0),
-    'is_active' => !empty($_POST['is_active']) ? 1 : 0,
+    'is_active' => 1,
 ]);
+if ($image) {
+    $model->setImage($savedId, $image);
+} elseif (!empty($_POST['remove_image'])) {
+    $model->setImage($savedId, null);
+}
 ask_form_success($back, 'Award saved.');

@@ -18,12 +18,12 @@ $portfolioStory = function (array $w) use ($behindModel) {
     return $stories[0] ?? null;
 };
 
-/* Featured journal: marked works first, else newest. Cap at 12 for the 3D stack. */
-$featured = array_values(array_filter($all, function ($i) { return $i['is_featured']; }));
-$book = array_slice($featured ?: $all, 0, 12);
+/* Selected works are only the pieces marked in admin. The rest of the live portfolio is the archive. */
+$book = array_slice(array_values(array_filter($all, function ($i) { return $i['is_featured']; })), 0, 12);
+$archive = array_values(array_filter($all, function ($i) { return !$i['is_featured']; }));
 
 $categories = [];
-foreach ($all as $i) {
+foreach ($archive as $i) {
     if ($i['category_slug']) {
         $categories[$i['category_slug']] = [
             'name' => $i['category'],
@@ -48,7 +48,7 @@ require __DIR__ . '/layout/header.php';
 
 <?php if ($book): ?>
 <section class="journal-section" aria-label="Selected works">
-    <div class="jsc-root photo-journal" data-journal data-autoplay="3200" tabindex="0"
+    <div class="jsc-root photo-journal" data-journal data-autoplay="1600" tabindex="0"
          role="region" aria-roledescription="carousel" aria-label="Selected works">
         <div class="jsc-top">
             <p class="label jsc-kicker">Selected works</p>
@@ -86,14 +86,14 @@ require __DIR__ . '/layout/header.php';
                     <?php
                         $sheetHtml = ob_get_clean();
                     ?>
-                        <div class="jsc-item" data-i="<?= (int) $i ?>" data-jsc-item data-jsc-open
+                        <div class="jsc-item" id="work-<?= (int) $w['item_id'] ?>" data-i="<?= (int) $i ?>" data-jsc-item data-jsc-open
                              data-src="<?= e($img) ?>"
                              data-embed="<?= e(video_embed_url($w['video_url'])) ?>"
                              data-title="<?= e($w['title']) ?>"
                              data-meta="<?= e($meta) ?>"
                              data-text="<?= e($w['description']) ?>"
                              data-story-url="<?= e($storyUrl) ?>"
-                             data-story-label="<?= e($story ? 'Read story' : '') ?>"
+                             data-story-label="<?= $story ? 'Read about this image' : '' ?>"
                              data-press-url="<?= e($pressUrl) ?>"
                              data-press-label="<?= e($pressLabel) ?>"
                              role="group" aria-roledescription="spread"
@@ -127,10 +127,10 @@ require __DIR__ . '/layout/header.php';
         </nav>
     </div>
     <div class="archive-grid">
-        <?php if (!$all): ?>
-            <p class="muted">Nothing here yet.</p>
+        <?php if (!$archive): ?>
+            <?php if (!$book): ?><p class="muted">Nothing here yet.</p><?php endif; ?>
         <?php endif; ?>
-        <?php foreach ($all as $w):
+        <?php foreach ($archive as $w):
             $story = $portfolioStory($w);
             $storyUrl = $story ? (BASE_URL . 'views/behind_post.php?slug=' . rawurlencode($story['slug'])) : '';
         ?>
@@ -142,7 +142,7 @@ require __DIR__ . '/layout/header.php';
                         data-meta="<?= e(implode(' · ', array_filter([$w['category'], $w['client'], $w['year_made']]))) ?>"
                         data-text="<?= e($w['description']) ?>"
                         data-story-url="<?= e($storyUrl) ?>"
-                        data-story-label="<?= e($story ? 'Read story' : '') ?>"
+                        data-story-label="<?= $story ? 'Read about this image' : '' ?>"
                         data-press-url="<?= e($w['press_url'] ?? '') ?>"
                         data-press-label="<?= e($w['press_label'] ?? '') ?>">
                     <?= print_visual([

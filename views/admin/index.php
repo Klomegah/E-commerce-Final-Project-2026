@@ -27,9 +27,6 @@ require __DIR__ . '/../layout/admin_header.php';
     <div class="stat"><span class="label">Print revenue</span><strong><?= money($orderModel->paidRevenue()) ?></strong></div>
     <div class="stat"><span class="label">Services revenue</span><strong><?= money($serviceModel->paidRevenue()) ?></strong></div>
     <div class="stat"><span class="label">Customers</span><strong><?= (new CustomerClass())->countCustomers() ?></strong></div>
-    <?php if (!empty($o['on_hold'])): ?>
-        <a class="stat stat-alert" href="orders.php?status=on_hold"><span class="label">On hold</span><strong><?= (int) $o['on_hold'] ?></strong></a>
-    <?php endif; ?>
 </div>
 
 <div class="admin-cols">

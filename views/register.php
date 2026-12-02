@@ -34,10 +34,9 @@ require __DIR__ . '/layout/header.php';
         </label>
         <label>Confirm password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
         <label class="check">
-            <input type="checkbox" name="marketing_opt_in" value="1" <?= ask_old('marketing_opt_in') ? 'checked' : 'checked' ?>>
+            <input type="checkbox" name="marketing_opt_in" value="1" <?= ask_old('marketing_opt_in') ? 'checked' : '' ?>>
             Email me about new prints, webinars, and occasional offers
         </label>
-        <p class="hint">You can turn this off anytime in your account. We never sell your email.</p>
         <button class="btn btn-primary btn-block" type="submit">Create account</button>
         <?php require __DIR__ . '/partials/google_auth_button.php'; ?>
         <p class="hint">Already have one? <a class="text-link" href="<?= BASE_URL ?>views/login.php">Sign in</a></p>

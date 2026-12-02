@@ -13,11 +13,12 @@ if (!$logo) {
         $logo = asset_url($logoRel);
     }
 }
+$mono = $logo && (strpos((string) ($entry['image'] ?? ''), 'brand:') === 0 || strpos($logo, '/brands/') !== false);
 ?>
 <li class="brand-mark brand-<?= e($slug) ?>" title="<?= e($name) ?>">
     <a class="brand-link" href="<?= e($href) ?>"<?= $external ? ' target="_blank" rel="noopener"' : '' ?>>
         <?php if ($logo): ?>
-            <img class="brand-logo" src="<?= e($logo) ?>" alt="<?= e($name) ?>" loading="lazy">
+            <img class="brand-logo<?= $mono ? ' brand-logo-mono' : '' ?>" src="<?= e($logo) ?>" alt="<?= e($name) ?>" loading="lazy">
         <?php else: ?>
             <span class="brand-word"><?= e($name) ?></span>
         <?php endif; ?>

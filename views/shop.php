@@ -4,18 +4,12 @@ require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/WishlistClass.php';
 
 $model = new PrintClass();
-$extraStyles = array_merge($extraStyles ?? [], [asset_url('css/react-shop-gallery.css')]);
-$extraScripts = array_merge($extraScripts ?? [], [asset_url('js/react-shop-gallery.js')]);
 $collections = $model->getCollections('shop');
 $current = isset($_GET['collection']) ? $model->getCollectionBySlug((string) $_GET['collection'], 'shop') : false;
 $edition = (string) ($_GET['edition'] ?? '');
 $sort = (string) ($_GET['sort'] ?? 'newest');
 $search = trim((string) ($_GET['q'] ?? ''));
 $prints = $model->getShopPrints($current ? (int) $current['collection_id'] : 0, $edition, $sort, $search);
-$galleryPrints = array_slice($model->getFeatured(12), 0, 8);
-if (!$galleryPrints) {
-    $galleryPrints = array_slice($prints, 0, 8);
-}
 $wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
 
 $pageTitle = $current ? $current['name'] : ($edition === 'limited' ? 'Limited editions' : 'Prints');
@@ -47,12 +41,6 @@ require __DIR__ . '/layout/header.php';
         <a class="chip" href="<?= BASE_URL ?>views/presets.php">Presets &amp; recipes</a>
     </nav>
 </section>
-
-<?php if ($galleryPrints): ?>
-<section class="wrap section-tight">
-    <?php require __DIR__ . '/partials/print_shop_gallery.php'; ?>
-</section>
-<?php endif; ?>
 
 <section class="wrap shop-bar">
     <nav class="chip-row" aria-label="Collections">
