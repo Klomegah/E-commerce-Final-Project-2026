@@ -9,6 +9,4 @@
         </svg>
         Continue with Google
     </a>
-<?php elseif (ASK_IS_LOCAL): ?>
-    <p class="hint auth-google-hint">Google sign-in: copy <code>core/google_config_example.php</code> to <code>core/google_config.php</code> and add your Client ID / secret.</p>
 <?php endif; ?>

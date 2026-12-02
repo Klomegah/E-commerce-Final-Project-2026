@@ -67,7 +67,8 @@ require __DIR__ . '/../layout/admin_header.php';
 <div class="page-title-row">
     <h1>Availability</h1>
 </div>
-<p class="notice">Tap a date to set times. Cmd/Ctrl-click for several days at once. Times in <?= e($tz) ?>.</p>
+<p class="notice">Tap a date to set times. Tick “Same times on several days” to keep adding dates. Times in <?= e($tz) ?>.</p>
+<label class="check"><input type="checkbox" data-keep-selecting> Same times on several days</label>
 
 <form class="filter-bar" method="get">
     <?php if ($month !== $thisMonth): ?>
@@ -188,7 +189,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
             <div class="ask-panel-head">
                 <h2 data-panel-title>Choose a date</h2>
-                <p class="hint" data-panel-text>Tap a date to set times.</p>
+                <p class="hint" data-panel-text hidden></p>
             </div>
 
             <div data-panel-body hidden>

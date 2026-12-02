@@ -12,6 +12,8 @@ $navActive = $navActive ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <?php require __DIR__ . '/../partials/theme_boot.php'; ?>
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <meta name="base-url" content="<?= e(BASE_URL) ?>">
     <title><?= e($docTitle) ?></title>
@@ -22,11 +24,12 @@ $navActive = $navActive ?? '';
     <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/components.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/store.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/theme.css') ?>">
     <?php foreach (($extraStyles ?? []) as $href): ?>
         <link rel="stylesheet" href="<?= e($href) ?>">
     <?php endforeach; ?>
 </head>
-<body class="<?= !empty($isLanding) ? 'is-landing' : '' ?>">
+<body class="<?= !empty($isLanding) ? 'is-landing' : '' ?>" data-page-label="<?= e($crumbLabel ?? ($pageTitle ?? 'Page')) ?>">
 <?php if (empty($isLanding)): ?>
 <header class="site-header">
     <div class="wrap header-row">
@@ -38,11 +41,12 @@ $navActive = $navActive ?? '';
             <a href="<?= BASE_URL ?>views/about.php" class="<?= $navActive === 'about' ? 'active' : '' ?>">About</a>
         </nav>
         <div class="header-icons">
+            <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
             <?php if (is_admin()): ?>
                 <a href="<?= BASE_URL ?>views/admin/index.php" class="label-link">Admin</a>
             <?php else: ?>
-                <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="Account" class="icon-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>" class="icon-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
                 </a>
                 <a href="<?= BASE_URL ?>views/cart.php" aria-label="Cart" class="icon-btn cart-link">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>

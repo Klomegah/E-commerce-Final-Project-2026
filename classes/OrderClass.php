@@ -4,29 +4,19 @@ require_once __DIR__ . '/../core/db_class.php';
 
 class OrderClass extends Database
 {
-    public function getDeliveryAreas()
-    {
-        return $this->fetchAll('SELECT * FROM askphotos_delivery_areas WHERE is_active = 1 ORDER BY area_id');
-    }
-
-    public function getDeliveryArea($id)
-    {
-        return $this->fetchOne('SELECT * FROM askphotos_delivery_areas WHERE area_id = ? AND is_active = 1', 'i', [(int) $id]);
-    }
-
     public function create(array $o)
     {
         require_once __DIR__ . '/SchemaClass.php';
         (new SchemaClass())->ensureAll();
         $this->execute(
             'INSERT INTO askphotos_orders (customer_id, customer_name, customer_email, customer_phone, delivery_address,
-                area_id, area_name, ship_city, ship_country, subtotal, delivery_fee, total, access_token)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'issssisssddds',
+                ship_city, ship_country, subtotal, total, access_token)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'issssssdds',
             [
-                $o['customer_id'] ?: null, $o['name'], $o['email'], $o['phone'], $o['address'], $o['area_id'],
-                $o['area_name'], $o['city'] ?? $o['area_name'], $o['country'] ?? null,
-                $o['subtotal'], $o['delivery_fee'], $o['total'], $o['access_token'],
+                $o['customer_id'] ?: null, $o['name'], $o['email'], $o['phone'], $o['address'],
+                $o['city'] ?? null, $o['country'] ?? null,
+                $o['subtotal'], $o['total'], $o['access_token'],
             ]
         );
         $orderId = $this->lastId();
@@ -36,6 +26,7 @@ class OrderClass extends Database
 
     public function addItem($orderId, array $i)
     {
+        $this->ensureSchema();
         $isSoft = !empty($i['is_softcopy']) ? 1 : 0;
         $token = $isSoft ? ($i['download_token'] ?? bin2hex(random_bytes(32))) : null;
         $file = $isSoft ? ($i['softcopy_file'] ?? null) : null;
@@ -73,6 +64,7 @@ class OrderClass extends Database
 
     public function getItems($orderId)
     {
+        $this->ensureSchema();
         return $this->fetchAll(
             'SELECT i.*, p.slug, p.image,
                     COALESCE(i.softcopy_file, p.softcopy_file) AS softcopy_file_resolved,
@@ -85,6 +77,7 @@ class OrderClass extends Database
 
     public function getSoftcopyItem($itemId, $token)
     {
+        $this->ensureSchema();
         $item = $this->fetchOne(
             'SELECT i.*, o.status AS order_status, o.customer_email, o.customer_name, o.access_token AS order_token,
                     COALESCE(i.softcopy_file, p.softcopy_file) AS softcopy_file_resolved,
@@ -104,6 +97,7 @@ class OrderClass extends Database
 
     public function softcopyForCustomer($customerId)
     {
+        $this->ensureSchema();
         return $this->fetchAll(
             "SELECT i.*, o.paid_at, o.order_id, o.status
              FROM askphotos_order_items i
@@ -137,19 +131,6 @@ class OrderClass extends Database
         $this->log($orderId, $from, $to, $note, $by);
     }
 
-    public function setTracking($orderId, $carrier, $tracking)
-    {
-        return $this->execute(
-            'UPDATE askphotos_orders SET carrier = ?, tracking_number = ? WHERE order_id = ?',
-            'ssi', [$carrier, $tracking, (int) $orderId]
-        );
-    }
-
-    public function setNotes($orderId, $notes)
-    {
-        return $this->execute('UPDATE askphotos_orders SET admin_notes = ? WHERE order_id = ?', 'si', [$notes, (int) $orderId]);
-    }
-
     public function getLog($orderId)
     {
         return $this->fetchAll(
@@ -181,9 +162,9 @@ class OrderClass extends Database
             $params[] = $status;
         }
         if ($country !== '') {
-            $where[] = '(ship_country = ? OR area_name = ?)';
-            $types .= 'ss';
-            array_push($params, $country, $country);
+            $where[] = 'ship_country = ?';
+            $types .= 's';
+            $params[] = $country;
         }
         if ($search !== '') {
             $where[] = '(customer_name LIKE ? OR customer_email LIKE ? OR ship_country LIKE ? OR ship_city LIKE ? OR order_id = ?)';
@@ -236,6 +217,12 @@ class OrderClass extends Database
         foreach ($stale as $row) {
             $this->setStatus($row['order_id'], 'pending', 'failed', 'Payment not completed');
         }
+    }
+
+    private function ensureSchema()
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
     }
 
     private function log($orderId, $from, $to, $note, $by)

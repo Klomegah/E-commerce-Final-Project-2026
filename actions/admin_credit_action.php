@@ -19,18 +19,15 @@ if ($name === '') {
     ask_form_error('Name is required.', ['name' => 'Required'], $back . ($id ? '?edit=' . $id : ''));
 }
 
+$existing = $id > 0 ? $model->getById($id) : null;
 $id = $model->save($id, [
     'name' => $name,
     'url' => trim($_POST['url'] ?? ''),
     'kind' => $_POST['kind'] ?? 'client',
-    'show_marquee' => !empty($_POST['show_marquee']) ? 1 : 0,
-    'is_active' => !empty($_POST['is_active']) ? 1 : 0,
-    'sort_order' => (int) ($_POST['sort_order'] ?? 0),
+    'show_marquee' => 1,
+    'is_active' => 1,
+    'sort_order' => $existing ? (int) $existing['sort_order'] : 0,
 ]);
-
-if (!empty($_POST['remove_image'])) {
-    $model->setImage($id, null);
-}
 
 if (!empty($_FILES['image']['name'])) {
     [$file, $err] = ask_store_image($_FILES['image'], 'credit');

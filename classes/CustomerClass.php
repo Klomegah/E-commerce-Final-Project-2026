@@ -32,21 +32,20 @@ class CustomerClass extends Database
         return $this->fetchOne('SELECT * FROM askphotos_customers WHERE customer_id = ?', 'i', [(int) $id]);
     }
 
-    public function create($name, $email, $password, $phone = null, $location = null, $country = null, $marketingOptIn = false, $googleId = null)
+    public function create($name, $email, $password, $phone = null, $country = null, $marketingOptIn = false, $googleId = null)
     {
         require_once __DIR__ . '/SchemaClass.php';
         (new SchemaClass())->ensureAll();
         $this->execute(
             'INSERT INTO askphotos_customers
-             (customer_name, customer_email, customer_pass, customer_phone, customer_location, customer_country, user_role, marketing_opt_in, google_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'ssssssiis',
+             (customer_name, customer_email, customer_pass, customer_phone, customer_country, user_role, marketing_opt_in, google_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'sssssiis',
             [
                 trim($name),
                 strtolower(trim($email)),
                 password_hash($password, PASSWORD_DEFAULT),
                 $phone,
-                $location,
                 $country,
                 ROLE_CUSTOMER,
                 $marketingOptIn ? 1 : 0,

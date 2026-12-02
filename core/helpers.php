@@ -116,7 +116,7 @@ const ORDER_STATUSES = [
 ];
 
 /** Steps an admin can pick for a paid order, in the order the customer sees them. */
-const ORDER_ADMIN_STEPS = ['paid', 'in_production', 'packed', 'shipped', 'delivered', 'on_hold', 'cancelled'];
+const ORDER_ADMIN_STEPS = ['paid', 'in_production', 'packed', 'shipped', 'delivered', 'cancelled'];
 
 /** Statuses an admin may move an order to from each status. */
 const ORDER_TRANSITIONS = [
@@ -128,7 +128,7 @@ const ORDER_TRANSITIONS = [
     'on_hold' => ORDER_ADMIN_STEPS,
     'packed' => ORDER_ADMIN_STEPS,
     'shipped' => ORDER_ADMIN_STEPS,
-    'delivered' => ['shipped', 'on_hold'],
+    'delivered' => ['shipped'],
     'cancelled' => ['refunded', 'paid'],
     'refunded' => [],
     'failed' => [],
@@ -179,8 +179,11 @@ const BOOKING_STATUSES = [
     'cancelled' => 'Cancelled',
 ];
 
-function booking_status_label($status)
+function booking_status_label($status, $linkSentAt = null)
 {
+    if ($status === 'awaiting_payment' && empty($linkSentAt)) {
+        return 'Awaiting payment';
+    }
     return BOOKING_STATUSES[$status] ?? ucfirst((string) $status);
 }
 
@@ -195,9 +198,8 @@ const PRINT_MEDIUMS = [
 
 /** Preview-only moulding on the print page. Not sold — prints ship unframed. */
 const PRINT_FRAMES = [
-    'none' => 'Unframed',
-    'black' => 'Black wood (preview)',
-    'oak' => 'Natural oak (preview)',
+    'black' => 'Black wood',
+    'oak' => 'Natural oak',
 ];
 
 /** Where a print can connect on its shop page. */

@@ -70,7 +70,7 @@ class CustomerController
         }
 
         $randomPass = bin2hex(random_bytes(32));
-        $id = $this->customers->create($name, $email, $randomPass, null, null, null, false, $googleId);
+        $id = $this->customers->create($name, $email, $randomPass, null, null, false, $googleId);
         $customer = $this->customers->getById($id);
         if (!$customer) {
             return [false, 'Could not create your account. Please try again.'];
@@ -114,7 +114,6 @@ class CustomerController
                 $d['email'],
                 $d['password'],
                 $d['phone'],
-                null,
                 $d['country'],
                 $optIn
             ),

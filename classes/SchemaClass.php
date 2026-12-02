@@ -74,9 +74,29 @@ class SchemaClass extends Database
                 UNIQUE KEY uq_block (service_id, block_date)
             ) ENGINE=InnoDB"
         );
+        $this->retireUnused();
     }
 
-    private function addColumn($table, $column, $definition)
+    /** Drops the old zone-fee shipping model and other columns the app no longer writes. */
+    private function retireUnused()
+    {
+        if ($this->columnExists('askphotos_orders', 'area_name')) {
+            $this->conn->query(
+                "UPDATE askphotos_orders
+                 SET ship_city = area_name
+                 WHERE (ship_city IS NULL OR ship_city = '')
+                   AND area_name IS NOT NULL AND area_name <> ''"
+            );
+        }
+        foreach (['area_id', 'area_name', 'delivery_fee', 'carrier', 'tracking_number', 'admin_notes'] as $column) {
+            $this->dropColumn('askphotos_orders', $column);
+        }
+        $this->dropColumn('askphotos_customers', 'customer_location');
+        $this->dropColumn('askphotos_print_variants', 'frame_price');
+        $this->conn->query('DROP TABLE IF EXISTS askphotos_delivery_areas');
+    }
+
+    private function columnExists($table, $column)
     {
         $exists = $this->fetchOne(
             "SELECT COUNT(*) AS n FROM information_schema.COLUMNS
@@ -84,7 +104,19 @@ class SchemaClass extends Database
             'ss',
             [$table, $column]
         );
-        if ($exists && (int) $exists['n'] === 0) {
+        return $exists && (int) $exists['n'] > 0;
+    }
+
+    private function dropColumn($table, $column)
+    {
+        if ($this->columnExists($table, $column)) {
+            $this->conn->query("ALTER TABLE `$table` DROP COLUMN `$column`");
+        }
+    }
+
+    private function addColumn($table, $column, $definition)
+    {
+        if (!$this->columnExists($table, $column)) {
             $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
         }
     }

@@ -66,8 +66,8 @@ require __DIR__ . '/../layout/admin_header.php';
     <div class="stat"><span class="label">Print sales</span><strong><?= money($s['print_revenue']) ?></strong><span class="muted"><?= $s['orders'] ?> orders · <?= $s['units'] ?> prints</span></div>
     <div class="stat"><span class="label">Average order</span><strong><?= money($s['avg_order']) ?></strong></div>
     <div class="stat"><span class="label">Services</span><strong><?= money($s['service_revenue']) ?></strong><span class="muted"><?= $s['paid_bookings'] ?> paid bookings</span></div>
-    <div class="stat"><span class="label">Enquiries</span><strong><?= $s['enquiries'] ?></strong><span class="muted"><?= $s['conversion'] ?>% became paid</span></div>
-    <div class="stat"><span class="label">Unfinished checkouts</span><strong><?= $s['abandoned'] ?></strong><span class="muted">started but not paid</span></div>
+    <div class="stat"><span class="label">Enquiries</span><strong><?= $s['enquiries'] ?></strong></div>
+    <div class="stat"><span class="label">Unfinished checkouts</span><strong><?= $s['abandoned'] ?></strong></div>
     <?php if ($s['refunds']): ?>
         <div class="stat stat-alert"><span class="label">Refunds</span><strong><?= money($s['refund_amount']) ?></strong><span class="muted"><?= $s['refunds'] ?> orders</span></div>
     <?php endif; ?>
@@ -122,24 +122,10 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
 </div>
 
-<div class="admin-cols three">
+<div class="admin-cols even">
     <section class="card"><h2>By medium</h2><?= $bars($mediums) ?></section>
     <section class="card"><h2>By size</h2><?= $bars($sizes) ?></section>
-    <section class="card"><h2>Frames</h2><?= $bars($frames, 'units', PRINT_FRAMES) ?></section>
 </div>
 
-<div class="admin-cols even">
-    <section class="card"><h2>Orders by city</h2><?= $bars($areas, 'units') ?></section>
-    <section class="card">
-        <h2>Limited editions</h2>
-        <?php if (!$editions): ?><p class="muted">No limited editions.</p><?php endif; ?>
-        <div class="hbars">
-            <?php foreach ($editions as $ed): ?>
-                <div class="hbar"><span><?= e($ed['title']) ?></span>
-                    <div class="hbar-track"><i style="width:<?= round(100 * $ed['editions_sold'] / max(1, $ed['edition_size'])) ?>%"></i></div>
-                    <strong><?= (int) $ed['editions_sold'] ?>/<?= (int) $ed['edition_size'] ?></strong></div>
-            <?php endforeach; ?>
-        </div>
-    </section>
-</div>
+<section class="card"><h2>Orders by city</h2><?= $bars($areas, 'units') ?></section>
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

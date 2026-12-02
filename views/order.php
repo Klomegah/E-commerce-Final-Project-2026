@@ -67,12 +67,6 @@ require __DIR__ . '/layout/header.php';
                 </ol>
             <?php endif; ?>
             <p><span class="label">Status</span> <strong><?= e(order_status_label($order['status'])) ?></strong></p>
-            <?php if ($order['status'] === 'shipped' && ($order['carrier'] || $order['tracking_number'])): ?>
-                <p class="muted">On its way with <?= e($order['carrier'] ?: 'our courier') ?><?= $order['tracking_number'] ? ' · rider: <a class="text-link" href="tel:' . e(preg_replace('/[^0-9+]/', '', $order['tracking_number'])) . '">' . e($order['tracking_number']) . '</a>' : '' ?></p>
-            <?php endif; ?>
-            <?php if ($order['status'] === 'on_hold'): ?>
-                <p class="muted">Your order is briefly delayed (for example by weather). We'll call you with an update.</p>
-            <?php endif; ?>
         <?php endif; ?>
     </div>
 
@@ -94,14 +88,10 @@ require __DIR__ . '/layout/header.php';
             <?php endforeach; ?>
         </div>
         <aside class="panel summary">
-            <?php if ($order['delivery_fee'] > 0): ?>
-                <div class="summary-row"><span>Subtotal</span><span><?= money($order['subtotal']) ?></span></div>
-                <div class="summary-row"><span>Delivery</span><span><?= money($order['delivery_fee']) ?></span></div>
-            <?php endif; ?>
             <div class="summary-row total"><span>Total paid</span><span><?= money($order['total']) ?></span></div>
             <?php if ($hasPhysical): ?>
                 <p class="label">Delivering to</p>
-                <p><?= e($order['customer_name']) ?><br><?= nl2br(e($order['delivery_address'])) ?><?= $order['area_name'] ? '<br>' . e($order['area_name']) : '' ?><br><?= e($order['customer_phone']) ?></p>
+                <p><?= e($order['customer_name']) ?><br><?= nl2br(e($order['delivery_address'])) ?><br><?= e(trim(($order['ship_city'] ?? '') . (!empty($order['ship_country']) ? ', ' . $order['ship_country'] : ''), ', ')) ?><br><?= e($order['customer_phone']) ?></p>
             <?php else: ?>
                 <p class="label">Receipt</p>
                 <p><?= e($order['customer_name']) ?><br><?= e($order['customer_email']) ?><br><?= e($order['customer_phone']) ?></p>

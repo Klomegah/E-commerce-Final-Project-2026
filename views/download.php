@@ -25,8 +25,6 @@ require __DIR__ . '/layout/header.php';
         <p class="muted">Paid <?= money($sale['amount']) ?></p>
         <?php if ($sale['file_name']): ?>
             <a class="btn btn-primary btn-block" href="<?= BASE_URL ?>actions/download_action.php?id=<?= (int) $sale['sale_id'] ?>&amp;token=<?= e($token) ?>">Download <?= e($sale['file_original'] ?: 'file') ?></a>
-        <?php else: ?>
-            <p class="hint">This file is being updated. Please email us and we'll send it directly.</p>
         <?php endif; ?>
         <?php if ($sale['works_with']): ?><p class="hint">Works with: <?= e($sale['works_with']) ?></p><?php endif; ?>
         <div class="cta-pair" style="margin-top:20px">

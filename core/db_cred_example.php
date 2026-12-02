@@ -1,9 +1,9 @@
 <?php
 
-/* Copy to db_cred.php. Homebrew MariaDB uses 127.0.0.1 (TCP), not the XAMPP socket. */
+/* Copy to db_cred.php. XAMPP MySQL on localhost (the server MariaDB speaks the MySQL protocol). */
 
 if (!defined('DB_HOST')) {
-    define('DB_HOST', '127.0.0.1');
+    define('DB_HOST', 'localhost');
     define('DB_PORT', 3306);
     define('DB_USER', 'root');
     define('DB_PASS', '');

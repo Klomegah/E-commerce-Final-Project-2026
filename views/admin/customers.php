@@ -23,7 +23,7 @@ require __DIR__ . '/../layout/admin_header.php';
                 <td><?= e($c['customer_name']) ?></td>
                 <td><?= e($c['customer_email']) ?></td>
                 <td><?= e($c['customer_phone'] ?: '-') ?></td>
-                <td><?= e($c['customer_country'] ?: ($c['customer_location'] ?: '-')) ?></td>
+                <td><?= e($c['customer_country'] ?: '-') ?></td>
                 <td><?= (int) $c['order_count'] ?></td>
                 <td><?= !empty($c['marketing_opt_in']) ? 'Yes' : 'No' ?></td>
                 <td><?= ask_date($c['created_at']) ?></td>

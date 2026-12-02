@@ -26,22 +26,24 @@ require __DIR__ . '/layout/header.php';
     <?php else: ?>
         <ul class="exhibit-list">
             <?php foreach ($rows as $r): ?>
-                <?php
-                $relatedHref = $model->resolveRelatedHref($r['related_type'] ?? '', $r['related_id'] ?? 0);
-                ?>
+                <?php $relatedHref = $model->resolveRelatedHref($r['related_type'] ?? '', $r['related_id'] ?? 0); ?>
                 <li class="exhibit-row" id="award-<?= (int) $r['award_id'] ?>">
                     <span class="exhibit-year"><?= e($r['year_label'] ?: '') ?></span>
                     <div class="exhibit-body">
                         <?php if ($r['url']): ?>
                             <a class="exhibit-title" href="<?= e($r['url']) ?>" target="_blank" rel="noopener"><?= e($r['title']) ?></a>
+                        <?php elseif ($relatedHref): ?>
+                            <a class="exhibit-title" href="<?= e($relatedHref) ?>"><?= e($r['title']) ?></a>
                         <?php else: ?>
                             <span class="exhibit-title"><?= e($r['title']) ?></span>
                         <?php endif; ?>
                         <p class="exhibit-meta"><?= e($r['body']) ?></p>
-                        <?php if ($relatedHref): ?>
-                            <p><a class="text-link" href="<?= e($relatedHref) ?>">Related work</a></p>
-                        <?php endif; ?>
                     </div>
+                    <?php if (!empty($r['image'])): ?>
+                        <div class="exhibit-thumb">
+                            <img src="<?= e(print_image_url($r['image'])) ?>" alt="">
+                        </div>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>

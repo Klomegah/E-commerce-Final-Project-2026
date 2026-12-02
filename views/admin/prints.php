@@ -38,7 +38,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <tr class="<?= $p['is_active'] || $trashed ? '' : 'row-muted' ?>">
                 <td class="thumb-cell"><?= print_visual($p) ?></td>
                 <td><?= e($p['code']) ?></td>
-                <td><?= e($p['title']) ?><?= $p['is_featured'] ? ' <span class="badge">Gallery</span>' : '' ?></td>
+                <td><?= e($p['title']) ?></td>
                 <td><?= e($p['collection_name'] ?: '-') ?></td>
                 <td><?= $p['edition_type'] === 'limited' ? (int) $p['editions_sold'] . ' / ' . (int) $p['edition_size'] . ' sold' : 'Open' ?></td>
                 <td><?= !empty($p['softcopy_file']) ? '✓' : '<span class="muted">—</span>' ?></td>

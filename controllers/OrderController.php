@@ -37,12 +37,9 @@ class OrderController
                 'email' => $details['email'],
                 'phone' => $details['phone'],
                 'address' => $details['address'],
-                'area_id' => null,
-                'area_name' => $details['city'],
                 'city' => $details['city'],
                 'country' => $details['country'],
                 'subtotal' => $subtotal,
-                'delivery_fee' => 0,
                 'total' => $subtotal,
                 'access_token' => bin2hex(random_bytes(32)),
             ]);
@@ -130,10 +127,11 @@ class OrderController
                 }
             }
 
-            $this->orders->setStatus($order['order_id'], $order['status'], 'paid', 'Paystack payment confirmed');
+            $note = 'Paystack payment confirmed';
             if ($soldOut) {
-                $this->orders->setStatus($order['order_id'], 'paid', 'on_hold', 'Edition sold out: ' . implode(', ', $soldOut));
+                $note .= '. Edition sold out: ' . implode(', ', $soldOut);
             }
+            $this->orders->setStatus($order['order_id'], $order['status'], 'paid', $note);
             $this->orders->commit();
         } catch (Throwable $e) {
             $this->orders->rollback();
@@ -194,7 +192,11 @@ class OrderController
         if (!in_array($to, ORDER_TRANSITIONS[$order['status']] ?? [], true)) {
             return 'An order that is "' . order_status_label($order['status']) . '" can\'t be moved to "' . order_status_label($to) . '".';
         }
-        $this->orders->setStatus($orderId, $order['status'], $to, $note !== '' ? $note : null, $adminId);
+        $note = trim((string) $note);
+        if ($note === '') {
+            return 'Add a note for the buyer. It is included in the status email.';
+        }
+        $this->orders->setStatus($orderId, $order['status'], $to, $note, $adminId);
 
         $notify = ['in_production', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
         if (in_array($to, $notify, true)) {
@@ -244,9 +246,6 @@ class OrderController
     {
         $body = "Hi {$order['customer_name']},\n\nYour order " . order_number($order['order_id']) . ' is now: '
             . order_status_label($order['status']) . ".\n";
-        if ($order['status'] === 'shipped' && $order['tracking_number']) {
-            $body .= "\n" . ($order['carrier'] ?: 'Courier') . ' tracking: ' . $order['tracking_number'] . "\n";
-        }
         $body .= "\nTrack your order: " . $this->trackingUrl($order) . "\n\n" . ASK_SITE_NAME;
         ask_send_mail($order['customer_email'], 'Order ' . order_number($order['order_id']) . ' update', $body);
     }

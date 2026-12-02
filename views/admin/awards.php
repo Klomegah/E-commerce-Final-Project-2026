@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/AwardClass.php';
-require_once __DIR__ . '/../../classes/PrintClass.php';
 require_once __DIR__ . '/../../classes/SiteClass.php';
 require_once __DIR__ . '/../../classes/BehindClass.php';
 
@@ -12,7 +11,6 @@ $editing = isset($_GET['edit']) ? $model->getById((int) $_GET['edit']) : null;
 $v = function ($key, $default = '') use ($editing) {
     return ask_old($key, $editing[$key] ?? $default);
 };
-$prints = (new PrintClass())->getAllForAdmin();
 $portfolio = (new SiteClass())->getPortfolio(false);
 $behind = (new BehindClass())->getAllForAdmin();
 
@@ -40,7 +38,7 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
     <section class="card form-stack">
         <h2><?= $editing ? 'Edit' : 'Add award' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post">
+        <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" enctype="multipart/form-data">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save">
             <input type="hidden" name="award_id" value="<?= (int) ($editing['award_id'] ?? 0) ?>">
@@ -48,35 +46,30 @@ require __DIR__ . '/../layout/admin_header.php';
             <label>Awarding body<input name="body" required maxlength="200" value="<?= e($v('body')) ?>" placeholder="World Press Photo"></label>
             <label>Year<input name="year_label" maxlength="40" value="<?= e($v('year_label')) ?>" placeholder="2024"></label>
             <label>Link<input type="url" name="url" value="<?= e($v('url')) ?>" placeholder="https://…"></label>
-            <label>Related work type
-                <select name="related_type">
+            <label>Picture
+                <?php if (!empty($editing['image'])): ?>
+                    <img src="<?= e(print_image_url($editing['image'])) ?>" alt="" class="hero-preview" data-preview-current>
+                <?php endif; ?>
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <label>Related work
+                <select name="related_type" data-award-kind>
                     <option value="">None</option>
-                    <option value="print" <?= $v('related_type') === 'print' ? 'selected' : '' ?>>Print</option>
                     <option value="portfolio" <?= $v('related_type') === 'portfolio' ? 'selected' : '' ?>>Portfolio</option>
                     <option value="behind" <?= $v('related_type') === 'behind' ? 'selected' : '' ?>>Behind The Image</option>
                 </select>
             </label>
-            <label>Related item
-                <select name="related_id">
+            <label>Which piece
+                <select name="related_id" data-award-item>
                     <option value="0">—</option>
-                    <optgroup label="Prints">
-                        <?php foreach ($prints as $p): ?>
-                            <option value="<?= (int) $p['print_id'] ?>" <?= (int) $v('related_id') === (int) $p['print_id'] && $v('related_type') === 'print' ? 'selected' : '' ?>><?= e($p['title']) ?></option>
-                        <?php endforeach; ?>
-                    </optgroup>
-                    <optgroup label="Portfolio">
-                        <?php foreach ($portfolio as $w): ?>
-                            <option value="<?= (int) $w['item_id'] ?>" <?= (int) $v('related_id') === (int) $w['item_id'] && $v('related_type') === 'portfolio' ? 'selected' : '' ?>><?= e($w['title']) ?></option>
-                        <?php endforeach; ?>
-                    </optgroup>
-                    <optgroup label="Behind The Image">
-                        <?php foreach ($behind as $s): ?>
-                            <option value="<?= (int) $s['behind_id'] ?>" <?= (int) $v('related_id') === (int) $s['behind_id'] && $v('related_type') === 'behind' ? 'selected' : '' ?>><?= e($s['title']) ?></option>
-                        <?php endforeach; ?>
-                    </optgroup>
+                    <?php foreach ($portfolio as $w): ?>
+                        <option data-kind="portfolio" value="<?= (int) $w['item_id'] ?>" <?= (int) $v('related_id') === (int) $w['item_id'] && $v('related_type') === 'portfolio' ? 'selected' : '' ?>><?= e($w['title']) ?></option>
+                    <?php endforeach; ?>
+                    <?php foreach ($behind as $s): ?>
+                        <option data-kind="behind" value="<?= (int) $s['behind_id'] ?>" <?= (int) $v('related_id') === (int) $s['behind_id'] && $v('related_type') === 'behind' ? 'selected' : '' ?>><?= e($s['title']) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </label>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $editing ? ($editing['is_active'] ? 'checked' : '') : 'checked' ?>> Visible</label>
             <button class="btn btn-primary" type="submit">Save</button>
             <?php if ($editing): ?><a class="muted" href="awards.php">Cancel</a><?php endif; ?>
         </form>
@@ -90,4 +83,23 @@ require __DIR__ . '/../layout/admin_header.php';
         <?php endif; ?>
     </section>
 </div>
+<script>
+(function () {
+    var type = document.querySelector('[data-award-kind]');
+    var item = document.querySelector('[data-award-item]');
+    if (!type || !item) return;
+    function sync() {
+        var kind = type.value;
+        Array.prototype.forEach.call(item.options, function (opt) {
+            var rowKind = opt.getAttribute('data-kind');
+            opt.hidden = !!rowKind && rowKind !== kind;
+        });
+        var selected = item.options[item.selectedIndex];
+        if (selected && selected.hidden) item.value = '0';
+        item.disabled = kind === '';
+    }
+    type.addEventListener('change', sync);
+    sync();
+})();
+</script>
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

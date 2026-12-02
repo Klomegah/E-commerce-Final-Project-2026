@@ -52,7 +52,7 @@ require __DIR__ . '/../layout/admin_header.php';
         </div>
         <h3>Deliver to</h3>
         <p><?= e($order['customer_name']) ?> · <?= e($order['customer_phone']) ?> · <?= e($order['customer_email']) ?><br>
-           <?= e($order['area_name']) ?><br><?= nl2br(e($order['delivery_address'])) ?></p>
+           <?= nl2br(e($order['delivery_address'])) ?><br><?= e(trim(($order['ship_city'] ?? '') . (!empty($order['ship_country']) ? ', ' . $order['ship_country'] : ''), ', ')) ?></p>
     </section>
 
     <div class="stack no-print">
@@ -71,11 +71,9 @@ require __DIR__ . '/../layout/admin_header.php';
                             <option value="<?= $s ?>" <?= $s === $suggested ? 'selected' : '' ?>><?= e($s === 'paid' ? 'Order received' : order_status_label($s)) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="form-stack" data-rider-fields>
-                        <input name="carrier" placeholder="Courier" value="<?= e($order['carrier']) ?>">
-                        <input name="tracking_number" placeholder="Rider phone" value="<?= e($order['tracking_number']) ?>">
-                    </div>
-                    <input name="note" placeholder="Note (optional)">
+                    <label>Note for the buyer
+                        <input name="note" required maxlength="500" placeholder="Delivery detail, included in the status email">
+                    </label>
                     <button class="btn btn-primary btn-sm">Update</button>
                 </form>
             <?php endif; ?>

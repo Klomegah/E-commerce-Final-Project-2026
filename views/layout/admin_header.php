@@ -42,6 +42,8 @@ $groups = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <?php require __DIR__ . '/../partials/theme_boot.php'; ?>
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <title><?= e(($pageTitle ?? 'Admin') . ' - Admin') ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -49,6 +51,7 @@ $groups = [
     <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/components.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/admin.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/theme.css') ?>">
 </head>
 <body class="admin-body<?= !empty($bodyClass) ? ' ' . e($bodyClass) : '' ?>">
 <aside class="admin-side" id="admin-side">
@@ -67,6 +70,7 @@ $groups = [
         <?php endforeach; ?>
     </nav>
     <div class="admin-side-foot">
+        <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
         <a href="<?= BASE_URL ?>index.php">View site</a>
         <a href="<?= BASE_URL ?>logout.php">Sign out</a>
     </div>

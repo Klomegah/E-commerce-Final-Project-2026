@@ -15,7 +15,7 @@ class AnalyticsClass extends Database
     public function summary($since)
     {
         $o = $this->fetchOne(
-            'SELECT COUNT(*) AS orders, COALESCE(SUM(o.total), 0) AS revenue, COALESCE(SUM(o.delivery_fee), 0) AS delivery
+            'SELECT COUNT(*) AS orders, COALESCE(SUM(o.total), 0) AS revenue
              FROM askphotos_orders o WHERE ' . self::PAID_ORDER . ' AND o.paid_at >= ?',
             's', [$since]
         );
@@ -115,9 +115,11 @@ class AnalyticsClass extends Database
     /** Units and revenue grouped by medium, size or frame. */
     public function breakdown($since, $by)
     {
+        if ($by === 'size') {
+            return $this->sizeBreakdown($since);
+        }
         $expr = [
             'medium' => "TRIM(SUBSTRING_INDEX(i.variant_label, '·', -1))",
-            'size' => "TRIM(SUBSTRING_INDEX(i.variant_label, '·', 1))",
             'frame' => 'i.frame',
         ][$by];
         return $this->fetchAll(
@@ -129,11 +131,65 @@ class AnalyticsClass extends Database
         );
     }
 
+    /** Catalog sizes first (A1, A2, …), then any older sold labels. */
+    public function sizeBreakdown($since)
+    {
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
+                size_id INT AUTO_INCREMENT PRIMARY KEY,
+                label VARCHAR(40) NOT NULL,
+                sort_order INT NOT NULL DEFAULT 0,
+                is_active TINYINT(1) NOT NULL DEFAULT 1,
+                UNIQUE KEY uq_size_label (label)
+            ) ENGINE=InnoDB"
+        );
+        $catalog = $this->fetchAll(
+            'SELECT label FROM askphotos_print_sizes WHERE is_active = 1 ORDER BY sort_order ASC, label ASC'
+        );
+        $sold = $this->fetchAll(
+            "SELECT COALESCE(NULLIF(v.size_label, ''), TRIM(SUBSTRING_INDEX(i.variant_label, '·', 1))) AS label,
+                    SUM(i.qty) AS units, SUM(i.qty * i.unit_price) AS revenue
+             FROM askphotos_order_items i
+             JOIN askphotos_orders o ON o.order_id = i.order_id
+             LEFT JOIN askphotos_print_variants v ON v.variant_id = i.variant_id
+             WHERE " . self::PAID_ORDER . ' AND o.paid_at >= ?
+             GROUP BY label',
+            's', [$since]
+        );
+        $by = [];
+        foreach ($sold as $row) {
+            $by[(string) $row['label']] = $row;
+        }
+        $rows = [];
+        $seen = [];
+        foreach ($catalog as $size) {
+            $label = (string) $size['label'];
+            $seen[$label] = true;
+            $hit = $by[$label] ?? null;
+            $rows[] = [
+                'label' => $label,
+                'units' => (int) ($hit['units'] ?? 0),
+                'revenue' => (float) ($hit['revenue'] ?? 0),
+            ];
+        }
+        foreach ($by as $label => $hit) {
+            if ($label === '' || isset($seen[$label])) {
+                continue;
+            }
+            $rows[] = [
+                'label' => $label,
+                'units' => (int) $hit['units'],
+                'revenue' => (float) $hit['revenue'],
+            ];
+        }
+        return $rows;
+    }
+
     public function byArea($since)
     {
         return $this->fetchAll(
-            'SELECT o.area_name AS label, COUNT(*) AS units, SUM(o.total) AS revenue FROM askphotos_orders o
-             WHERE ' . self::PAID_ORDER . ' AND o.paid_at >= ? GROUP BY o.area_name ORDER BY units DESC',
+            'SELECT o.ship_city AS label, COUNT(*) AS units, SUM(o.total) AS revenue FROM askphotos_orders o
+             WHERE ' . self::PAID_ORDER . ' AND o.paid_at >= ? GROUP BY o.ship_city ORDER BY units DESC',
             's', [$since]
         );
     }

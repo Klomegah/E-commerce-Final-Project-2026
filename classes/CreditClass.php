@@ -19,6 +19,7 @@ class CreditClass extends Database
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB"
         );
+        $this->conn->query('UPDATE askphotos_credits SET show_marquee = 1, is_active = 1');
     }
 
     public function getAll($activeOnly = false)

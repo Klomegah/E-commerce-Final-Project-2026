@@ -138,7 +138,7 @@ switch ($_POST['op'] ?? '') {
             'press_url' => trim($_POST['press_url'] ?? ''),
             'behind_id' => (int) ($_POST['behind_id'] ?? 0),
             'is_featured' => !empty($_POST['is_featured']),
-            'is_active' => !empty($_POST['is_active']),
+            'is_active' => 1,
         ];
         if ($d['title'] === '') {
             ask_form_error('Please give the work a title.', [], $back);

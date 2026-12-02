@@ -60,6 +60,21 @@ class MediumClass extends Database
         return $this->fetchOne('SELECT * FROM askphotos_print_mediums WHERE medium_id = ?', 'i', [(int) $id]);
     }
 
+    public function keyFromLabel($label)
+    {
+        $this->ensureTable();
+        $base = preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($label)));
+        $base = trim((string) $base, '_');
+        $base = substr($base === '' ? 'medium' : $base, 0, 32);
+        $key = $base;
+        $n = 2;
+        while ($this->fetchOne('SELECT medium_id FROM askphotos_print_mediums WHERE medium_key = ?', 's', [$key])) {
+            $key = $base . '_' . $n;
+            $n++;
+        }
+        return $key;
+    }
+
     public function save($id, $key, $label, $sortOrder = 0, $isActive = 1)
     {
         $this->ensureTable();

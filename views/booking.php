@@ -35,7 +35,7 @@ require __DIR__ . '/layout/header.php';
 
 <section class="wrap section-tight narrow">
     <div class="panel">
-        <p><span class="label">Status</span> <strong><?= e(booking_status_label($b['status'])) ?></strong></p>
+        <p><span class="label">Status</span> <strong><?= e(booking_status_label($b['status'], $b['payment_link_sent_at'] ?? null)) ?></strong></p>
         <?php if ($when): ?>
             <p><span class="label">Scheduled</span> <?= ask_datetime($when) ?></p>
         <?php endif; ?>
@@ -55,13 +55,11 @@ require __DIR__ . '/layout/header.php';
                 <a class="btn btn-outline" href="<?= BASE_URL ?>views/account.php">Back to account</a>
             </div>
         <?php elseif ($paid): ?>
-            <p style="margin-top:16px"><?= e(ASK_OWNER_NAME) ?> will be in touch to confirm the details.</p>
             <div class="cta-pair" style="margin-top:20px">
                 <a class="btn btn-outline" href="<?= BASE_URL ?>views/account.php">Back to account</a>
                 <a class="btn btn-outline" href="<?= BASE_URL ?>views/services.php">Services</a>
             </div>
         <?php else: ?>
-            <p class="muted" style="margin-top:16px"><?= e(ASK_OWNER_NAME) ?> will reply by email about next steps.</p>
             <p style="margin-top:12px"><a class="text-link" href="<?= BASE_URL ?>views/account.php">← My account</a></p>
         <?php endif; ?>
     </div>

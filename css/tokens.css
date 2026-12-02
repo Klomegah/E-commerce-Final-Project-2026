@@ -54,8 +54,75 @@
     --font-body: 'Instrument Sans', system-ui, sans-serif;
     --font-mono: 'Instrument Sans', system-ui, sans-serif;
 
+    --on-ink: #000000;
+    --field-bg: #111111;
+    --header-bg: #000000;
+    --stage: #111111;
+    --frame: #141414;
+    --frame-hover: #1F1F1F;
+    --paper: #F4F1EB;
+
     /* Wide enough on large Macs; still gutters, without a skinny island of content */
     --wrap: clamp(1120px, 92vw, 1680px);
     --gap: clamp(16px, 2.2vw, 36px);
     --section: clamp(56px, 8vw, 104px);
+
+    color-scheme: dark;
+}
+
+/* Light: warm paper and black ink. Photographs stay in colour. */
+html[data-theme="light"] {
+    color-scheme: light;
+    --bg: var(--paper);
+    --surface: #FFFCF7;
+    --ink: #161513;
+    --muted: rgba(22, 21, 19, .62);
+    --line: rgba(22, 21, 19, .14);
+    --line-strong: rgba(22, 21, 19, .28);
+    --line-dark: rgba(22, 21, 19, .10);
+
+    --plaster: var(--bg);
+    --chalk: var(--surface);
+    --night: var(--ink);
+    --ember: var(--ink);
+    --ember-deep: #2C2A26;
+    --ash: #E7E1D6;
+    --bark: rgba(22, 21, 19, .72);
+    --brass: rgba(22, 21, 19, .45);
+
+    --linen: #FFFCF7;
+    --espresso: #E6E0D4;
+    --clay: var(--ink);
+    --clay-deep: #2C2A26;
+    --stone: var(--surface);
+    --umber: rgba(22, 21, 19, .72);
+    --moss: rgba(22, 21, 19, .45);
+
+    --chestnut: var(--ink);
+    --desert-tan: var(--paper);
+    --caramel: var(--ink);
+    --copper: #2C2A26;
+    --olive: var(--ink);
+
+    --cream: var(--paper);
+    --white: #FFFCF7;
+    --accent: var(--ink);
+    --accent-2: #2C2A26;
+    --brown: rgba(22, 21, 19, .72);
+    --sand: #E6E0D4;
+    --gold: rgba(22, 21, 19, .45);
+    --taupe: rgba(22, 21, 19, .45);
+    --near-black: #161513;
+    --tile: #E7E1D6;
+    --deep: #161513;
+
+    --success: #2F5D3A;
+    --danger: #8C2F2F;
+
+    --on-ink: var(--paper);
+    --field-bg: #FFFCF7;
+    --header-bg: var(--paper);
+    --stage: #E7E1D6;
+    --frame: #FFFCF7;
+    --frame-hover: #E7E1D6;
 }

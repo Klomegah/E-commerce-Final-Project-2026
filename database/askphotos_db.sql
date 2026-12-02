@@ -1,7 +1,6 @@
 -- ASK Photos shop database (askphotos_db).
 -- Clean install: creates the database, tables and sample data.
 -- Run in phpMyAdmin (Import) or: mysql -uroot < database/askphotos_db.sql
--- Sample admin: admin@askphotos.local / ChangeMe123!  (change after first sign-in)
 
 DROP DATABASE IF EXISTS askphotos_db;
 CREATE DATABASE askphotos_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -13,7 +12,6 @@ CREATE TABLE askphotos_customers (
     customer_email VARCHAR(150) NOT NULL UNIQUE,
     customer_pass VARCHAR(255) NOT NULL,
     customer_phone VARCHAR(30) DEFAULT NULL,
-    customer_location VARCHAR(100) DEFAULT NULL,
     customer_country VARCHAR(80) DEFAULT NULL,
     user_role TINYINT NOT NULL DEFAULT 2,
     marketing_opt_in TINYINT(1) NOT NULL DEFAULT 0,
@@ -54,18 +52,20 @@ CREATE TABLE askphotos_prints (
     editions_sold INT NOT NULL DEFAULT 0,
     is_featured TINYINT(1) NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
+    softcopy_file VARCHAR(255) DEFAULT NULL,
+    softcopy_original VARCHAR(255) DEFAULT NULL,
+    deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (collection_id) REFERENCES askphotos_collections(collection_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- One row per size x medium. Frames are an add-on priced per variant.
+-- One row per size and medium. The admin sets these prices per print.
 CREATE TABLE askphotos_print_variants (
     variant_id INT AUTO_INCREMENT PRIMARY KEY,
     print_id INT NOT NULL,
     size_label VARCHAR(40) NOT NULL,
     medium VARCHAR(40) NOT NULL DEFAULT 'luster',
     price DECIMAL(10,2) NOT NULL,
-    frame_price DECIMAL(10,2) NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     FOREIGN KEY (print_id) REFERENCES askphotos_prints(print_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -81,13 +81,6 @@ CREATE TABLE askphotos_cart (
     FOREIGN KEY (variant_id) REFERENCES askphotos_print_variants(variant_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE askphotos_delivery_areas (
-    area_id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    fee DECIMAL(10,2) NOT NULL DEFAULT 0,
-    is_active TINYINT(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB;
-
 CREATE TABLE askphotos_orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT DEFAULT NULL,
@@ -95,20 +88,14 @@ CREATE TABLE askphotos_orders (
     customer_email VARCHAR(150) NOT NULL,
     customer_phone VARCHAR(30) NOT NULL,
     delivery_address TEXT NOT NULL,
-    area_id INT DEFAULT NULL,
-    area_name VARCHAR(100) DEFAULT NULL,
     ship_city VARCHAR(100) DEFAULT NULL,
     ship_country VARCHAR(80) DEFAULT NULL,
     subtotal DECIMAL(10,2) NOT NULL,
-    delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
     total DECIMAL(10,2) NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     access_token CHAR(64) NOT NULL,
     payment_reference VARCHAR(80) DEFAULT NULL UNIQUE,
     paid_at DATETIME DEFAULT NULL,
-    carrier VARCHAR(80) DEFAULT NULL,
-    tracking_number VARCHAR(80) DEFAULT NULL,
-    admin_notes TEXT,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (customer_id) REFERENCES askphotos_customers(customer_id) ON DELETE SET NULL,
     INDEX (status)
@@ -127,6 +114,10 @@ CREATE TABLE askphotos_order_items (
     unit_price DECIMAL(10,2) NOT NULL,
     qty INT NOT NULL,
     edition_numbers VARCHAR(100) DEFAULT NULL,
+    is_softcopy TINYINT(1) NOT NULL DEFAULT 0,
+    download_token CHAR(64) DEFAULT NULL,
+    download_count INT NOT NULL DEFAULT 0,
+    softcopy_file VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (order_id) REFERENCES askphotos_orders(order_id) ON DELETE CASCADE,
     FOREIGN KEY (print_id) REFERENCES askphotos_prints(print_id) ON DELETE SET NULL,
     FOREIGN KEY (variant_id) REFERENCES askphotos_print_variants(variant_id) ON DELETE SET NULL
@@ -212,29 +203,6 @@ INSERT INTO askphotos_prints (collection_id, title, slug, code, story, location,
 (3, 'Chalewote Dancer', 'chalewote-dancer', 'TMP-POR2', 'Placeholder story. Chale Wote festival, 2024.', 'Jamestown, Accra', 2024, 'square', 'limited', 10, 0);
 
 UPDATE askphotos_prints SET code = CONCAT('P', LPAD(print_id, 3, '0'));
-
-INSERT INTO askphotos_print_variants (print_id, size_label, medium, price, frame_price)
-SELECT p.print_id, v.size_label, v.medium, v.price, 0
-FROM askphotos_prints p
-CROSS JOIN (
-    SELECT 'A4' AS size_label, 'luster' AS medium, 250.00 AS price UNION ALL
-    SELECT 'A3', 'luster', 450.00 UNION ALL
-    SELECT 'A1', 'luster', 900.00 UNION ALL
-    SELECT 'A3', 'canvas', 650.00 UNION ALL
-    SELECT 'A1', 'canvas', 1200.00 UNION ALL
-    SELECT 'A3', 'acrylic', 950.00 UNION ALL
-    SELECT 'A1', 'acrylic', 1800.00 UNION ALL
-    SELECT 'A4', 'softcopy', 120.00 UNION ALL
-    SELECT 'A3', 'softcopy', 180.00 UNION ALL
-    SELECT 'A1', 'softcopy', 220.00
-) v;
-
-INSERT INTO askphotos_delivery_areas (name, fee) VALUES
-('Pick up in Accra (free)', 0.00),
-('Greater Accra', 40.00),
-('Kumasi', 70.00),
-('Takoradi / Cape Coast', 70.00),
-('Rest of Ghana', 100.00);
 
 INSERT INTO askphotos_services (name, slug, summary, description, price_type, price, duration, includes, sort_order) VALUES
 ('Portrait Session', 'portrait-session', 'A one-hour portrait session in Accra.', 'Placeholder. Outdoor or at your location within Accra.', 'fixed', 800.00, '1 hour', '10 edited photos\nOnline gallery\nOne location', 1),

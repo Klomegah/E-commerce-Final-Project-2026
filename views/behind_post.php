@@ -7,13 +7,12 @@ $post = $model->getBySlug((string) ($_GET['slug'] ?? ''), !is_admin());
 if (!$post) {
     ask_not_found();
 }
-$links = $model->getResolvedLinks((int) $post['behind_id']);
 
 $pageTitle = $post['title'];
 $navActive = 'portfolio';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Behind The Image', 'url' => BASE_URL . 'views/behind.php'],
+    ['label' => $post['title'], 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
 ?>
@@ -35,21 +34,6 @@ require __DIR__ . '/layout/header.php';
 
     <section class="behind-body dispatch-article-body">
         <div class="behind-prose"><?= $post['body_html'] ?></div>
-
-        <?php if ($links): ?>
-            <div class="go-deeper">
-                <p class="label">Related</p>
-                <ul class="link-list">
-                    <?php foreach ($links as $link): ?>
-                        <li>
-                            <a class="text-link" href="<?= e($link['href']) ?>"<?= !empty($link['external']) ? ' target="_blank" rel="noopener"' : '' ?>>
-                                <?= e($link['label']) ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        <?php endif; ?>
 
         <p class="cinema-back"><a class="text-link" href="<?= BASE_URL ?>views/behind.php">← All stories</a></p>
     </section>

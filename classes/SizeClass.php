@@ -17,12 +17,17 @@ class SizeClass extends Database
         );
         $n = $this->fetchOne('SELECT COUNT(*) AS n FROM askphotos_print_sizes');
         if (!$n || (int) $n['n'] === 0) {
-            $this->conn->query("INSERT INTO askphotos_print_sizes (label, sort_order) VALUES ('A1', 1), ('A3', 2), ('A4', 3)");
+            $this->conn->query("INSERT INTO askphotos_print_sizes (label, sort_order) VALUES ('A1', 1), ('A2', 2), ('A3', 3), ('A4', 4)");
         } else {
-            /* Ensure A3 exists even on older installs that only seeded A1/A2/A4. */
-            $hasA3 = $this->fetchOne("SELECT size_id FROM askphotos_print_sizes WHERE label = 'A3'");
-            if (!$hasA3) {
-                $this->conn->query("INSERT IGNORE INTO askphotos_print_sizes (label, sort_order, is_active) VALUES ('A3', 2, 1)");
+            foreach (['A1' => 1, 'A2' => 2, 'A3' => 3, 'A4' => 4] as $label => $order) {
+                $has = $this->fetchOne('SELECT size_id FROM askphotos_print_sizes WHERE label = ?', 's', [$label]);
+                if (!$has) {
+                    $this->execute(
+                        'INSERT IGNORE INTO askphotos_print_sizes (label, sort_order, is_active) VALUES (?, ?, 1)',
+                        'si',
+                        [$label, $order]
+                    );
+                }
             }
         }
     }

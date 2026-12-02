@@ -1,5 +1,5 @@
 -- Section 1: print sizes catalog + Go deeper links.
--- Softcopy is a medium key (no schema change). Frames stay preview-only (frame_price unused).
+-- Softcopy is a medium key (no schema change). Sizes here are a starter list; admin can add more.
 
 CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
     size_id INT AUTO_INCREMENT PRIMARY KEY,

@@ -5,17 +5,22 @@ if (!$trustedLogos) {
     return;
 }
 ?>
-<section class="trust-section" aria-label="Trusted and featured">
+<section class="trust-section<?= !empty($trustOnPhoto) ? ' trust-on-photo' : '' ?>" aria-label="Trusted and featured">
     <div class="wrap">
         <p class="trust-band-lead">Trusted &amp; featured by <strong>many</strong></p>
-        <ul class="trust-band-logos">
-            <?php foreach ($trustedLogos as $i => $brandEntry): ?>
-                <?php if ($i > 0): ?><li class="trust-dash" aria-hidden="true">—</li><?php endif; ?>
-                <?php
-                $brandFallback = $creditsUrl;
-                require __DIR__ . '/brand_mark.php';
-                ?>
-            <?php endforeach; ?>
-        </ul>
+    </div>
+    <div class="trust-marquee">
+        <div class="trust-marquee-track">
+            <?php for ($copy = 0; $copy < 2; $copy++): ?>
+                <ul class="trust-band-logos" <?= $copy === 1 ? 'aria-hidden="true"' : '' ?>>
+                    <?php foreach ($trustedLogos as $brandEntry): ?>
+                        <?php
+                        $brandFallback = $creditsUrl;
+                        require __DIR__ . '/brand_mark.php';
+                        ?>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endfor; ?>
+        </div>
     </div>
 </section>
