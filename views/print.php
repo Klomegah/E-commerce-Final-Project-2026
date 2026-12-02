@@ -109,7 +109,7 @@ require __DIR__ . '/layout/header.php';
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset data-size-field>
                 <legend class="label">Size</legend>
                 <div class="option-row" data-size-options>
                     <?php

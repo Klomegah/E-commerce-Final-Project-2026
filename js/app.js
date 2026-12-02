@@ -675,6 +675,7 @@
         if (!variants.length) return;
 
         var sizeBox = form.querySelector('[data-size-options]');
+        var sizeField = form.querySelector('[data-size-field]');
         var idInput = form.querySelector('[data-variant-id]');
         var priceEl = form.querySelector('[data-price]');
         var noteEl = form.querySelector('[data-price-note]');
@@ -711,29 +712,26 @@
 
         function renderSizes() {
             var medium = checked('medium');
+            var digital = medium === 'softcopy';
+            if (sizeField) sizeField.hidden = digital;
+            if (digital) return;
             var previous = sizeBox.querySelector('input:checked');
             var prevSize = previous ? previous.value : null;
             var list = variants.filter(function (v) { return v.medium === medium; });
-            if (!list.length) list = variants;
+            var seen = {};
             sizeBox.innerHTML = '';
-            list.forEach(function (v, i) {
+            list.forEach(function (v) {
+                if (seen[v.size]) return;
+                seen[v.size] = true;
                 var label = document.createElement('label');
                 label.className = 'option';
                 var span = document.createElement('span');
-                var name = document.createElement('b');
-                name.textContent = v.size;
-                span.appendChild(name);
-                var mm = paperSize(v.size);
-                if (mm) {
-                    var small = document.createElement('small');
-                    small.textContent = mm[0] + ' × ' + mm[1] + ' mm';
-                    span.appendChild(small);
-                }
+                span.textContent = v.size;
                 var input = document.createElement('input');
                 input.type = 'radio';
                 input.name = 'size';
                 input.value = v.size;
-                if (v.size === prevSize || (!prevSize && i === 0)) input.checked = true;
+                if (v.size === prevSize || (!prevSize && !sizeBox.querySelector('input'))) input.checked = true;
                 label.appendChild(input);
                 label.appendChild(span);
                 sizeBox.appendChild(label);
@@ -746,7 +744,10 @@
         function update() {
             var medium = checked('medium');
             var size = checked('size');
-            var v = variants.filter(function (x) { return x.medium === medium && x.size === size; })[0];
+            var digital = medium === 'softcopy';
+            var v = digital
+                ? variants.filter(function (x) { return x.medium === 'softcopy'; })[0]
+                : variants.filter(function (x) { return x.medium === medium && x.size === size; })[0];
             var frameEl = form.querySelector('input[name="preview_frame"]:checked');
             var frame = frameEl ? frameEl.value : '';
             if (!v) { priceEl.textContent = '-'; idInput.value = ''; return; }
@@ -756,14 +757,11 @@
             if (noteEl) noteEl.textContent = '';
 
             if (stageFrame) {
-                stageFrame.style.setProperty('--stage-w', sheetWidth(size) + '%');
+                stageFrame.style.setProperty('--stage-w', (digital ? 58 : sheetWidth(size)) + '%');
                 var showFrame = frame === 'black' || frame === 'oak';
                 stageFrame.className = 'stage-frame medium-' + medium + (showFrame ? ' frame-' + frame : '');
                 if (stageWall) stageWall.classList.toggle('is-room', showFrame);
-                if (caption) {
-                    var mm = paperSize(size);
-                    caption.textContent = mm ? (size + ' · ' + mm[0] + ' × ' + mm[1] + ' mm') : (size || '');
-                }
+                if (caption) caption.textContent = digital ? '' : (size || '');
             }
         }
 

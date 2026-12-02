@@ -44,7 +44,9 @@ if ($ok && ($op === 'add' || $op === 'buy_now')) {
             'title' => $variant['title'],
             'slug' => $variant['slug'] ?? '',
             'image' => print_image_url($variant['image'] ?? null),
-            'variant_label' => ($variant['size_label'] ?? '') . ' · ' . (ask_print_mediums()[$variant['medium']] ?? (PRINT_MEDIUMS[$variant['medium']] ?? $variant['medium'])),
+            'variant_label' => ($variant['medium'] ?? '') === 'softcopy'
+                ? (ask_print_mediums()[$variant['medium']] ?? 'Softcopy')
+                : trim(($variant['size_label'] ?? '') . ' · ' . (ask_print_mediums()[$variant['medium']] ?? (PRINT_MEDIUMS[$variant['medium']] ?? $variant['medium']))),
             'frame_label' => ($variant['medium'] ?? '') === 'softcopy' ? 'Digital download' : 'Unframed',
             'qty' => max(1, $qty),
         ];

@@ -66,7 +66,7 @@ class WishlistClass extends Database
         return $this->fetchAll(
             "SELECT w.wishlist_id, w.created_at, p.print_id, p.title, p.slug, p.code, p.image,
                     p.edition_type, p.edition_size, p.editions_sold,
-                    (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id) AS from_price
+                    (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1 AND v.medium <> 'softcopy') AS from_price
              FROM askphotos_wishlist w
              INNER JOIN askphotos_prints p ON p.print_id = w.print_id AND p.deleted_at IS NULL AND p.is_active = 1
              WHERE w.customer_id = ?
