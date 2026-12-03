@@ -37,7 +37,9 @@ define('ASK_IS_LOCAL', in_array(
     true
 ));
 
-define('ASK_IS_HTTPS', !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+$forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+define('ASK_IS_HTTPS', $forwardedProto === 'https'
+    || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));
 
 const ASK_IDLE_TIMEOUT = 1800;
 
