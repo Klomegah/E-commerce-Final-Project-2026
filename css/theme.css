@@ -331,6 +331,18 @@ html[data-theme="light"] .ask-day.is-custom {
     border-color: var(--line);
     color: var(--ink);
 }
+html[data-theme="light"] .book-availability .ask-day.is-custom {
+    background: #161513;
+    border-color: #161513;
+    color: #FFFCF7;
+}
+html[data-theme="light"] .book-availability .ask-day.is-custom .ask-day-hours {
+    color: rgba(255, 252, 247, .72);
+}
+html[data-theme="light"] .book-availability .ask-day.is-custom.is-today .ask-day-number {
+    background: #FFFCF7;
+    color: #161513;
+}
 html[data-theme="light"] .home-slide-handle,
 html[data-theme="light"] .home-slide-thumb { color: var(--muted); background: var(--sand); }
 html[data-theme="light"] .admin-main .table th { background: var(--sand); color: var(--muted); }
@@ -360,6 +372,20 @@ html[data-theme="light"] .ask-chip input:checked + span {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--on-ink);
+}
+html[data-theme="light"] .book-availability .ask-day.is-selected,
+html[data-theme="light"] .book-availability .ask-day.is-selected:hover {
+    background: #FFFCF7;
+    border-color: #161513;
+    color: #161513;
+}
+html[data-theme="light"] .book-availability .ask-day.is-selected .ask-day-number,
+html[data-theme="light"] .book-availability .ask-day.is-selected .ask-day-hours {
+    color: #161513;
+}
+html[data-theme="light"] .book-availability .ask-day.is-selected.is-today .ask-day-number {
+    background: #161513;
+    color: #FFFCF7;
 }
 html[data-theme="light"] .ask-key-selected,
 html[data-theme="light"] .book-availability .ask-key-selected {

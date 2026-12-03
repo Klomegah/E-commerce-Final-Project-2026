@@ -110,23 +110,29 @@ class Database
     /** Hosting env vars win. Local XAMPP keeps core/db_cred.php. */
     private static function loadCredentials(): void
     {
-        $host = getenv('DB_HOST');
+        $fromUrl = self::mysqlUrlParts();
+        $host = self::envValue(['DB_HOST', 'MYSQLHOST', 'MYSQL_HOST']) ?? ($fromUrl['host'] ?? null);
         if (is_string($host) && $host !== '') {
             if (!defined('DB_HOST')) {
                 define('DB_HOST', $host);
             }
             if (!defined('DB_PORT')) {
-                define('DB_PORT', (int) (getenv('DB_PORT') ?: 3306));
+                $port = self::envValue(['DB_PORT', 'MYSQLPORT', 'MYSQL_PORT']) ?? ($fromUrl['port'] ?? '3306');
+                define('DB_PORT', (int) $port);
             }
             if (!defined('DB_USER')) {
-                define('DB_USER', (string) getenv('DB_USER'));
+                define('DB_USER', (string) (self::envValue(['DB_USER', 'MYSQLUSER', 'MYSQL_USER']) ?? ($fromUrl['user'] ?? '')));
             }
             if (!defined('DB_PASS')) {
-                $pass = getenv('DB_PASS');
-                define('DB_PASS', $pass === false ? '' : (string) $pass);
+                $pass = self::envRaw(['DB_PASS', 'MYSQLPASSWORD', 'MYSQL_PASSWORD']);
+                if ($pass === null && isset($fromUrl['pass'])) {
+                    $pass = $fromUrl['pass'];
+                }
+                define('DB_PASS', $pass ?? '');
             }
             if (!defined('DB_NAME')) {
-                define('DB_NAME', (string) (getenv('DB_NAME') ?: 'askphotos_db'));
+                $name = self::envValue(['DB_NAME', 'MYSQLDATABASE', 'MYSQL_DATABASE']) ?? ($fromUrl['name'] ?? 'askphotos_db');
+                define('DB_NAME', (string) $name);
             }
             if (!defined('DB_SSL')) {
                 $ssl = strtolower((string) getenv('DB_SSL'));
@@ -159,5 +165,50 @@ class Database
         }
 
         return @new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, $port);
+    }
+
+    /** First non-empty environment variable. */
+    private static function envValue(array $names): ?string
+    {
+        foreach ($names as $name) {
+            $value = getenv($name);
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+        return null;
+    }
+
+    /** First environment variable that is set, including an empty password. */
+    private static function envRaw(array $names): ?string
+    {
+        foreach ($names as $name) {
+            $value = getenv($name);
+            if ($value !== false) {
+                return (string) $value;
+            }
+        }
+        return null;
+    }
+
+    /** @return array{host?:string,port?:string,user?:string,pass?:string,name?:string} */
+    private static function mysqlUrlParts(): array
+    {
+        $url = self::envValue(['MYSQL_URL', 'DATABASE_URL']);
+        if ($url === null || !str_starts_with($url, 'mysql://')) {
+            return [];
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts)) {
+            return [];
+        }
+        $name = isset($parts['path']) ? ltrim((string) $parts['path'], '/') : '';
+        return [
+            'host' => isset($parts['host']) ? rawurldecode((string) $parts['host']) : '',
+            'port' => isset($parts['port']) ? (string) $parts['port'] : '3306',
+            'user' => isset($parts['user']) ? rawurldecode((string) $parts['user']) : '',
+            'pass' => isset($parts['pass']) ? rawurldecode((string) $parts['pass']) : '',
+            'name' => $name !== '' ? rawurldecode($name) : 'askphotos_db',
+        ];
     }
 }

@@ -429,9 +429,10 @@ class AvailabilityClass extends Database
         return $out;
     }
 
+    /** Same day the admin calendar can open. Times already past are dropped in openStartsForDate(). */
     public function firstBookableDate()
     {
-        return date('Y-m-d', strtotime('+1 day'));
+        return date('Y-m-d');
     }
 
     public function lastBookableDate()
