@@ -177,7 +177,6 @@ require __DIR__ . '/layout/header.php';
                     <option value="0">Choose a slot</option>
                 </select>
             </label>
-            <label data-date-field <?= $selected > 0 ? 'hidden' : '' ?>>Preferred date<input type="date" name="preferred_date" min="<?= date('Y-m-d') ?>" value="<?= e(ask_old('preferred_date')) ?>"></label>
             <label><span data-message-label>Tell us about the project</span><textarea name="message" rows="4"><?= e(ask_old('message')) ?></textarea></label>
             <button class="btn btn-primary btn-block" type="submit" data-booking-submit>Send enquiry</button>
         </form>
