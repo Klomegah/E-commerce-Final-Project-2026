@@ -52,7 +52,9 @@ require __DIR__ . '/layout/header.php';
          role="region" aria-roledescription="carousel" aria-label="Selected works">
         <div class="jsc-top">
             <p class="label jsc-kicker">Selected works</p>
+            <?php if ($archive): ?>
             <a class="jsc-archive-link text-link" href="#archive">Archive</a>
+            <?php endif; ?>
         </div>
 
         <div class="jsc-stage" data-jsc-stage>
@@ -116,6 +118,7 @@ require __DIR__ . '/layout/header.php';
 </section>
 <?php endif; ?>
 
+<?php if ($archive): ?>
 <section class="wrap section" id="archive">
     <div class="archive-head-row">
         <h2>Archive</h2>
@@ -162,6 +165,7 @@ require __DIR__ . '/layout/header.php';
         <?php endforeach; ?>
     </div>
 </section>
+<?php endif; ?>
 
 <div class="lightbox" data-lightbox-box hidden role="dialog" aria-modal="true" aria-label="Work">
     <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">Close</button>

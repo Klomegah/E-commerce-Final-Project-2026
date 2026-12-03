@@ -1232,7 +1232,7 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
 .book-availability[hidden] { display: none !important; }
 .book-availability.ask-calendar-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     align-items: start;
     margin-top: 4px;
@@ -1243,7 +1243,7 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
     border: 1px solid rgba(255,255,255,.16);
     padding: 18px;
 }
-.book-availability .ask-day-panel { position: sticky; top: 16px; }
+.book-availability .ask-day-panel { position: static; }
 .book-availability .ask-calendar-head {
     display: flex;
     align-items: center;
@@ -1293,9 +1293,13 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
-    min-height: 72px;
-    padding: 8px;
+    align-self: start;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 10px;
     border: 1px solid rgba(255,255,255,.16);
     background: #121212;
     color: #fff;
@@ -1303,9 +1307,9 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
     text-align: left;
     cursor: pointer;
 }
-.book-availability .ask-day.is-outside { border: 0; background: transparent; min-height: 0; }
+.book-availability .ask-day.is-outside { border: 0; background: transparent; min-height: 0; aspect-ratio: auto; }
 .book-availability .ask-day:not(:disabled):hover { border-color: #fff; }
-.book-availability .ask-day-number { font: 700 14px var(--font-display); }
+.book-availability .ask-day-number { font: 700 clamp(16px, 1.4vw, 22px) var(--font-display); }
 .book-availability .ask-day-hours { color: rgba(255,255,255,.55); font: 600 11px var(--font-mono); }
 .book-availability .ask-day.is-today .ask-day-number {
     display: inline-flex;
@@ -1395,11 +1399,7 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
     outline-offset: 2px;
 }
 .book-availability [data-book-panel-body][hidden] { display: none !important; }
-@media (max-width: 900px) {
-    .book-availability.ask-calendar-layout { grid-template-columns: 1fr; }
-    .book-availability .ask-day-panel { position: static; }
-}
 @media (max-width: 600px) {
-    .book-availability .ask-day { min-height: 56px; padding: 6px 2px; align-items: center; text-align: center; }
+    .book-availability .ask-day { padding: 6px 4px; align-items: center; text-align: center; }
     .book-availability .ask-day-word { display: none; }
 }

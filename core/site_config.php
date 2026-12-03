@@ -16,7 +16,13 @@ const ASK_OWNER_TZ = 'Africa/Accra';
 /* Public address of the site, used for emails and Paystack callbacks.
    Render sets RENDER_EXTERNAL_URL. Local XAMPP keeps the localhost address. */
 if (!defined('ASK_SITE_URL')) {
-    $publicUrl = getenv('ASK_SITE_URL') ?: getenv('RENDER_EXTERNAL_URL');
+    $publicUrl = getenv('ASK_SITE_URL') ?: getenv('RENDER_EXTERNAL_URL') ?: '';
+    if ($publicUrl === '') {
+        $railwayDomain = getenv('RAILWAY_PUBLIC_DOMAIN');
+        if (is_string($railwayDomain) && $railwayDomain !== '') {
+            $publicUrl = 'https://' . preg_replace('#^https?://#', '', rtrim($railwayDomain, '/'));
+        }
+    }
     if (is_string($publicUrl) && $publicUrl !== '') {
         define('ASK_SITE_URL', rtrim($publicUrl, '/'));
     } else {
