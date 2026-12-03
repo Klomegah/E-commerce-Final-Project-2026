@@ -13,9 +13,15 @@ const ASK_INSTAGRAM = 'https://www.instagram.com/askphotos_/';
 const ASK_ADMIN_TZ = 'Africa/Accra';
 const ASK_OWNER_TZ = 'Africa/Accra';
 
-/* Public address of the site, used for emails and Paystack callbacks. */
+/* Public address of the site, used for emails and Paystack callbacks.
+   Render sets RENDER_EXTERNAL_URL. Local XAMPP keeps the localhost address. */
 if (!defined('ASK_SITE_URL')) {
-    define('ASK_SITE_URL', 'http://localhost' . rtrim(BASE_URL, '/'));
+    $publicUrl = getenv('ASK_SITE_URL') ?: getenv('RENDER_EXTERNAL_URL');
+    if (is_string($publicUrl) && $publicUrl !== '') {
+        define('ASK_SITE_URL', rtrim($publicUrl, '/'));
+    } else {
+        define('ASK_SITE_URL', 'http://localhost' . rtrim(BASE_URL, '/'));
+    }
 }
 
 /* Unpaid orders older than this are cancelled when a new checkout starts. */
