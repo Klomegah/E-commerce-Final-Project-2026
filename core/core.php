@@ -186,6 +186,24 @@ require_once __DIR__ . '/site_config.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/db_class.php';
 
+/* Railway variables override the local config files. Empty values are ignored. */
+$askEnv = function ($name) {
+    $value = getenv($name);
+    return is_string($value) ? trim($value) : '';
+};
+
+if (!defined('PAYSTACK_SECRET_KEY') && $askEnv('PAYSTACK_SECRET_KEY') !== '') {
+    define('PAYSTACK_MODE', $askEnv('PAYSTACK_MODE') !== '' ? $askEnv('PAYSTACK_MODE') : 'test');
+    define('PAYSTACK_PUBLIC_KEY', $askEnv('PAYSTACK_PUBLIC_KEY'));
+    define('PAYSTACK_SECRET_KEY', $askEnv('PAYSTACK_SECRET_KEY'));
+    define('PAYSTACK_CURRENCY', $askEnv('PAYSTACK_CURRENCY') !== '' ? $askEnv('PAYSTACK_CURRENCY') : 'GHS');
+}
+
+if (!defined('GOOGLE_CLIENT_ID') && $askEnv('GOOGLE_CLIENT_ID') !== '') {
+    define('GOOGLE_CLIENT_ID', $askEnv('GOOGLE_CLIENT_ID'));
+    define('GOOGLE_CLIENT_SECRET', $askEnv('GOOGLE_CLIENT_SECRET'));
+}
+
 $paystackConfig = __DIR__ . '/paystack_config.php';
 if (!is_file($paystackConfig)) {
     $paystackConfig = __DIR__ . '/paystack_config_example.php';
