@@ -417,7 +417,19 @@ CREATE TABLE IF NOT EXISTS askphotos_service_slots (
     KEY idx_slots_service (service_id, starts_at)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS askphotos_now_films (
+    film_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(160) NOT NULL,
+    description TEXT,
+    youtube_url VARCHAR(500) NOT NULL,
+    image VARCHAR(255) DEFAULT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 INSERT IGNORE INTO askphotos_settings (setting_key, setting_value) VALUES
 ('social_pinterest', ''),
 ('social_extra', ''),
-('owner_timezone', 'Africa/Accra');
+('owner_timezone', 'Africa/Accra'),
+('now_body', '');

@@ -59,16 +59,18 @@ require __DIR__ . '/layout/header.php';
         <?php foreach ($fixed as $s): ?>
             <?php $href = $relatedHref($s); ?>
             <article class="panel service-card" id="service-<?= (int) $s['service_id'] ?>">
-                <h3><?= e($s['name']) ?></h3>
-                <p class="muted"><?= e($s['summary']) ?></p>
-                <?php if (!empty($s['is_consultation'])): ?>
-                    <p class="hint">First <?= (int) ($s['consult_free_minutes'] ?: 20) ?> minutes free · then <?= money($s['price']) ?></p>
-                <?php endif; ?>
+                <div class="service-copy">
+                    <h3><?= e($s['name']) ?></h3>
+                    <p class="muted"><?= e($s['summary']) ?></p>
+                    <?php if (!empty($s['is_consultation'])): ?>
+                        <p class="hint">First <?= (int) ($s['consult_free_minutes'] ?: 20) ?> minutes free · then <?= money($s['price']) ?></p>
+                    <?php endif; ?>
+                </div>
                 <div class="service-foot">
                     <span class="price"><?= money($s['price']) ?></span>
                     <span class="label"><?= e($s['duration']) ?></span>
                 </div>
-                <div class="cta-pair" style="margin-top:12px">
+                <div class="cta-pair">
                     <button type="button" class="btn btn-outline btn-sm" data-service-detail
                             data-name="<?= e($s['name']) ?>"
                             data-detail="<?= e($s['detail_text'] ?: $s['description'] ?: $s['summary']) ?>"

@@ -12,7 +12,7 @@ $navActive = $navActive ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#1E1E1E">
     <?php require __DIR__ . '/../partials/theme_boot.php'; ?>
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <meta name="base-url" content="<?= e(BASE_URL) ?>">
@@ -34,17 +34,9 @@ $navActive = $navActive ?? '';
 <header class="site-header">
     <div class="wrap header-row">
         <a class="logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
-        <nav class="main-nav" aria-label="Main">
-            <a href="<?= BASE_URL ?>views/portfolio.php" class="<?= $navActive === 'portfolio' ? 'active' : '' ?>">Portfolio</a>
-            <a href="<?= BASE_URL ?>views/shop.php" class="<?= $navActive === 'shop' ? 'active' : '' ?>">Shop</a>
-            <a href="<?= BASE_URL ?>views/services.php" class="<?= $navActive === 'services' ? 'active' : '' ?>">Services</a>
-            <a href="<?= BASE_URL ?>views/about.php" class="<?= $navActive === 'about' ? 'active' : '' ?>">About</a>
-        </nav>
         <div class="header-icons">
             <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
-            <?php if (is_admin()): ?>
-                <a href="<?= BASE_URL ?>views/admin/index.php" class="label-link">Admin</a>
-            <?php else: ?>
+            <?php if (!is_admin()): ?>
                 <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>" class="icon-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
                 </a>
@@ -53,9 +45,16 @@ $navActive = $navActive ?? '';
                     <span class="cart-count" data-cart-count <?= $cartCount ? '' : 'hidden' ?>><?= (int) $cartCount ?></span>
                 </a>
             <?php endif; ?>
+            <button type="button" class="nav-menu-btn icon-btn" data-menu-open aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+                <span class="nav-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
         </div>
     </div>
 </header>
+<?php
+$menuId = 'site-menu';
+require __DIR__ . '/../partials/site_menu.php';
+?>
 <?php endif; ?>
 
 <?php foreach (['success', 'error'] as $type): ?>

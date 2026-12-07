@@ -78,12 +78,9 @@ switch ($_POST['op'] ?? '') {
                 }
             }
             $ordered[] = $file;
-            if (count($ordered) >= 5) {
-                break;
-            }
         }
 
-        if (count($ordered) < 5 && !empty($_FILES['slide_new'])) {
+        if (!empty($_FILES['slide_new'])) {
             $bundle = $_FILES['slide_new'];
             $names = $bundle['name'] ?? [];
             if (!is_array($names)) {
@@ -97,9 +94,6 @@ switch ($_POST['op'] ?? '') {
                 ];
             }
             foreach ($names as $i => $unused) {
-                if (count($ordered) >= 5) {
-                    break;
-                }
                 $one = [
                     'name' => $bundle['name'][$i] ?? '',
                     'type' => $bundle['type'][$i] ?? '',
@@ -137,7 +131,7 @@ switch ($_POST['op'] ?? '') {
             'press_label' => trim($_POST['press_label'] ?? ''),
             'press_url' => trim($_POST['press_url'] ?? ''),
             'behind_id' => (int) ($_POST['behind_id'] ?? 0),
-            'is_featured' => !empty($_POST['is_featured']),
+            'is_featured' => 1,
             'is_active' => 1,
         ];
         if ($d['title'] === '') {

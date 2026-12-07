@@ -193,16 +193,30 @@ class OrderController
             return 'An order that is "' . order_status_label($order['status']) . '" can\'t be moved to "' . order_status_label($to) . '".';
         }
         $note = trim((string) $note);
-        if ($note === '') {
-            return 'Add a note for the buyer. It is included in the status email.';
+        $physical = $this->hasPhysicalItem($orderId);
+        if ($to === 'shipped' && $physical && $note === '') {
+            return 'Add the courier’s name and phone number. It is emailed to the buyer.';
         }
-        $this->orders->setStatus($orderId, $order['status'], $to, $note, $adminId);
+        $this->orders->setStatus($orderId, $order['status'], $to, $note !== '' ? $note : null, $adminId);
 
-        $notify = ['in_production', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
-        if (in_array($to, $notify, true)) {
-            $this->sendStatusEmail($this->orders->getById($orderId));
+        $mailed = ['cancelled', 'refunded'];
+        if ($to === 'shipped' && $physical) {
+            $mailed[] = 'shipped';
+        }
+        if (in_array($to, $mailed, true)) {
+            $this->sendStatusEmail($this->orders->getById($orderId), $note);
         }
         return '';
+    }
+
+    private function hasPhysicalItem($orderId)
+    {
+        foreach ($this->orders->getItems($orderId) as $item) {
+            if (empty($item['is_softcopy'])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function softcopyDownloadUrl(array $item)
@@ -242,11 +256,28 @@ class OrderController
         ask_send_mail($order['customer_email'], 'Your order ' . order_number($order['order_id']), $body);
     }
 
-    private function sendStatusEmail($order)
+    private function sendStatusEmail($order, $note = '')
     {
-        $body = "Hi {$order['customer_name']},\n\nYour order " . order_number($order['order_id']) . ' is now: '
+        $number = order_number($order['order_id']);
+        $note = trim((string) $note);
+        $page = $this->trackingUrl($order);
+        if ($order['status'] === 'shipped') {
+            $body = "Hi {$order['customer_name']},\n\n"
+                . "Your order {$number} is with the courier.\n\n"
+                . $note . "\n\n"
+                . "They will call you. You pay the courier directly.\n\n"
+                . "Your order page:\n{$page}\n\n"
+                . ASK_SITE_NAME;
+            ask_send_mail($order['customer_email'], 'Courier for order ' . $number, $body);
+            return;
+        }
+
+        $body = "Hi {$order['customer_name']},\n\nYour order {$number} is now: "
             . order_status_label($order['status']) . ".\n";
-        $body .= "\nTrack your order: " . $this->trackingUrl($order) . "\n\n" . ASK_SITE_NAME;
-        ask_send_mail($order['customer_email'], 'Order ' . order_number($order['order_id']) . ' update', $body);
+        if ($note !== '') {
+            $body .= "\n{$note}\n";
+        }
+        $body .= "\nYour order page:\n{$page}\n\n" . ASK_SITE_NAME;
+        ask_send_mail($order['customer_email'], 'Order ' . $number . ' update', $body);
     }
 }

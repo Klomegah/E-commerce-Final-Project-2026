@@ -23,6 +23,15 @@ foreach ($items as $i) {
     }
 }
 $digitalOnly = $hasSoftcopy && !$hasPhysical;
+$courierNote = '';
+if ($hasPhysical && $order['status'] === 'shipped') {
+    foreach (array_reverse($orders->getLog($order['order_id'])) as $entry) {
+        if (($entry['to_status'] ?? '') === 'shipped' && trim((string) ($entry['note'] ?? '')) !== '') {
+            $courierNote = trim($entry['note']);
+            break;
+        }
+    }
+}
 $step = $digitalOnly ? -1 : order_progress_index($order['status']);
 $downloadReady = in_array($order['status'], ['paid', 'in_production', 'packed', 'shipped', 'delivered', 'on_hold'], true);
 $firstName = strtok($order['customer_name'], ' ');
@@ -67,6 +76,10 @@ require __DIR__ . '/layout/header.php';
                 </ol>
             <?php endif; ?>
             <p><span class="label">Status</span> <strong><?= e(order_status_label($order['status'])) ?></strong></p>
+            <?php if ($courierNote !== ''): ?>
+                <p><span class="label">Courier</span> <strong><?= e($courierNote) ?></strong></p>
+                <p class="muted">They will call you. You pay the courier directly.</p>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 

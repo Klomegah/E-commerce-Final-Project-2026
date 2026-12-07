@@ -26,6 +26,7 @@ $groups = [
     ],
     'Portfolio' => [
         'portfolio' => ['portfolio.php', 'Images'],
+        'now' => ['now.php', 'Narrating Our Waka (NOW)'],
         'behind' => ['behind.php', 'Behind The Image'],
         'exhibitions' => ['exhibitions.php', 'Exhibitions'],
         'awards' => ['awards.php', 'Awards'],
@@ -42,7 +43,7 @@ $groups = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#1E1E1E">
     <?php require __DIR__ . '/../partials/theme_boot.php'; ?>
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <title><?= e(($pageTitle ?? 'Admin') . ' - Admin') ?></title>

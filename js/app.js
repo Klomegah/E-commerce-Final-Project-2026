@@ -8,7 +8,7 @@
 
     var swalDark = {
         heightAuto: false,
-        background: '#1A1A1A',
+        background: '#2A2A2A',
         color: '#FFFFFF',
         confirmButtonColor: '#FFFFFF',
         cancelButtonColor: '#333333',
@@ -26,7 +26,7 @@
             btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
         });
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', light ? '#F4F1EB' : '#000000');
+        if (meta) meta.setAttribute('content', light ? '#F4F1EB' : '#1E1E1E');
     }
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-theme-toggle]');
@@ -153,19 +153,38 @@
     function clearErrors(form) {
         form.querySelectorAll('.field-error').forEach(function (el) { el.remove(); });
         form.querySelectorAll('.has-error').forEach(function (el) { el.classList.remove('has-error'); });
+        form.querySelectorAll('[aria-invalid="true"]').forEach(function (el) {
+            el.removeAttribute('aria-invalid');
+            var described = el.getAttribute('aria-describedby') || '';
+            if (described.indexOf('field-err-') === 0) el.removeAttribute('aria-describedby');
+        });
     }
 
     function showErrors(form, errors) {
         Object.keys(errors || {}).forEach(function (name) {
-            var input = form.querySelector('[name="' + name + '"]');
+            var nodes = form.querySelectorAll('[name="' + name + '"]');
+            var input = nodes[0];
             var label = input && input.closest('label');
             if (!label) return;
             label.classList.add('has-error');
             var msg = document.createElement('span');
+            var id = 'field-err-' + name.replace(/[^A-Za-z0-9_-]/g, '');
             msg.className = 'field-error';
+            msg.id = id;
             msg.textContent = errors[name];
             label.appendChild(msg);
+            nodes.forEach(function (el) {
+                el.setAttribute('aria-invalid', 'true');
+                el.setAttribute('aria-describedby', id);
+            });
         });
+        var first = form.querySelector('.has-error input, .has-error select, .has-error textarea');
+        if (!first) return;
+        var box = first.closest('label') || first;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(function () {
+            if (typeof first.focus === 'function') first.focus({ preventScroll: true });
+        }, 0);
     }
 
     /* JS validation first; HTML required/type stay as no-JS fallback. */
@@ -904,14 +923,16 @@
         var tween = null;
         var raf = 0;
         var drag = null;
-        var pauseUntil = 0;
         var reduced = false;
-        var autoPlayMs = Number(journal.getAttribute('data-autoplay') || 0) || 0;
+        var prevBtn = journal.querySelector('[data-jsc-prev]');
+        var nextBtn = journal.querySelector('[data-jsc-next]');
 
         var syncAria = function () {
             items.forEach(function (el, i) {
                 el.setAttribute('aria-hidden', i === index ? 'false' : 'true');
             });
+            if (prevBtn) prevBtn.disabled = index <= 0;
+            if (nextBtn) nextBtn.disabled = index >= n - 1;
         };
 
         var paint = function () {
@@ -1018,31 +1039,10 @@
             window.addEventListener('resize', measure);
         }
 
-        /* Keep turning while the journal is on-screen; user input only pauses briefly. */
-        var bumpAuto = function () {
-            pauseUntil = performance.now() + Math.max(autoPlayMs, 2800);
-        };
-
-        if (autoPlayMs && n > 1) {
-            var visible = true;
-            if (typeof IntersectionObserver !== 'undefined') {
-                var io = new IntersectionObserver(function (entries) {
-                    visible = !!(entries[0] && entries[0].isIntersecting);
-                }, { threshold: 0.2 });
-                io.observe(journal);
-            }
-            window.setInterval(function () {
-                if (!visible || document.hidden || drag || reduced) return;
-                if (performance.now() < pauseUntil) return;
-                go(target >= n - 1 ? 0 : target + 1);
-            }, autoPlayMs);
-        }
-
         if (stage) {
             stage.addEventListener('pointerdown', function (e) {
                 if (e.button !== 0 || n < 1) return;
                 if (e.target.closest('a, button')) return;
-                bumpAuto();
                 tween = null;
                 drag = {
                     id: e.pointerId,
@@ -1083,8 +1083,7 @@
                 var i = hit ? Number(hit.getAttribute('data-i')) : target;
                 if (!Number.isFinite(i)) i = target;
                 if (i === target && hit && hit.hasAttribute('data-jsc-open')) {
-                    bumpAuto();
-                    if (typeof window.askOpenWorkLightbox === 'function') {
+                        if (typeof window.askOpenWorkLightbox === 'function') {
                         window.askOpenWorkLightbox(hit);
                     }
                     return;
@@ -1100,7 +1099,6 @@
                 if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
                 wheelAcc += e.deltaX;
                 if (Math.abs(wheelAcc) < 40 || e.timeStamp - wheelAt < 320) return;
-                bumpAuto();
                 wheelAt = e.timeStamp;
                 go(target + (wheelAcc > 0 ? 1 : -1));
                 wheelAcc = 0;
@@ -1108,25 +1106,19 @@
         }
 
         journal.addEventListener('keydown', function (e) {
-            if (e.target !== journal && document.activeElement !== journal) return;
+            if (!journal.contains(e.target) && document.activeElement !== journal) return;
             var map = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
             if (e.key in map) {
                 e.preventDefault();
-                bumpAuto();
-                var step = map[e.key];
-                if (step > 0) go(target >= n - 1 ? 0 : target + 1);
-                else go(target <= 0 ? n - 1 : target - 1);
+                go(target + map[e.key]);
             } else if (e.key === 'Home') {
                 e.preventDefault();
-                bumpAuto();
                 go(0);
             } else if (e.key === 'End') {
                 e.preventDefault();
-                bumpAuto();
                 go(n - 1);
             } else if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                bumpAuto();
                 if (items[index] && typeof window.askOpenWorkLightbox === 'function') {
                     window.askOpenWorkLightbox(items[index]);
                 }
@@ -1135,20 +1127,12 @@
 
         syncAria();
         paint();
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { go(target - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { go(target + 1); });
+
     }
-
-    /* ---------- Portfolio archive: filter by category ---------- */
-    document.querySelectorAll('[data-filter]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var slug = btn.getAttribute('data-filter');
-            document.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-            document.querySelectorAll('.archive-tile').forEach(function (tile) {
-                tile.hidden = slug !== '' && tile.getAttribute('data-category') !== slug;
-            });
-        });
-    });
-
-    /* ---------- Portfolio work lightbox (journal click + archive) ---------- */
+    /* ---------- Portfolio work lightbox ---------- */
     var box = document.querySelector('[data-lightbox-box]');
     if (box) {
         var boxMedia = box.querySelector('[data-lightbox-media]');
@@ -1723,6 +1707,48 @@
         initAvailabilityCalendar();
         initPrintForm();
         initSiteForm();
+        initOrderNote();
+    }
+
+    /* Courier name and phone are required only when the order goes out for delivery. */
+    function initOrderNote() {
+        var input = document.querySelector('[data-order-note]');
+        var select = document.querySelector('form select[name="status"]');
+        var hint = document.querySelector('[data-order-note-hint]');
+        if (!input || !select || !hint || input.dataset.bound === '1') return;
+        input.dataset.bound = '1';
+        var label = input.closest('label');
+        var form = input.closest('form');
+        var physical = form && form.getAttribute('data-has-physical') === '1';
+
+        function labelText(text) {
+            if (!label) return;
+            var node = label.firstChild;
+            if (node && node.nodeType === 3) node.nodeValue = text + ' ';
+        }
+
+        function sync() {
+            var status = select.value;
+            if (status === 'shipped' && physical) {
+                input.required = true;
+                labelText('Courier name and phone');
+                input.placeholder = 'Ama Mensah, 024 000 0000';
+                hint.textContent = 'Emailed to the buyer, so they have the name and number if they miss the call.';
+            } else if (status === 'cancelled' || status === 'refunded') {
+                input.required = false;
+                labelText('Note for the buyer');
+                input.placeholder = 'Optional. Included in the email if you write one.';
+                hint.textContent = 'The buyer is emailed about this change. What you write here is included.';
+            } else {
+                input.required = false;
+                labelText('Note for your records');
+                input.placeholder = 'Optional. Only saved on this order.';
+                hint.textContent = 'The buyer is not emailed for this step.';
+            }
+        }
+
+        select.addEventListener('change', sync);
+        sync();
     }
 
     /* ---------- Admin availability calendar ---------- */
@@ -2079,7 +2105,7 @@
         });
     }
 
-    /* ---------- Landing home: full-bleed autoplay + Menu ---------- */
+    /* ---------- Landing home: full-bleed crossfade ---------- */
     (function () {
         var root = document.querySelector('[data-landing]');
         if (!root) return;
@@ -2088,7 +2114,7 @@
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var timer = null;
         var i = 0;
-        var INTERVAL = 4800;
+        var INTERVAL = 3200;
 
         var advance = function () {
             if (slides.length < 2) return;
@@ -2110,21 +2136,26 @@
             if (document.hidden) stop();
             else start();
         });
+    })();
 
-        var menu = document.querySelector('[data-landing-menu]');
-        var openBtn = document.querySelector('[data-landing-menu-open]');
-        var closeBtn = document.querySelector('[data-landing-menu-close]');
-        if (!menu || !openBtn) return;
+    /* ---------- Corner menu (home and inner pages) ---------- */
+    document.querySelectorAll('[data-menu]').forEach(function (menu) {
+        var openBtn = document.querySelector('[aria-controls="' + menu.id + '"]');
+        var closeBtn = menu.querySelector('[data-menu-close]');
+        if (!openBtn) return;
 
         var openMenu = function () {
             menu.hidden = false;
             openBtn.setAttribute('aria-expanded', 'true');
             document.body.style.overflow = 'hidden';
+            if (closeBtn) closeBtn.focus();
         };
         var closeMenu = function () {
+            if (menu.hidden) return;
             menu.hidden = true;
             openBtn.setAttribute('aria-expanded', 'false');
             document.body.style.overflow = '';
+            openBtn.focus();
         };
         openBtn.addEventListener('click', openMenu);
         if (closeBtn) closeBtn.addEventListener('click', closeMenu);
@@ -2132,8 +2163,8 @@
             if (e.target === menu) closeMenu();
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !menu.hidden) closeMenu();
+            if (e.key === 'Escape') closeMenu();
         });
-    })();
+    });
 
 })();

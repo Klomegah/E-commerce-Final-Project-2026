@@ -13,10 +13,10 @@ $prints = $model->getShopPrints($current ? (int) $current['collection_id'] : 0, 
 $wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
 
 $pageTitle = $current ? $current['name'] : ($edition === 'limited' ? 'Limited editions' : 'Prints');
-$navActive = 'shop';
+$navActive = 'prints';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Shop', 'url' => $current || $edition ? BASE_URL . 'views/shop.php' : null],
+    ['label' => 'Prints', 'url' => $current || $edition ? BASE_URL . 'views/shop.php' : null],
 ];
 if ($current) {
     $breadcrumbs[] = ['label' => $current['name'], 'url' => null];
@@ -35,6 +35,8 @@ require __DIR__ . '/layout/header.php';
         <?php if ($current['description']): ?><p class="lede"><?= e($current['description']) ?></p><?php endif; ?>
     <?php elseif ($edition === 'limited'): ?>
         <h1>Limited editions</h1>
+    <?php else: ?>
+        <h1>Prints</h1>
     <?php endif; ?>
     <nav class="chip-row shop-tabs" aria-label="Shop">
         <a class="chip active" href="<?= BASE_URL ?>views/shop.php">Prints</a>

@@ -10,10 +10,9 @@ if (!$preset) {
 $me = is_logged_in() ? (new CustomerController())->getById(get_customer_id()) : null;
 
 $pageTitle = $preset['title'];
-$navActive = 'shop';
+$navActive = 'presets';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Shop', 'url' => BASE_URL . 'views/shop.php'],
     ['label' => 'Presets', 'url' => BASE_URL . 'views/presets.php'],
     ['label' => $preset['title'], 'url' => null],
 ];

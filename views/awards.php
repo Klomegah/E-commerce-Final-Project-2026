@@ -6,18 +6,16 @@ $model = new AwardClass();
 $rows = $model->getAll(true);
 
 $pageTitle = 'Awards';
-$navActive = 'portfolio';
-$portfolioTab = 'awards';
+$navActive = 'awards';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Portfolio', 'url' => BASE_URL . 'views/portfolio.php'],
     ['label' => 'Awards', 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap behind-tabs-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <?php require __DIR__ . '/partials/portfolio_tabs.php'; ?>
+    <h1>Awards</h1>
 </section>
 
 <section class="wrap exhibitions-page">

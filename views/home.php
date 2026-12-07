@@ -33,23 +33,20 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <header class="landing-chrome">
-        <div class="landing-side landing-side-left">
-            <a class="landing-nav-link" href="<?= BASE_URL ?>views/portfolio.php">Portfolio</a>
-            <a class="landing-nav-link" href="<?= BASE_URL ?>views/shop.php">Shop</a>
-        </div>
+        <div class="landing-side landing-side-left"></div>
         <a class="landing-logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
         <div class="landing-side landing-side-right">
-            <a class="landing-nav-link" href="<?= BASE_URL ?>views/services.php">Services</a>
-            <a class="landing-nav-link" href="<?= BASE_URL ?>views/about.php">About</a>
-            <?php if (is_admin()): ?>
-                <a class="landing-nav-link" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
-            <?php else: ?>
-                <a class="landing-icon icon-btn" href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-                </a>
-            <?php endif; ?>
+            <button type="button" class="landing-menu-btn" data-menu-open aria-expanded="false" aria-controls="landing-menu" aria-label="Open menu">
+                <span class="landing-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
         </div>
     </header>
+    <?php
+    $menuId = 'landing-menu';
+    $menuOnPhoto = true;
+    require __DIR__ . '/partials/site_menu.php';
+    unset($menuOnPhoto);
+    ?>
     <?php $trustOnPhoto = true; require __DIR__ . '/partials/trusted_band.php'; unset($trustOnPhoto); ?>
 </section>
 <?php

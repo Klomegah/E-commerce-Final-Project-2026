@@ -5,18 +5,16 @@ require_once __DIR__ . '/../classes/ExhibitionClass.php';
 $rows = (new ExhibitionClass())->getAll(true);
 
 $pageTitle = 'Exhibitions';
-$navActive = 'portfolio';
-$portfolioTab = 'exhibitions';
+$navActive = 'exhibitions';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Portfolio', 'url' => BASE_URL . 'views/portfolio.php'],
     ['label' => 'Exhibitions', 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap behind-tabs-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <?php require __DIR__ . '/partials/portfolio_tabs.php'; ?>
+    <h1>Exhibitions</h1>
 </section>
 
 <section class="wrap exhibitions-page">

@@ -216,7 +216,26 @@ function print_image_url($path)
     return $path ? BASE_URL . 'uploads/' . rawurlencode(basename($path)) : '';
 }
 
-/** Ordered homepage crossfade images from settings (max 5). */
+/**
+ * Story HTML is stored as written. Drop pasted images that only exist as
+ * temporary browser blob: links — those files were never uploaded.
+ */
+function ask_story_body_html($html)
+{
+    $html = (string) $html;
+    $html = preg_replace(
+        '#<p>\s*<img\b[^>]*\bsrc\s*=\s*(["\'])blob:[^"\']*\1[^>]*>\s*</p>#i',
+        '',
+        $html
+    ) ?? $html;
+    return preg_replace(
+        '#<img\b[^>]*\bsrc\s*=\s*(["\'])blob:[^"\']*\1[^>]*>#i',
+        '',
+        $html
+    ) ?? $html;
+}
+
+/** Ordered homepage images from settings. There is no fixed limit. */
 function ask_home_slides(array $settings = null)
 {
     if ($settings === null) {
@@ -242,9 +261,6 @@ function ask_home_slides(array $settings = null)
             continue;
         }
         $out[] = $file;
-        if (count($out) >= 5) {
-            break;
-        }
     }
     return $out;
 }
@@ -403,11 +419,48 @@ function image_orientation($width, $height)
     return $ratio > 1.05 ? 'landscape' : ($ratio < 0.95 ? 'portrait' : 'square');
 }
 
+/** YouTube video id from a watch, share, shorts, or embed link. */
+function youtube_id($url)
+{
+    if (preg_match('#(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,})#', (string) $url, $m)) {
+        return $m[1];
+    }
+    return '';
+}
+
+/** Public YouTube watch page, or '' if the link is not YouTube. */
+function youtube_watch_url($url)
+{
+    $id = youtube_id($url);
+    return $id === '' ? '' : 'https://www.youtube.com/watch?v=' . $id;
+}
+
+/** Still frame hosted by YouTube, or '' if the link is not YouTube. */
+function youtube_thumb_url($url)
+{
+    $id = youtube_id($url);
+    return $id === '' ? '' : 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
+}
+
+/**
+ * YouTube watch page for a Narrating Our Waka film, or '' if the link is not YouTube.
+ * Watch, share, Shorts, embed, and youtu.be links are accepted.
+ */
+function now_film_href($url)
+{
+    $url = trim((string) $url);
+    if ($url !== '' && !preg_match('#^https?://#i', $url)) {
+        $url = 'https://' . $url;
+    }
+    return youtube_watch_url($url);
+}
+
 /** Embeddable player URL for a YouTube or Vimeo link, or '' if not recognised. */
 function video_embed_url($url)
 {
-    if (preg_match('#(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,})#', (string) $url, $m)) {
-        return 'https://www.youtube-nocookie.com/embed/' . $m[1];
+    $youtube = youtube_id($url);
+    if ($youtube !== '') {
+        return 'https://www.youtube-nocookie.com/embed/' . $youtube;
     }
     if (preg_match('#vimeo\.com/(?:video/)?(\d+)#', (string) $url, $m)) {
         return 'https://player.vimeo.com/video/' . $m[1];

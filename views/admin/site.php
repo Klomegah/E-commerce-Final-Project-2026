@@ -40,7 +40,7 @@ require __DIR__ . '/../layout/admin_header.php';
     <input type="hidden" name="op" value="pages">
 
     <h2 class="group-title">Home</h2>
-    <p class="notice">Full-bleed images fade on the homepage. Up to 5. Drag ⠿ or use Move up / down to reorder.</p>
+    <p class="notice">These photographs fill the homepage and crossfade, one at a time. Add as many as you want. Drag ⠿ or use Move up / down to reorder.</p>
 
     <section class="card form-stack" style="margin-bottom:20px;max-width:720px">
         <label>Subtitle under AskPhotos
@@ -52,7 +52,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <h2>Homepage images</h2>
         <div class="home-slides-list" data-home-slides>
             <?php if (!$homeSlides): ?>
-                <p class="muted" data-slides-empty>No images yet — add up to 5 below.</p>
+                <p class="muted" data-slides-empty>No images yet. Add some below.</p>
             <?php endif; ?>
             <?php foreach ($homeSlides as $i => $file): ?>
                 <div class="home-slide-row" data-slide-row>
@@ -71,14 +71,10 @@ require __DIR__ . '/../layout/admin_header.php';
                 </div>
             <?php endforeach; ?>
         </div>
-        <?php if (count($homeSlides) < 5): ?>
-            <label style="margin-top:12px">Add images
-                <input type="file" name="slide_new[]" accept="image/jpeg,image/png,image/webp" multiple>
-            </label>
-            <p class="muted" style="margin:4px 0 0">You can add <?= 5 - count($homeSlides) ?> more.</p>
-        <?php else: ?>
-            <p class="muted" style="margin-top:12px">Five images in use. Remove one to add another.</p>
-        <?php endif; ?>
+        <label style="margin-top:12px">Add images
+            <input type="file" name="slide_new[]" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+        <p class="muted" style="margin:4px 0 0">Choose one or several. They join the sequence in the order you save them.</p>
         <button class="btn btn-primary btn-sm" type="submit">Save</button>
     </section>
 

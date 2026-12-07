@@ -28,10 +28,10 @@ $variantData = array_map(function ($v) use ($hasSoftcopyFile) {
 }, $variants);
 
 $pageTitle = $print['title'];
-$navActive = 'shop';
+$navActive = 'prints';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Shop', 'url' => BASE_URL . 'views/shop.php'],
+    ['label' => 'Prints', 'url' => BASE_URL . 'views/shop.php'],
     ['label' => $print['title'], 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';

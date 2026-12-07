@@ -1,3 +1,8 @@
+# Private planning notes — stay on this machine, never commit
+docs/HARVEST_PLAN.md
+docs/PHOTO_PRINT_SHOP_PLAYBOOK.md
+docs/reference/
+
 # Local credentials (copy the *_example.php files)
 core/db_cred.php
 core/paystack_config.php

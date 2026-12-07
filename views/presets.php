@@ -5,16 +5,16 @@ require_once __DIR__ . '/../classes/PresetClass.php';
 $presets = (new PresetClass())->getActive();
 
 $pageTitle = 'Presets & recipes';
-$navActive = 'shop';
+$navActive = 'presets';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Shop', 'url' => BASE_URL . 'views/shop.php'],
     ['label' => 'Presets', 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <h1>Presets</h1>
     <nav class="chip-row shop-tabs" aria-label="Shop">
         <a class="chip" href="<?= BASE_URL ?>views/shop.php">Prints</a>
         <a class="chip active" href="<?= BASE_URL ?>views/presets.php">Presets &amp; recipes</a>

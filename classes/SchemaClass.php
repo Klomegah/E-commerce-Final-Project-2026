@@ -28,6 +28,18 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_portfolio', 'press_url', 'VARCHAR(500) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'behind_id', 'INT DEFAULT NULL');
         $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_now_films (
+                film_id INT AUTO_INCREMENT PRIMARY KEY,
+                title VARCHAR(160) NOT NULL,
+                description TEXT,
+                youtube_url VARCHAR(500) NOT NULL,
+                image VARCHAR(255) DEFAULT NULL,
+                sort_order INT NOT NULL DEFAULT 0,
+                is_active TINYINT(1) NOT NULL DEFAULT 1,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB"
+        );
+        $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_social_links (
                 social_id INT AUTO_INCREMENT PRIMARY KEY,
                 label VARCHAR(60) NOT NULL,

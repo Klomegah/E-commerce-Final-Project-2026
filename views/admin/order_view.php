@@ -10,9 +10,34 @@ if (!$order) {
     ask_not_found();
 }
 $items = $model->getItems($order['order_id']);
+$hasPhysical = false;
+foreach ($items as $i) {
+    if (empty($i['is_softcopy'])) {
+        $hasPhysical = true;
+        break;
+    }
+}
 $log = $model->getLog($order['order_id']);
 $next = array_values(array_diff(ORDER_TRANSITIONS[$order['status']] ?? [], [$order['status']]));
 $suggested = order_next_step($order['status']);
+$picked = (string) ask_old('status', $suggested ?? '');
+if (!in_array($picked, $next, true)) {
+    $picked = (string) ($suggested ?? ($next[0] ?? ''));
+}
+$noteLabel = 'Note for your records';
+$noteHint = 'The buyer is not emailed for this step.';
+$notePlaceholder = 'Optional. Only saved on this order.';
+$noteRequired = false;
+if ($picked === 'shipped' && $hasPhysical) {
+    $noteLabel = 'Courier name and phone';
+    $noteHint = 'Emailed to the buyer, so they have the name and number if they miss the call.';
+    $notePlaceholder = 'Ama Mensah, 024 000 0000';
+    $noteRequired = true;
+} elseif (in_array($picked, ['cancelled', 'refunded'], true)) {
+    $noteLabel = 'Note for the buyer';
+    $noteHint = 'The buyer is emailed about this change. What you write here is included.';
+    $notePlaceholder = 'Optional.';
+}
 $printSheet = !empty($_GET['sheet']);
 
 $pageTitle = order_number($order['order_id']);
@@ -61,19 +86,21 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php if (!$next): ?>
                 <p class="muted">No further steps for this order.</p>
             <?php else: ?>
-                <form action="<?= BASE_URL ?>actions/admin_order_action.php" method="post" class="form-stack">
+                <form action="<?= BASE_URL ?>actions/admin_order_action.php" method="post" class="form-stack" data-has-physical="<?= $hasPhysical ? '1' : '0' ?>">
                     <?= ask_csrf_field() ?>
                     <input type="hidden" name="op" value="status">
                     <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
                     <p class="muted">Now: <span class="status s-<?= e($order['status']) ?>"><?= e(order_status_label($order['status'])) ?></span></p>
                     <select name="status">
                         <?php foreach ($next as $s): ?>
-                            <option value="<?= $s ?>" <?= $s === $suggested ? 'selected' : '' ?>><?= e($s === 'paid' ? 'Order received' : order_status_label($s)) ?></option>
+                            <option value="<?= $s ?>" <?= $s === $picked ? 'selected' : '' ?>><?= e($s === 'paid' ? 'Order received' : order_status_label($s)) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <label>Note for the buyer
-                        <input name="note" required maxlength="500" placeholder="Delivery detail, included in the status email">
+                    <label><?= e($noteLabel) ?>
+                        <input name="note" data-order-note <?= $noteRequired ? 'required' : '' ?> maxlength="500"
+                               value="<?= e(ask_old('note')) ?>" placeholder="<?= e($notePlaceholder) ?>">
                     </label>
+                    <p class="muted" data-order-note-hint><?= e($noteHint) ?></p>
                     <button class="btn btn-primary btn-sm">Update</button>
                 </form>
             <?php endif; ?>

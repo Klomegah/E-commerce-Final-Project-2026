@@ -73,7 +73,7 @@ html[data-theme="light"] .lightbox .lightbox-story {
 html[data-theme="light"] .lightbox .btn-outline:hover,
 html[data-theme="light"] .lightbox .btn-light:hover {
     background: #fff;
-    color: #000;
+    color: #1E1E1E;
 }
 html[data-theme="light"] .auth-google-hint code { color: var(--ink); }
 
@@ -90,6 +90,18 @@ html[data-theme="light"] .admin-main textarea {
 html[data-theme="light"] input:focus,
 html[data-theme="light"] select:focus,
 html[data-theme="light"] textarea:focus { outline-color: var(--ink); }
+
+html[data-theme="light"] label.has-error input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):not([type="range"]),
+html[data-theme="light"] .has-error select,
+html[data-theme="light"] .has-error textarea,
+html[data-theme="light"] .admin-main .has-error input:not([type="checkbox"]):not([type="radio"]) {
+    background: var(--error-wash);
+    color: var(--ink);
+    border-color: var(--error);
+}
+html[data-theme="light"] .has-error input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):focus,
+html[data-theme="light"] .has-error select:focus,
+html[data-theme="light"] .has-error textarea:focus { outline-color: var(--error); }
 
 html[data-theme="light"] .notice { border-left-color: var(--ink); }
 html[data-theme="light"] .crumbs a:hover { color: var(--ink); }
@@ -185,11 +197,8 @@ html[data-theme="light"] .photo-journal.jsc-root {
 }
 html[data-theme="light"] .jsc-sheet { background: var(--bg) !important; }
 html[data-theme="light"] .jsc-kicker { color: var(--muted); }
-html[data-theme="light"] .jsc-archive-link { color: var(--ink); }
-html[data-theme="light"] .jsc-archive-link:hover {
-    color: var(--ink);
-    border-color: var(--ink);
-}
+html[data-theme="light"] .jsc-nav { color: var(--ink); }
+html[data-theme="light"] .jsc-nav:hover { color: var(--ink); }
 html[data-theme="light"] .stage-wall { border-color: transparent; }
 html[data-theme="light"] .print-panel .wish-heart-inline { color: var(--ink); }
 html[data-theme="light"] .print-panel .wish-heart-inline:hover {
@@ -230,7 +239,7 @@ html[data-theme="light"] a.ruled-row:hover { background: rgba(22, 21, 19, .04); 
 
 html[data-theme="light"] .trust-section,
 html[data-theme="light"] .trust-on-photo {
-    background: #000000;
+    background: #1E1E1E;
     color: #fff;
     border-color: rgba(255, 255, 255, .12);
 }

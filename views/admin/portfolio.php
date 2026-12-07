@@ -22,7 +22,7 @@ require __DIR__ . '/../layout/admin_header.php';
 <div class="admin-cols">
     <section class="card">
         <table class="table">
-            <thead><tr><th></th><th>Title</th><th>Category</th><th>Year</th><th>Shown as</th><th></th></tr></thead>
+            <thead><tr><th></th><th>Title</th><th>Category</th><th>Year</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($items as $i): ?>
                 <tr>
@@ -30,7 +30,6 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td><?= e($i['title']) ?></td>
                     <td><?= e($i['category'] ?: '-') ?></td>
                     <td><?= e($i['year_made'] ?: '-') ?></td>
-                    <td><?= $i['is_featured'] ? 'Selected works' : 'Archive' ?></td>
                     <td class="row-actions">
                         <a href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
                         <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Delete this work?">
@@ -86,7 +85,6 @@ require __DIR__ . '/../layout/admin_header.php';
                     <?php endforeach; ?>
                 </select>
             </label>
-            <label class="check"><input type="checkbox" name="is_featured" value="1" <?= $w('is_featured') ? 'checked' : '' ?>> Selected works</label>
             <button class="btn btn-primary btn-sm">Save</button>
         </form>
         <?php if ($editing): ?>

@@ -9,9 +9,10 @@ if (!$post) {
 }
 
 $pageTitle = $post['title'];
-$navActive = 'portfolio';
+$navActive = 'behind';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+    ['label' => 'Behind The Image', 'url' => BASE_URL . 'views/behind.php'],
     ['label' => $post['title'], 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
@@ -24,6 +25,9 @@ require __DIR__ . '/layout/header.php';
 
     <header class="dispatch-article-head">
         <h1><?= e($post['title']) ?></h1>
+        <?php if (is_admin()): ?>
+            <a class="btn btn-outline btn-sm" href="<?= BASE_URL ?>views/admin/behind_write.php?id=<?= (int) $post['behind_id'] ?>">Edit</a>
+        <?php endif; ?>
     </header>
 
     <?php if ($post['cover_image']): ?>
@@ -33,7 +37,7 @@ require __DIR__ . '/layout/header.php';
     <?php endif; ?>
 
     <section class="behind-body dispatch-article-body">
-        <div class="behind-prose"><?= $post['body_html'] ?></div>
+        <div class="behind-prose"><?= ask_story_body_html($post['body_html']) ?></div>
 
         <p class="cinema-back"><a class="text-link" href="<?= BASE_URL ?>views/behind.php">← All stories</a></p>
     </section>

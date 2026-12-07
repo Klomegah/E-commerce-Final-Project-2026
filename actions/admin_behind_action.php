@@ -23,8 +23,9 @@ if ($title === '') {
 }
 
 $body = (string) ($_POST['body_html'] ?? '');
-/* Allow basic rich text from the editor; strip scripts. */
+/* Allow basic rich text from the editor; strip scripts and unsaved blob images. */
 $body = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $body);
+$body = ask_story_body_html($body);
 
 $links = [];
 foreach ((array) ($_POST['links'] ?? []) as $row) {

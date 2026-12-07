@@ -86,7 +86,7 @@ require __DIR__ . '/../layout/admin_header.php';
             </label>
 
             <div class="writer-body-shell">
-                <textarea name="body_html" id="behind-body"><?= e($v('body_html')) ?></textarea>
+                <textarea name="body_html" id="behind-body"><?= e(ask_story_body_html($v('body_html'))) ?></textarea>
             </div>
         </div>
 
@@ -111,13 +111,20 @@ require __DIR__ . '/../layout/admin_header.php';
 var writerLight = document.documentElement.getAttribute('data-theme') === 'light';
 var writerInk = writerLight ? '#161513' : '#ffffff';
 var writerMuted = writerLight ? 'rgba(22,21,19,.45)' : 'rgba(255,255,255,.4)';
-var writerPaper = writerLight ? '#F4F1EB' : '#000000';
+var writerPaper = writerLight ? '#F4F1EB' : '#1E1E1E';
 
 function writerUploadImage(file) {
     var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
     var data = new FormData();
+    var name = (file && file.name) ? file.name : 'story.jpg';
+    var type = (file && file.type) || '';
+    if (!/\.(jpe?g|png|webp)$/i.test(name)) {
+        if (type.indexOf('png') !== -1) name = 'story.png';
+        else if (type.indexOf('webp') !== -1) name = 'story.webp';
+        else name = 'story.jpg';
+    }
     data.append('csrf_token', token);
-    data.append('image', file);
+    data.append('image', file, name);
     return fetch((window.ASK_BASE || '/') + 'actions/admin_story_image_action.php', {
         method: 'POST',
         body: data,
@@ -155,7 +162,20 @@ tinymce.init({
     statusbar: false,
     branding: false,
     convert_urls: false,
-    plugins: 'lists link autolink',
+    relative_urls: false,
+    remove_script_host: false,
+    automatic_uploads: true,
+    paste_data_images: true,
+    images_upload_handler: function (blobInfo) {
+        var blob = blobInfo.blob();
+        var name = blobInfo.filename() || 'story.jpg';
+        var file = blob;
+        try {
+            file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+        } catch (err) {}
+        return writerUploadImage(file);
+    },
+    plugins: 'lists link autolink image',
     toolbar: 'styles bold italic link photo bullist numlist',
     style_formats_merge: false,
     style_formats: [
@@ -218,5 +238,37 @@ tinymce.init({
         });
     }
 });
+
+(function () {
+    var form = document.querySelector('form[data-writer]');
+    if (!form) return;
+    var savingPhotos = false;
+    form.addEventListener('submit', function (event) {
+        var editor = window.tinymce && tinymce.get('behind-body');
+        if (!editor) return;
+        editor.save();
+        if (savingPhotos) return;
+        var html = editor.getContent();
+        if (html.indexOf('blob:') === -1 && html.indexOf('data:image') === -1) return;
+        event.preventDefault();
+        event.stopPropagation();
+        var submitter = event.submitter;
+        var uploaded = editor.uploadImages ? editor.uploadImages() : Promise.resolve();
+        Promise.resolve(uploaded).then(function () {
+            editor.save();
+            var after = editor.getContent();
+            if (after.indexOf('blob:') !== -1 || after.indexOf('data:image') !== -1) {
+                window.alert('The photos could not be saved. Add them again with the image button, then save.');
+                return;
+            }
+            savingPhotos = true;
+            if (typeof form.requestSubmit === 'function') form.requestSubmit(submitter || undefined);
+            else form.submit();
+            savingPhotos = false;
+        }).catch(function () {
+            window.alert('The photos could not be saved. Add them again with the image button, then save.');
+        });
+    }, true);
+})();
 </script>
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

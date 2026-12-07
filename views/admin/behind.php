@@ -17,17 +17,23 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <div class="card table-scroll">
     <table class="table">
-        <thead><tr><th>Title</th><th>Status</th><th>Theme</th><th>Updated</th><th></th></tr></thead>
+        <thead><tr><th>Picture</th><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead>
         <tbody>
         <?php if (!$rows): ?><tr><td colspan="5" class="muted">No stories yet.</td></tr><?php endif; ?>
         <?php foreach ($rows as $r): ?>
             <tr class="<?= $r['is_published'] ? '' : 'row-muted' ?>">
+                <td>
+                    <?php if (!empty($r['cover_image'])): ?>
+                        <img class="story-admin-thumb" src="<?= e(print_image_url($r['cover_image'])) ?>" alt="">
+                    <?php else: ?>
+                        <span class="muted">No picture</span>
+                    <?php endif; ?>
+                </td>
                 <td><?= e($r['title']) ?></td>
                 <td><?= $r['is_published'] ? 'Published' : 'Draft' ?></td>
-                <td><?= e(BehindClass::THEMES[$r['theme']] ?? $r['theme']) ?></td>
                 <td><?= e(ask_admin_datetime($r['updated_at'])) ?></td>
                 <td class="row-actions">
-                    <a href="behind_write.php?id=<?= (int) $r['behind_id'] ?>">Edit</a>
+                    <a class="btn btn-outline btn-sm" href="behind_write.php?id=<?= (int) $r['behind_id'] ?>">Edit</a>
                     <form action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" data-confirm="Delete this story?">
                         <?= ask_csrf_field() ?>
                         <input type="hidden" name="op" value="delete">
