@@ -11,14 +11,10 @@ class NowClass extends Database
         (new SchemaClass())->ensureAll();
     }
 
-    public function getAll($activeOnly = false)
+    public function getAll()
     {
         $this->ensureTable();
-        $sql = 'SELECT * FROM askphotos_now_films';
-        if ($activeOnly) {
-            $sql .= ' WHERE is_active = 1';
-        }
-        return $this->fetchAll($sql . ' ORDER BY sort_order, film_id DESC');
+        return $this->fetchAll('SELECT * FROM askphotos_now_films ORDER BY sort_order, film_id DESC');
     }
 
     public function getById($id)

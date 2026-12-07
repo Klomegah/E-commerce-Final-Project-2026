@@ -868,7 +868,7 @@
     var journal = document.querySelector('[data-journal]');
     if (journal) {
         var OPEN = 5;
-        var SIDE = 80;
+        var SIDE = 58;
         var FOLD = 174;
         var clamp = function (v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; };
         var spreadAspect = function (sw, sh) {
@@ -877,7 +877,7 @@
         var spreadWidth = function (sw, sh) {
             if (sw <= 0 || sh <= 0) return 0;
             var narrow = sw < 640;
-            return Math.round(Math.min(sw * (narrow ? 0.92 : 0.74), sh * 0.94 * spreadAspect(sw, sh), 1280));
+            return Math.round(Math.min(sw * (narrow ? 0.78 : 0.62), sh * 0.86 * spreadAspect(sw, sh), 1120));
         };
         var poseFor = function (p, w) {
             var d = Math.abs(p);
@@ -889,7 +889,7 @@
             var fold = a * a;
             var left = p > 0 ? OPEN + (FOLD - OPEN) * fold : OPEN + (SIDE - OPEN) * a;
             var right = p < 0 ? -(OPEN + (FOLD - OPEN) * fold) : -(OPEN + (SIDE - OPEN) * a);
-            var shade = function (deg) { return clamp((Math.abs(deg) - OPEN) / 95, 0, 0.62); };
+            var shade = function (deg) { return clamp((Math.abs(deg) - OPEN) / 140, 0, 0.38); };
             return {
                 x: x,
                 z: z,

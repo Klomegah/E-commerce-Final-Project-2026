@@ -419,10 +419,10 @@ function image_orientation($width, $height)
     return $ratio > 1.05 ? 'landscape' : ($ratio < 0.95 ? 'portrait' : 'square');
 }
 
-/** YouTube video id from a watch, share, shorts, or embed link. */
+/** YouTube video id from a watch, share, shorts, live, or embed link. */
 function youtube_id($url)
 {
-    if (preg_match('#(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,})#', (string) $url, $m)) {
+    if (preg_match('#(?:youtube\.com/(?:watch\?v=|shorts/|embed/|live/|v/)|youtu\.be/)([A-Za-z0-9_-]{6,})#', (string) $url, $m)) {
         return $m[1];
     }
     return '';
@@ -442,17 +442,127 @@ function youtube_thumb_url($url)
     return $id === '' ? '' : 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
 }
 
+/** http(s) address, adding https when a pasted link has no scheme. Empty when it is not a web address. */
+function ask_http_url($url)
+{
+    $url = trim((string) $url);
+    if ($url === '') {
+        return '';
+    }
+    if (!preg_match('#^https?://#i', $url)) {
+        $url = 'https://' . $url;
+    }
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return '';
+    }
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    $host = (string) parse_url($url, PHP_URL_HOST);
+    if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+        return '';
+    }
+    return $url;
+}
+
+/** @return array{user: string, id: string}|null */
+function tiktok_video($url)
+{
+    if (preg_match('#tiktok\.com/@([\w.\-]+)/video/(\d+)#', (string) $url, $m)) {
+        return ['user' => $m[1], 'id' => $m[2]];
+    }
+    if (preg_match('#tiktok\.com/(?:embed(?:/v2)?|v)/(\d+)#', (string) $url, $m)) {
+        return ['user' => '', 'id' => $m[1]];
+    }
+    return null;
+}
+
+/** @return array{kind: string, code: string}|null */
+function instagram_video($url)
+{
+    if (preg_match('#instagram\.com/(reel|reels|p|tv)/([A-Za-z0-9_-]+)#', (string) $url, $m)) {
+        return ['kind' => $m[1] === 'reels' ? 'reel' : $m[1], 'code' => $m[2]];
+    }
+    return null;
+}
+
+/** Share links from the apps hide the video id until the site redirects. */
+function now_link_is_short($url)
+{
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    $host = preg_replace('/^www\./', '', $host);
+    $path = (string) parse_url($url, PHP_URL_PATH);
+    if (in_array($host, ['vm.tiktok.com', 'vt.tiktok.com'], true)) {
+        return true;
+    }
+    if ($host === 'tiktok.com' && preg_match('#^/t/#', $path)) {
+        return true;
+    }
+    return $host === 'instagram.com' && preg_match('#^/share/#', $path);
+}
+
+/** Follow a TikTok or Instagram share link to the video address. Other links are unchanged. */
+function now_expand_link($url)
+{
+    $url = ask_http_url($url);
+    if ($url === '' || !now_link_is_short($url) || !function_exists('curl_init')) {
+        return $url;
+    }
+    $ch = curl_init($url);
+    $opts = [
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS => 5,
+        CURLOPT_TIMEOUT => 8,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_USERAGENT => 'Mozilla/5.0',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_WRITEFUNCTION => static function ($ch, $data) {
+            return 0;
+        },
+    ];
+    if (defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
+        $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+        if (defined('CURLOPT_REDIR_PROTOCOLS')) {
+            $opts[CURLOPT_REDIR_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+        }
+    }
+    curl_setopt_array($ch, $opts);
+    curl_exec($ch);
+    $final = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+    curl_close($ch);
+    $final = ask_http_url(is_string($final) ? $final : '');
+    return $final !== '' ? $final : $url;
+}
+
 /**
- * YouTube watch page for a Narrating Our Waka film, or '' if the link is not YouTube.
- * Watch, share, Shorts, embed, and youtu.be links are accepted.
+ * Public address for a Narrating Our Waka film.
+ * YouTube, TikTok, Instagram, and Vimeo are cleaned up. Any other web link is kept.
  */
 function now_film_href($url)
 {
-    $url = trim((string) $url);
-    if ($url !== '' && !preg_match('#^https?://#i', $url)) {
-        $url = 'https://' . $url;
+    $url = ask_http_url($url);
+    if ($url === '') {
+        return '';
     }
-    return youtube_watch_url($url);
+    if (preg_match('#youtube\.com/shorts/([A-Za-z0-9_-]{6,})#', $url, $m)) {
+        return 'https://www.youtube.com/shorts/' . $m[1];
+    }
+    $youtube = youtube_watch_url($url);
+    if ($youtube !== '') {
+        return $youtube;
+    }
+    $tiktok = tiktok_video($url);
+    if ($tiktok) {
+        return $tiktok['user'] !== ''
+            ? 'https://www.tiktok.com/@' . $tiktok['user'] . '/video/' . $tiktok['id']
+            : 'https://www.tiktok.com/embed/v2/' . $tiktok['id'];
+    }
+    $instagram = instagram_video($url);
+    if ($instagram) {
+        return 'https://www.instagram.com/' . $instagram['kind'] . '/' . $instagram['code'] . '/';
+    }
+    if (preg_match('#vimeo\.com/(?:video/)?(\d+)#', $url, $m)) {
+        return 'https://vimeo.com/' . $m[1];
+    }
+    return $url;
 }
 
 /** Embeddable player URL for a YouTube or Vimeo link, or '' if not recognised. */
@@ -466,6 +576,39 @@ function video_embed_url($url)
         return 'https://player.vimeo.com/video/' . $m[1];
     }
     return '';
+}
+
+/**
+ * How a Narrating Our Waka film plays on the page.
+ * @return array{type: string, src: string, shape: string}
+ */
+function now_player($url)
+{
+    $watch = now_film_href($url);
+    $embed = video_embed_url($watch);
+    $shape = 'wide';
+    if (preg_match('#youtube\.com/shorts/#', $watch)) {
+        $shape = 'tall';
+    }
+    if ($embed !== '') {
+        return ['type' => 'iframe', 'src' => $embed, 'shape' => $shape];
+    }
+    $tiktok = tiktok_video($watch);
+    if ($tiktok) {
+        return ['type' => 'iframe', 'src' => 'https://www.tiktok.com/embed/v2/' . $tiktok['id'], 'shape' => 'tall'];
+    }
+    $instagram = instagram_video($watch);
+    if ($instagram) {
+        return [
+            'type' => 'iframe',
+            'src' => 'https://www.instagram.com/' . $instagram['kind'] . '/' . $instagram['code'] . '/embed',
+            'shape' => $instagram['kind'] === 'p' ? 'post' : 'tall',
+        ];
+    }
+    if (preg_match('#\.(mp4|webm|ogg)(?:$|\?)#i', $watch)) {
+        return ['type' => 'video', 'src' => $watch, 'shape' => 'wide'];
+    }
+    return ['type' => 'link', 'src' => $watch, 'shape' => 'wide'];
 }
 
 /** The print's photo, or a toned placeholder at the right shape until a photo is uploaded. */

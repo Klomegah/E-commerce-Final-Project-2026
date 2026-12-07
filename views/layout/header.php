@@ -23,7 +23,7 @@ $navActive = $navActive ?? '';
     <link rel="stylesheet" href="<?= asset_url('css/tokens.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/components.css') ?>">
-    <link rel="stylesheet" href="<?= asset_url('css/store.css') ?>">
+    <link rel="stylesheet" href="<?= asset_url('css/site.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/theme.css') ?>">
     <?php foreach (($extraStyles ?? []) as $href): ?>
         <link rel="stylesheet" href="<?= e($href) ?>">

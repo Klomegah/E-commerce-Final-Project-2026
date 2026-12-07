@@ -4,7 +4,7 @@ require_once __DIR__ . '/../classes/NowClass.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 
 $model = new NowClass();
-$films = $model->getAll(true);
+$films = $model->getAll();
 $settings = (new SiteClass())->getSettings();
 $intro = trim($settings['now_body'] ?? '');
 
@@ -34,19 +34,26 @@ $films = array_values(array_filter($films, function ($film) {
     <?php else: ?>
         <ul class="now-grid">
             <?php foreach ($films as $film):
-                $embed = video_embed_url($film['youtube_url']);
                 $watch = now_film_href($film['youtube_url']);
+                $player = now_player($film['youtube_url']);
+                $shape = $player['shape'] === 'wide' ? '' : ' is-' . $player['shape'];
             ?>
                 <li class="now-card">
-                    <div class="now-player">
-                        <iframe
-                            src="<?= e($embed) ?>"
-                            title="<?= e($film['title']) ?>"
-                            loading="lazy"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen
-                        ></iframe>
+                    <div class="now-player<?= e($shape) ?>">
+                        <?php if ($player['type'] === 'iframe'): ?>
+                            <iframe
+                                src="<?= e($player['src']) ?>"
+                                title="<?= e($film['title']) ?>"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen
+                            ></iframe>
+                        <?php elseif ($player['type'] === 'video'): ?>
+                            <video src="<?= e($player['src']) ?>" controls playsinline preload="metadata" title="<?= e($film['title']) ?>"></video>
+                        <?php else: ?>
+                            <a class="now-open" href="<?= e($watch) ?>" target="_blank" rel="noopener">Watch</a>
+                        <?php endif; ?>
                     </div>
                     <h2>
                         <?php if ($watch): ?>
