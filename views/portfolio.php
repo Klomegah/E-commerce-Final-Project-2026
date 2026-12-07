@@ -41,18 +41,8 @@ require __DIR__ . '/layout/header.php';
 <?php else: ?>
 <section class="journal-section" aria-label="Portfolio">
     <div class="jsc-root photo-journal" data-journal tabindex="0"
-         role="region" aria-roledescription="carousel" aria-label="Portfolio. Swipe to move between works.">
-        <div class="jsc-top">
-            <?php if (count($works) > 1): ?>
-            <p class="label jsc-kicker">Swipe</p>
-            <?php endif; ?>
-        </div>
-
+         role="region" aria-roledescription="carousel" aria-label="Portfolio">
         <div class="jsc-stage" data-jsc-stage>
-            <?php if (count($works) > 1): ?>
-            <button type="button" class="jsc-nav jsc-nav-prev" data-jsc-prev aria-label="Previous work">←</button>
-            <button type="button" class="jsc-nav jsc-nav-next" data-jsc-next aria-label="Next work">→</button>
-            <?php endif; ?>
             <div class="jsc-floor" aria-hidden="true"></div>
             <div class="jsc-view">
                 <div class="jsc-scene">
@@ -108,6 +98,10 @@ require __DIR__ . '/layout/header.php';
                     <?php endforeach; ?>
                 </div>
             </div>
+            <?php if (count($works) > 1): ?>
+            <button type="button" class="jsc-nav jsc-nav-prev" data-jsc-prev aria-label="Previous work">←</button>
+            <button type="button" class="jsc-nav jsc-nav-next" data-jsc-next aria-label="Next work">→</button>
+            <?php endif; ?>
         </div>
     </div>
 </section>

@@ -197,7 +197,7 @@ html[data-theme="light"] .photo-journal.jsc-root {
 }
 html[data-theme="light"] .jsc-sheet { background: var(--bg) !important; }
 html[data-theme="light"] .jsc-kicker { color: var(--muted); }
-html[data-theme="light"] .jsc-nav { color: var(--ink); }
+html[data-theme="light"] .jsc-nav { color: var(--ink); text-shadow: none; }
 html[data-theme="light"] .jsc-nav:hover { color: var(--ink); }
 html[data-theme="light"] .stage-wall { border-color: transparent; }
 html[data-theme="light"] .print-panel .wish-heart-inline { color: var(--ink); }
