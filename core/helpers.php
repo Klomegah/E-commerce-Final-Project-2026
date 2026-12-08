@@ -219,10 +219,21 @@ function print_image_url($path)
 /**
  * Story HTML is stored as written. Drop images that only exist as temporary
  * browser blob: or data: links — those files were never uploaded.
+ * Also rewrite older media.php URLs to media/ after that endpoint moved.
  */
 function ask_story_body_html($html)
 {
     $html = (string) $html;
+    $html = preg_replace(
+        '#(<img\b[^>]*\bsrc\s*=\s*["\'])([^"\']*)/media\.php\?f=#i',
+        '$1$2/media/?f=',
+        $html
+    ) ?? $html;
+    $html = preg_replace(
+        '#(<img\b[^>]*\bsrc\s*=\s*["\'])media\.php\?f=#i',
+        '$1media/?f=',
+        $html
+    ) ?? $html;
     $html = preg_replace(
         '#<p>\s*<img\b[^>]*\bsrc\s*=\s*(["\'])(?:blob:|data:)[^"\']*\1[^>]*>\s*</p>#i',
         '',
