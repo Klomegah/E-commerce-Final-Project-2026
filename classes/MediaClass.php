@@ -57,6 +57,22 @@ class MediaClass extends Database
         return $row ?: null;
     }
 
+    /** True when this filename is already kept in the database. */
+    public function exists($filename)
+    {
+        $this->ensureTable();
+        $name = basename((string) $filename);
+        if ($name === '') {
+            return false;
+        }
+        $row = $this->fetchOne(
+            'SELECT 1 AS n FROM askphotos_media WHERE filename = ? LIMIT 1',
+            's',
+            [$name]
+        );
+        return (bool) $row;
+    }
+
     public function namesWithPrefix($prefix)
     {
         $this->ensureTable();

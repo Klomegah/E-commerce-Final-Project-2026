@@ -313,8 +313,9 @@ function ask_home_slides(array $settings = null)
 }
 
 /**
- * Saves an uploaded JPG/PNG/WebP into uploads/ under a random name.
- * Returns [filename, error]; filename is null when no file was chosen.
+ * Saves an uploaded JPG/PNG/WebP in the database (lasting), and mirrors it
+ * into uploads/ as a cache. Returns [filename, error]; filename is null when
+ * no file was chosen. Upload fails if the database write fails.
  */
 function ask_store_image($file, $prefix = 'img')
 {

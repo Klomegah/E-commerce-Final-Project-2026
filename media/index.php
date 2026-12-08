@@ -17,9 +17,15 @@ $mimeFor = [
 ];
 $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 $disk = __DIR__ . '/../uploads/' . $name;
+$media = new MediaClass();
+$mime = $mimeFor[$ext] ?? 'application/octet-stream';
 
+/* Disk is a fast cache. Database is what survives Railway restarts. */
 if (is_file($disk)) {
-    $mime = $mimeFor[$ext] ?? 'application/octet-stream';
+    $bytes = @file_get_contents($disk);
+    if ($bytes !== false && $bytes !== '' && !$media->exists($name)) {
+        $media->put($name, $mime, $bytes);
+    }
     header('Content-Type: ' . $mime);
     header('Cache-Control: public, max-age=86400');
     header('Content-Length: ' . filesize($disk));
@@ -27,13 +33,13 @@ if (is_file($disk)) {
     exit;
 }
 
-$row = (new MediaClass())->get($name);
+$row = $media->get($name);
 if (!$row || $row['bytes'] === '' || $row['bytes'] === null) {
     http_response_code(404);
     exit;
 }
 
-header('Content-Type: ' . ($row['mime'] ?: ($mimeFor[$ext] ?? 'application/octet-stream')));
+header('Content-Type: ' . ($row['mime'] ?: $mime));
 header('Cache-Control: public, max-age=86400');
 header('Content-Length: ' . strlen($row['bytes']));
 echo $row['bytes'];

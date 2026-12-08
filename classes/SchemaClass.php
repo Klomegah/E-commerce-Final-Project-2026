@@ -162,6 +162,15 @@ class SchemaClass extends Database
                 UNIQUE KEY uq_block (service_id, block_date)
             ) ENGINE=InnoDB"
         );
+        /* Photos live here so Railway restarts cannot wipe them. */
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_media (
+                filename VARCHAR(120) NOT NULL PRIMARY KEY,
+                mime VARCHAR(40) NOT NULL,
+                bytes LONGBLOB NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB"
+        );
     }
 
     private function columnExists($table, $column)
