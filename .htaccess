@@ -1,5 +1,5 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^uploads/([A-Za-z0-9._-]+\.(?:jpe?g|png|webp|gif))$ media.php?f=$1 [L,NC]
+RewriteRule ^uploads/([A-Za-z0-9._-]+\.(?:jpe?g|png|webp|gif))$ media/?f=$1 [L,NC]
 </IfModule>

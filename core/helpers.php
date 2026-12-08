@@ -213,7 +213,7 @@ function print_image_url($path)
     if ($file === '') {
         return '';
     }
-    return BASE_URL . 'media.php?f=' . rawurlencode($file);
+    return BASE_URL . 'media/?f=' . rawurlencode($file);
 }
 
 /**

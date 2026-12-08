@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/core/core.php';
-require_once __DIR__ . '/classes/MediaClass.php';
+require_once __DIR__ . '/../core/core.php';
+require_once __DIR__ . '/../classes/MediaClass.php';
 
 $name = basename((string) ($_GET['f'] ?? ''));
 if (!preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|webp|gif)$/i', $name)) {
@@ -16,7 +16,7 @@ $mimeFor = [
     'gif' => 'image/gif',
 ];
 $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-$disk = __DIR__ . '/uploads/' . $name;
+$disk = __DIR__ . '/../uploads/' . $name;
 
 if (is_file($disk)) {
     $mime = $mimeFor[$ext] ?? 'application/octet-stream';

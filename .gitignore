@@ -32,6 +32,8 @@ logs/
 .vscode/
 .cursor/
 .agents/
+.taste-skill/
+skills-lock.json
 *.swp
 *.swo
 *~
@@ -59,4 +61,3 @@ build/
 .next/
 coverage/
 *.tsbuildinfo
-skills-lock.json
