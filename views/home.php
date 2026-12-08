@@ -14,14 +14,18 @@ $trustedLogos = array_map('credit_to_brand_entry', array_merge(
 $creditsUrl = BASE_URL . 'views/credits.php';
 $slides = ask_home_slides($settings);
 $prints = (new PrintClass())->getShopPrints();
-$works = array_values(array_filter((new SiteClass())->getPortfolio(), function ($work) {
-    return !empty($work['image']) && !empty($work['on_homepage']);
+$portfolio = array_values(array_filter((new SiteClass())->getPortfolio(), function ($work) {
+    return !empty($work['image']);
+}));
+$flaggedWorks = array_values(array_filter($portfolio, function ($work) {
+    return !empty($work['on_homepage']);
 }));
 
 $printCards = array_slice(array_values(array_filter($prints, function ($print) {
     return !empty($print['on_homepage']);
 })), 0, 4);
-$workShots = array_slice($works, 0, 4);
+/* Flagged pieces win. If none are flagged, the portfolio still appears. */
+$workShots = array_slice($flaggedWorks ?: $portfolio, 0, 4);
 $serviceNames = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($settings['home_services'] ?? '')))));
 if (!$serviceNames) {
     $serviceNames = ['Creative consultation', 'Creative research', 'Events coverage'];
