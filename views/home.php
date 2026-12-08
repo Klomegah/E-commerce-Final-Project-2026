@@ -14,9 +14,7 @@ $trustedLogos = array_map('credit_to_brand_entry', array_merge(
 $creditsUrl = BASE_URL . 'views/credits.php';
 $slides = ask_home_slides($settings);
 $prints = (new PrintClass())->getShopPrints();
-$portfolio = array_values(array_filter((new SiteClass())->getPortfolio(), function ($work) {
-    return !empty($work['image']);
-}));
+$portfolio = array_values((new SiteClass())->getPortfolio());
 $flaggedWorks = array_values(array_filter($portfolio, function ($work) {
     return !empty($work['on_homepage']);
 }));
@@ -150,10 +148,20 @@ echo '100% { transform: translateY(-' . ($steps * 1.15) . 'em); }' . "\n";
             <h2 id="work-heading">Work</h2>
             <a class="text-link" href="<?= e($portfolioHref) ?>">See more of my work</a>
         </div>
-        <div class="home-scatter">
+        <div class="home-print-row">
             <?php foreach ($workShots as $work): ?>
-                <a href="<?= e($portfolioHref . '#work-' . (int) $work['item_id']) ?>">
-                    <img src="<?= e(print_image_url($work['image'])) ?>" alt="<?= e($work['title']) ?>">
+                <a class="home-card" href="<?= e($portfolioHref . '#work-' . (int) $work['item_id']) ?>">
+                    <span class="home-card-frame"><?= print_visual([
+                        'image' => $work['image'] ?? '',
+                        'title' => $work['title'],
+                        'code' => '',
+                        'print_id' => $work['item_id'],
+                        'orientation' => $work['orientation'] ?: 'portrait',
+                    ]) ?></span>
+                    <span class="home-card-meta">
+                        <strong><?= e($work['title']) ?></strong>
+                        <span><?= e(implode(' · ', array_filter([$work['client'] ?? '', $work['year_made'] ?? '']))) ?></span>
+                    </span>
                 </a>
             <?php endforeach; ?>
         </div>
