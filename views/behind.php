@@ -35,9 +35,6 @@ require __DIR__ . '/layout/header.php';
                         </div>
                         <h2><?= e($r['title']) ?></h2>
                     </a>
-                    <?php if (is_admin()): ?>
-                        <a class="btn btn-edit btn-sm" href="<?= BASE_URL ?>views/admin/behind_write.php?id=<?= (int) $r['behind_id'] ?>">Edit</a>
-                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>
