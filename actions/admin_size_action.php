@@ -9,7 +9,11 @@ $back = BASE_URL . 'views/admin/sizes.php';
 $op = $_POST['op'] ?? 'save';
 
 if ($op === 'delete') {
-    $model->delete((int) ($_POST['size_id'] ?? 0));
+    $id = (int) ($_POST['size_id'] ?? 0);
+    if ($id < 1) {
+        ask_form_error('That size could not be removed.', [], $back);
+    }
+    $model->delete($id);
     ask_form_success($back, 'Size removed.');
 }
 

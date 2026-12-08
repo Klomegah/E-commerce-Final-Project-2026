@@ -43,8 +43,8 @@ require __DIR__ . '/../layout/admin_header.php';
     <p class="notice">These photographs fill the homepage and crossfade, one at a time. Add as many as you want. Drag ⠿ or use Move up / down to reorder.</p>
 
     <section class="card form-stack" style="margin-bottom:20px;max-width:720px">
-        <label>Subtitle under AskPhotos
-            <input name="home_subtitle" value="<?= e($homeSubtitle) ?>" maxlength="160" placeholder="Documentary photographer based in Accra">
+        <label>Line on the homepage photograph
+            <input name="home_subtitle" value="<?= e($homeSubtitle === 'Documentary photographer based in Accra' ? 'Photography, creative direction, film.' : $homeSubtitle) ?>" maxlength="160" placeholder="Photography, creative direction, film.">
         </label>
     </section>
 
@@ -76,6 +76,13 @@ require __DIR__ . '/../layout/admin_header.php';
         </label>
         <p class="muted" style="margin:4px 0 0">Choose one or several. They join the sequence in the order you save them.</p>
         <button class="btn btn-primary btn-sm" type="submit">Save</button>
+    </section>
+
+    <section class="card form-stack" style="margin-bottom:20px;max-width:720px">
+        <label>Services on the homepage
+            <textarea name="home_services" rows="5"><?= e($settings['home_services'] ?? "Creative consultation\nCreative research\nEvents coverage") ?></textarea>
+        </label>
+        <p class="muted" style="margin:4px 0 0">One line each. These roll under Prints. Add or remove lines here.</p>
     </section>
 
     <section class="card form-stack" style="max-width:560px;margin-bottom:20px">

@@ -12,9 +12,8 @@ $print = $id ? $model->getById($id) : null;
 if ($id && !$print) {
     ask_not_found();
 }
-$collections = $model->getCollections('shop');
 $sizes = (new SizeClass())->getAll(true);
-$sizeLabels = array_column($sizes, 'label') ?: ['A1', 'A3', 'A4'];
+$sizeLabels = array_column($sizes, 'label') ?: ['A0', 'A1'];
 $mediumOptions = ask_print_mediums();
 $defaultMedium = array_key_first($mediumOptions) ?: 'luster';
 if (isset($mediumOptions['luster'])) {
@@ -46,17 +45,7 @@ require __DIR__ . '/../layout/admin_header.php';
     <section class="card form-stack">
         <label>Title<input name="title" required value="<?= e($v('title')) ?>"></label>
         <?php if ($print): ?><p class="label"><?= e($print['code']) ?></p><?php endif; ?>
-        <div class="form-2">
-            <label>Category
-                <select name="collection_id">
-                    <option value="0">None</option>
-                    <?php foreach ($collections as $c): ?>
-                        <option value="<?= $c['collection_id'] ?>" <?= (int) $v('collection_id') === (int) $c['collection_id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>Year<input type="number" name="year_taken" min="1950" max="<?= date('Y') ?>" value="<?= e($v('year_taken')) ?>"></label>
-        </div>
+        <label>Year<input type="number" name="year_taken" min="1950" max="<?= date('Y') ?>" value="<?= e($v('year_taken')) ?>"></label>
         <label>Location<input name="location" value="<?= e($v('location')) ?>"></label>
         <label>Story<textarea name="story" rows="5"><?= e($v('story')) ?></textarea></label>
 
@@ -120,6 +109,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <section class="card form-stack">
             <h2>Visibility</h2>
             <label class="check"><input type="checkbox" name="is_active" value="1" <?= $v('is_active', 1) ? 'checked' : '' ?>> Live in shop</label>
+            <label class="check"><input type="checkbox" name="on_homepage" value="1" <?= !empty($v('on_homepage')) ? 'checked' : '' ?>> Show on the homepage</label>
             <button class="btn btn-primary">Save print</button>
         </section>
     </div>

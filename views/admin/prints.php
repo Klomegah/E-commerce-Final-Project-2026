@@ -26,8 +26,8 @@ require __DIR__ . '/../layout/admin_header.php';
     <table class="table">
         <thead>
             <tr>
-                <th></th><th>Code</th><th>Title</th><th>Collection</th><th>Edition</th>
-                <th>Softcopy</th><th>From</th><th>Status</th><th></th>
+                <th></th><th>Code</th><th>Title</th><th>Edition</th>
+                <th>Softcopy</th><th>From</th><th>Status</th><th>Home</th><th></th>
             </tr>
         </thead>
         <tbody>
@@ -39,11 +39,11 @@ require __DIR__ . '/../layout/admin_header.php';
                 <td class="thumb-cell"><?= print_visual($p) ?></td>
                 <td><?= e($p['code']) ?></td>
                 <td><?= e($p['title']) ?></td>
-                <td><?= e($p['collection_name'] ?: '-') ?></td>
                 <td><?= $p['edition_type'] === 'limited' ? (int) $p['editions_sold'] . ' / ' . (int) $p['edition_size'] . ' sold' : 'Open' ?></td>
                 <td><?= !empty($p['softcopy_file']) ? '✓' : '<span class="muted">—</span>' ?></td>
                 <td><?= $p['from_price'] ? money($p['from_price']) : '-' ?></td>
                 <td><?= $trashed ? 'In trash' : ($p['is_active'] ? 'Live' : 'Archived') ?></td>
+                <td><?= !empty($p['on_homepage']) ? 'Yes' : '<span class="muted">—</span>' ?></td>
                 <td class="row-actions">
                     <?php if ($trashed): ?>
                         <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" style="display:inline">

@@ -3,7 +3,8 @@ require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
 
-$all = (new SiteClass())->getPortfolio();
+$site = new SiteClass();
+$all = $site->getPortfolio();
 $behindModel = new BehindClass();
 
 $portfolioStory = function (array $w) use ($behindModel) {
@@ -20,18 +21,22 @@ $portfolioStory = function (array $w) use ($behindModel) {
 
 /* Every uploaded work is on the page. */
 $works = array_values($all);
+$frameMap = $site->portfolioFrames(array_column($works, 'item_id'));
 
-$pageTitle = 'Portfolio';
+$pageTitle = 'Images';
 $navActive = 'portfolio';
+if ($works) {
+    $bodyClass = 'has-grade';
+}
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Portfolio', 'url' => null],
+    ['label' => 'Images', 'url' => null],
 ];
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap behind-tabs-head portfolio-journal-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <h1>Portfolio</h1>
+    <h1>Images</h1>
 </section>
 
 <?php if (!$works): ?>
@@ -39,9 +44,9 @@ require __DIR__ . '/layout/header.php';
     <p class="muted">Nothing here yet.</p>
 </section>
 <?php else: ?>
-<section class="journal-section" aria-label="Portfolio">
+<section class="journal-section" aria-label="Images">
     <div class="jsc-root photo-journal" data-journal tabindex="0"
-         role="region" aria-roledescription="carousel" aria-label="Portfolio">
+         role="region" aria-roledescription="carousel" aria-label="Images">
         <div class="jsc-stage" data-jsc-stage>
             <div class="jsc-floor" aria-hidden="true"></div>
             <div class="jsc-view">
@@ -49,10 +54,20 @@ require __DIR__ . '/layout/header.php';
                     <?php foreach ($works as $i => $w):
                         $story = $portfolioStory($w);
                         $img = print_image_url($w['image']);
-                        $meta = implode(' · ', array_filter([$w['category'], $w['client'], $w['year_made']]));
+                        $meta = implode(' · ', array_filter([$w['client'], $w['year_made']]));
                         $storyUrl = $story ? (BASE_URL . 'views/behind_post.php?slug=' . rawurlencode($story['slug'])) : '';
                         $pressLabel = trim((string) ($w['press_label'] ?? ''));
                         $pressUrl = trim((string) ($w['press_url'] ?? ''));
+                        $set = [];
+                        if ($img) {
+                            $set[] = $img;
+                        }
+                        foreach ($frameMap[(int) $w['item_id']] ?? [] as $frame) {
+                            $frameUrl = print_image_url($frame['image'] ?? '');
+                            if ($frameUrl !== '' && !in_array($frameUrl, $set, true)) {
+                                $set[] = $frameUrl;
+                            }
+                        }
                         ob_start();
                     ?>
                                 <div class="jsc-sheet" style="background:#111">
@@ -83,6 +98,7 @@ require __DIR__ . '/layout/header.php';
                              data-story-label="<?= $story ? 'Read about this image' : '' ?>"
                              data-press-url="<?= e($pressUrl) ?>"
                              data-press-label="<?= e($pressLabel) ?>"
+                             data-frames="<?= e(json_encode($set, JSON_UNESCAPED_SLASHES)) ?>"
                              role="group" aria-roledescription="spread"
                              aria-label="<?= e($w['title']) ?>"
                              aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
@@ -102,21 +118,23 @@ require __DIR__ . '/layout/header.php';
             <button type="button" class="jsc-nav jsc-nav-prev" data-jsc-prev aria-label="Previous work">←</button>
             <button type="button" class="jsc-nav jsc-nav-next" data-jsc-next aria-label="Next work">→</button>
             <?php endif; ?>
+            <button type="button" class="jsc-open" data-jsc-view>View <span aria-hidden="true">→</span></button>
         </div>
     </div>
 </section>
 <?php endif; ?>
 
-<div class="lightbox" data-lightbox-box hidden role="dialog" aria-modal="true" aria-label="Work">
-    <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">Close</button>
-    <div class="lightbox-inner">
-        <div class="lightbox-media" data-lightbox-media></div>
-        <div class="lightbox-text">
+<div class="lightbox work-sheet" data-lightbox-box hidden role="dialog" aria-modal="true" aria-label="Work">
+    <button type="button" class="lightbox-close" data-lightbox-close>Close</button>
+    <div class="work-sheet-scroll">
+        <div class="work-sheet-hero" data-lightbox-media></div>
+        <div class="work-sheet-copy">
             <h2 class="h3" data-lightbox-title></h2>
             <p class="label" data-lightbox-meta></p>
             <p class="muted" data-lightbox-desc></p>
             <div class="lightbox-actions" data-lightbox-actions hidden></div>
         </div>
+        <div class="work-sheet-set" data-lightbox-set hidden></div>
     </div>
 </div>
 

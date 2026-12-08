@@ -4,101 +4,28 @@ require_once __DIR__ . '/../core/db_class.php';
 
 class PrintClass extends Database
 {
-    private const LIST_SELECT = 'SELECT p.*, c.name AS collection_name, c.slug AS collection_slug,
+    public function __construct()
+    {
+        parent::__construct();
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+    }
+
+    private const LIST_SELECT = 'SELECT p.*,
             (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1 AND v.medium <> \'softcopy\') AS from_price
-        FROM askphotos_prints p
-        LEFT JOIN askphotos_collections c ON c.collection_id = p.collection_id';
-
-    /* ---------- Collections ---------- */
-
-    /** $scope: all | shop | portfolio */
-    public function getCollections($scope = 'all')
-    {
-        $this->ensureCollectionScope();
-        $where = '';
-        if ($scope === 'shop') {
-            $where = ' WHERE c.for_shop = 1';
-        } elseif ($scope === 'portfolio') {
-            $where = ' WHERE c.for_portfolio = 1';
-        }
-        return $this->fetchAll(
-            'SELECT c.*, (SELECT COUNT(*) FROM askphotos_prints p WHERE p.collection_id = c.collection_id AND p.is_active = 1 AND p.deleted_at IS NULL) AS print_count
-             FROM askphotos_collections c' . $where . ' ORDER BY sort_order, name'
-        );
-    }
-
-    public function getCollectionBySlug($slug, $scope = 'all')
-    {
-        $this->ensureCollectionScope();
-        $sql = 'SELECT * FROM askphotos_collections WHERE slug = ?';
-        if ($scope === 'shop') {
-            $sql .= ' AND for_shop = 1';
-        } elseif ($scope === 'portfolio') {
-            $sql .= ' AND for_portfolio = 1';
-        }
-        return $this->fetchOne($sql, 's', [$slug]);
-    }
-
-    public function saveCollection($id, $name, $description, $forShop = true, $forPortfolio = true)
-    {
-        $this->ensureCollectionScope();
-        $forShop = $forShop ? 1 : 0;
-        $forPortfolio = $forPortfolio ? 1 : 0;
-        if ($id > 0) {
-            return $this->execute(
-                'UPDATE askphotos_collections SET name = ?, description = ?, for_shop = ?, for_portfolio = ? WHERE collection_id = ?',
-                'ssiii', [$name, $description, $forShop, $forPortfolio, (int) $id]
-            );
-        }
-        $this->execute(
-            'INSERT INTO askphotos_collections (name, slug, description, for_shop, for_portfolio) VALUES (?, ?, ?, ?, ?)',
-            'sssii', [$name, $this->uniqueSlug('askphotos_collections', slugify($name)), $description, $forShop, $forPortfolio]
-        );
-        return $this->lastId();
-    }
-
-    private function ensureCollectionScope()
-    {
-        static $done = false;
-        if ($done) {
-            return;
-        }
-        $done = true;
-        foreach (['for_shop' => 'TINYINT(1) NOT NULL DEFAULT 1', 'for_portfolio' => 'TINYINT(1) NOT NULL DEFAULT 1'] as $col => $def) {
-            $exists = $this->fetchOne(
-                "SELECT COUNT(*) AS n FROM information_schema.COLUMNS
-                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'askphotos_collections' AND COLUMN_NAME = ?",
-                's',
-                [$col]
-            );
-            if ($exists && (int) $exists['n'] === 0) {
-                $this->conn->query("ALTER TABLE askphotos_collections ADD COLUMN `$col` $def");
-            }
-        }
-    }
-
-    /** Prints in the collection move to "no collection" (foreign key ON DELETE SET NULL). */
-    public function deleteCollection($id)
-    {
-        return $this->execute('DELETE FROM askphotos_collections WHERE collection_id = ?', 'i', [(int) $id]);
-    }
+        FROM askphotos_prints p';
 
     /* ---------- Prints ---------- */
 
     /**
      * Shop listing. $sort: newest | price_asc | price_desc.
      */
-    public function getShopPrints($collectionId = 0, $edition = '', $sort = 'newest', $search = '')
+    public function getShopPrints($edition = '', $sort = 'newest', $search = '')
     {
         $where = ['p.is_active = 1', 'p.deleted_at IS NULL'];
         $types = '';
         $params = [];
 
-        if ($collectionId > 0) {
-            $where[] = 'p.collection_id = ?';
-            $types .= 'i';
-            $params[] = (int) $collectionId;
-        }
         if (in_array($edition, ['open', 'limited'], true)) {
             $where[] = 'p.edition_type = ?';
             $types .= 's';
@@ -128,11 +55,11 @@ class PrintClass extends Database
         return $this->fetchOne(self::LIST_SELECT . ' WHERE p.print_id = ?', 'i', [(int) $id]);
     }
 
-    public function getRelated($printId, $collectionId, $limit = 3)
+    public function getRelated($printId, $limit = 3)
     {
         return $this->fetchAll(
-            self::LIST_SELECT . ' WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.print_id <> ? AND p.collection_id <=> ? ORDER BY RAND() LIMIT ?',
-            'iii', [(int) $printId, $collectionId === null ? null : (int) $collectionId, (int) $limit]
+            self::LIST_SELECT . ' WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.print_id <> ? ORDER BY RAND() LIMIT ?',
+            'ii', [(int) $printId, (int) $limit]
         );
     }
 
@@ -198,29 +125,29 @@ class PrintClass extends Database
 
     public function save($id, array $d)
     {
-        $collectionId = $d['collection_id'] > 0 ? (int) $d['collection_id'] : null;
         $editionSize = $d['edition_type'] === 'limited' ? (int) $d['edition_size'] : null;
 
         if ($id > 0) {
             $this->execute(
-                'UPDATE askphotos_prints SET collection_id = ?, title = ?, story = ?, location = ?, year_taken = ?,
-                    edition_type = ?, edition_size = ?, is_featured = ?, is_active = ?
+                'UPDATE askphotos_prints SET title = ?, story = ?, location = ?, year_taken = ?,
+                    edition_type = ?, edition_size = ?, is_featured = ?, is_active = ?, on_homepage = ?
                  WHERE print_id = ?',
-                'isssisiiii',
-                [$collectionId, $d['title'], $d['story'], $d['location'], $d['year_taken'] ?: null,
-                 $d['edition_type'], $editionSize, (int) $d['is_featured'], (int) $d['is_active'], (int) $id]
+                'sssisiiiii',
+                [$d['title'], $d['story'], $d['location'], $d['year_taken'] ?: null,
+                 $d['edition_type'], $editionSize, (int) $d['is_featured'], (int) $d['is_active'],
+                 (int) !empty($d['on_homepage']), (int) $id]
             );
             return (int) $id;
         }
 
         $this->execute(
-            'INSERT INTO askphotos_prints (collection_id, title, slug, code, story, location, year_taken,
-                edition_type, edition_size, is_featured, is_active)
+            'INSERT INTO askphotos_prints (title, slug, code, story, location, year_taken,
+                edition_type, edition_size, is_featured, is_active, on_homepage)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'isssssisiii',
-            [$collectionId, $d['title'], $this->uniqueSlug('askphotos_prints', slugify($d['title'])), 'NEW-' . bin2hex(random_bytes(6)),
+            'sssssisiiii',
+            [$d['title'], $this->uniqueSlug('askphotos_prints', slugify($d['title'])), 'NEW-' . bin2hex(random_bytes(6)),
              $d['story'], $d['location'], $d['year_taken'] ?: null, $d['edition_type'], $editionSize,
-             (int) $d['is_featured'], (int) $d['is_active']]
+             (int) $d['is_featured'], (int) $d['is_active'], (int) !empty($d['on_homepage'])]
         );
         $id = $this->lastId();
         $this->execute('UPDATE askphotos_prints SET code = ? WHERE print_id = ?', 'si', [print_code($id), $id]);
@@ -268,7 +195,7 @@ class PrintClass extends Database
         return $this->fetchAll(
             'SELECT * FROM askphotos_print_variants WHERE print_id = ?' . ($activeOnly ? ' AND is_active = 1' : '') .
             " ORDER BY FIELD(medium, 'luster', 'canvas', 'acrylic', 'softcopy'),
-                      FIELD(size_label, 'A1', 'A2', 'A3', 'A4', 'A5'), size_label, price",
+                      FIELD(size_label, 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'), size_label, price",
             'i', [(int) $printId]
         );
     }

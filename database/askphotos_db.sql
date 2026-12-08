@@ -28,17 +28,8 @@ CREATE TABLE askphotos_login_attempts (
     INDEX (email, attempted_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE askphotos_collections (
-    collection_id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    slug VARCHAR(120) NOT NULL UNIQUE,
-    description TEXT,
-    sort_order INT NOT NULL DEFAULT 0
-) ENGINE=InnoDB;
-
 CREATE TABLE askphotos_prints (
     print_id INT AUTO_INCREMENT PRIMARY KEY,
-    collection_id INT DEFAULT NULL,
     title VARCHAR(150) NOT NULL,
     slug VARCHAR(170) NOT NULL UNIQUE,
     code VARCHAR(30) NOT NULL UNIQUE,
@@ -55,8 +46,7 @@ CREATE TABLE askphotos_prints (
     softcopy_file VARCHAR(255) DEFAULT NULL,
     softcopy_original VARCHAR(255) DEFAULT NULL,
     deleted_at DATETIME DEFAULT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (collection_id) REFERENCES askphotos_collections(collection_id) ON DELETE SET NULL
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- One row per size and medium. The admin sets these prices per print.
@@ -188,19 +178,13 @@ CREATE TABLE askphotos_bookings (
 INSERT INTO askphotos_customers (customer_name, customer_email, customer_pass, user_role) VALUES
 ('Cianeh (Admin)', 'admin@askphotos.local', '$2y$10$V1dqqWk.oFDpShERd/ZCJe8A5vy5nO/CuwJ9C7qy/AhRJ4v7U1rgO', 1);
 
-INSERT INTO askphotos_collections (name, slug, description, sort_order) VALUES
-('Culture', 'culture', 'Festivals, markets and everyday rituals.', 3),
-('Landscapes', 'landscapes', 'Coast, lagoon and land.', 2),
-('Portraits', 'portraits', 'People met along the way.', 1),
-('Film', 'film', 'Short documentary films.', 4);
-
-INSERT INTO askphotos_prints (collection_id, title, slug, code, story, location, year_taken, orientation, edition_type, edition_size, is_featured) VALUES
-(1, 'Makola, Midday', 'makola-midday', 'TMP-ACC1', 'Placeholder story. Traders at Makola market at the busiest hour of the day.', 'Makola, Accra', 2025, 'landscape', 'open', NULL, 1),
-(1, 'Tro-tro Window', 'tro-tro-window', 'TMP-ACC2', 'Placeholder story. A passenger looking out on the Ring Road.', 'Accra', 2024, 'portrait', 'limited', 25, 1),
-(2, 'Jamestown Nets', 'jamestown-nets', 'TMP-COA1', 'Placeholder story. Fishermen mending nets before dawn.', 'Jamestown, Accra', 2025, 'landscape', 'limited', 15, 1),
-(2, 'Ada Estuary', 'ada-estuary', 'TMP-COA2', 'Placeholder story. Where the Volta meets the sea.', 'Ada Foah', 2023, 'landscape', 'open', NULL, 0),
-(3, 'Auntie Esi', 'auntie-esi', 'TMP-POR1', 'Placeholder story. A kenkey seller in Osu.', 'Osu, Accra', 2024, 'portrait', 'open', NULL, 1),
-(3, 'Chalewote Dancer', 'chalewote-dancer', 'TMP-POR2', 'Placeholder story. Chale Wote festival, 2024.', 'Jamestown, Accra', 2024, 'square', 'limited', 10, 0);
+INSERT INTO askphotos_prints (title, slug, code, story, location, year_taken, orientation, edition_type, edition_size, is_featured) VALUES
+('Makola, Midday', 'makola-midday', 'TMP-ACC1', 'Placeholder story. Traders at Makola market at the busiest hour of the day.', 'Makola, Accra', 2025, 'landscape', 'open', NULL, 1),
+('Tro-tro Window', 'tro-tro-window', 'TMP-ACC2', 'Placeholder story. A passenger looking out on the Ring Road.', 'Accra', 2024, 'portrait', 'limited', 25, 1),
+('Jamestown Nets', 'jamestown-nets', 'TMP-COA1', 'Placeholder story. Fishermen mending nets before dawn.', 'Jamestown, Accra', 2025, 'landscape', 'limited', 15, 1),
+('Ada Estuary', 'ada-estuary', 'TMP-COA2', 'Placeholder story. Where the Volta meets the sea.', 'Ada Foah', 2023, 'landscape', 'open', NULL, 0),
+('Auntie Esi', 'auntie-esi', 'TMP-POR1', 'Placeholder story. A kenkey seller in Osu.', 'Osu, Accra', 2024, 'portrait', 'open', NULL, 1),
+('Chalewote Dancer', 'chalewote-dancer', 'TMP-POR2', 'Placeholder story. Chale Wote festival, 2024.', 'Jamestown, Accra', 2024, 'square', 'limited', 10, 0);
 
 UPDATE askphotos_prints SET code = CONCAT('P', LPAD(print_id, 3, '0'));
 
@@ -222,7 +206,6 @@ WHERE slug = 'creative-consultation';
 CREATE TABLE askphotos_portfolio (
     item_id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(150) NOT NULL,
-    collection_id INT DEFAULT NULL,
     client VARCHAR(120) DEFAULT NULL,
     year_made SMALLINT DEFAULT NULL,
     description TEXT,
@@ -234,8 +217,15 @@ CREATE TABLE askphotos_portfolio (
     sort_order INT NOT NULL DEFAULT 0,
     is_featured TINYINT(1) NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (collection_id) REFERENCES askphotos_collections(collection_id) ON DELETE SET NULL
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE askphotos_portfolio_frames (
+    frame_id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    KEY idx_frames_item (item_id, sort_order)
 ) ENGINE=InnoDB;
 
 CREATE TABLE askphotos_settings (
@@ -243,21 +233,21 @@ CREATE TABLE askphotos_settings (
     setting_value TEXT
 ) ENGINE=InnoDB;
 
-INSERT INTO askphotos_portfolio (title, collection_id, client, year_made, description, orientation, sort_order, is_featured) VALUES
-('Salt Women of Ada', 2, 'Personal project', 2025, 'Placeholder. The women who harvest salt on the Songor lagoon.', 'landscape', 1, 1),
-('Kayayei', 1, 'NGO commission', 2024, 'Placeholder. Head porters in Accra\'s markets.', 'portrait', 2, 0),
-('Homowo', 1, 'Editorial', 2024, 'Placeholder. The Ga harvest festival in Jamestown.', 'landscape', 3, 1),
-('Faces of Osu', 3, 'Personal project', 2023, 'Placeholder. A portrait series of neighbours.', 'square', 4, 0),
-('Fishing at Dawn', 4, 'Short documentary', 2023, 'Placeholder. A 6-minute film on Jamestown fishermen.', 'landscape', 5, 1),
-('Volta Morning', 2, 'Personal project', 2022, 'Placeholder.', 'landscape', 6, 0),
-('Barber, Nima', 3, 'Personal project', 2022, 'Placeholder.', 'portrait', 7, 0),
-('Chale Wote 2023', 1, 'Editorial', 2023, 'Placeholder.', 'landscape', 8, 0);
+INSERT INTO askphotos_portfolio (title, client, year_made, description, orientation, sort_order, is_featured) VALUES
+('Salt Women of Ada', 'Personal project', 2025, 'Placeholder. The women who harvest salt on the Songor lagoon.', 'landscape', 1, 1),
+('Kayayei', 'NGO commission', 2024, 'Placeholder. Head porters in Accra\'s markets.', 'portrait', 2, 0),
+('Homowo', 'Editorial', 2024, 'Placeholder. The Ga harvest festival in Jamestown.', 'landscape', 3, 1),
+('Faces of Osu', 'Personal project', 2023, 'Placeholder. A portrait series of neighbours.', 'square', 4, 0),
+('Fishing at Dawn', 'Short documentary', 2023, 'Placeholder. A 6-minute film on Jamestown fishermen.', 'landscape', 5, 1),
+('Volta Morning', 'Personal project', 2022, 'Placeholder.', 'landscape', 6, 0),
+('Barber, Nima', 'Personal project', 2022, 'Placeholder.', 'portrait', 7, 0),
+('Chale Wote 2023', 'Editorial', 2023, 'Placeholder.', 'landscape', 8, 0);
 
 INSERT INTO askphotos_settings (setting_key, setting_value) VALUES
 ('hero_image', NULL),
 ('hero_label', 'Photography · Creative direction · Film'),
 ('hero_title', 'Dark skin and African stories,\ntold with Accra light.'),
-('home_subtitle', 'Documentary photographer based in Accra'),
+('home_subtitle', 'Photography, creative direction, film.'),
 ('home_slides', '[]'),
 ('footer_blurb', 'Documentary lifestyle photography, creative direction and film from Accra.'),
 ('press_names', 'The Guardian\nCondé Nast Traveler\nPhoto Vogue\nIt''s Nice That\nBritish Journal of Photography'),
@@ -270,7 +260,7 @@ INSERT IGNORE INTO askphotos_settings (setting_key, setting_value) VALUES
 ('about_title', 'Hi, I''m Sianeh.'),
 ('about_body', 'I''m Sianeh A. Kpukuyou - Ask - a documentary lifestyle photographer, creative director and filmmaker based in Accra. My work celebrates dark skin and African stories in warm, sunlit frames.'),
 ('about_clients', 'WaterAid\nParamount\nTate Modern\nEl Anatsui\nBlack Women in Architecture'),
-('home_subtitle', 'Documentary photographer based in Accra'),
+('home_subtitle', 'Photography, creative direction, film.'),
 ('home_slides', '[]');
 
 -- Digital presets
@@ -324,7 +314,7 @@ CREATE TABLE IF NOT EXISTS askphotos_activity_log (
     INDEX (user_id)
 ) ENGINE=InnoDB;
 
--- Print sizes (A1 / A2 / A4 by default; admin can add more)
+-- Print sizes. A0 and A1 only. Do not reinsert sizes an admin has deleted.
 CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
     size_id INT AUTO_INCREMENT PRIMARY KEY,
     label VARCHAR(40) NOT NULL,
@@ -334,9 +324,8 @@ CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO askphotos_print_sizes (label, sort_order) VALUES
-    ('A1', 1),
-    ('A3', 2),
-    ('A4', 3);
+    ('A0', 1),
+    ('A1', 2);
 
 CREATE TABLE IF NOT EXISTS askphotos_print_mediums (
     medium_id INT AUTO_INCREMENT PRIMARY KEY,

@@ -46,6 +46,7 @@ require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <p class="page-back"><a class="text-link" href="<?= BASE_URL ?>index.php">Back to home</a></p>
     <nav class="chip-row shop-tabs" data-section-tabs aria-label="Jump to">
         <a class="chip active" href="#packages" data-section-tab>Packages</a>
         <a class="chip" href="#custom" data-section-tab>Custom work</a>
@@ -107,10 +108,9 @@ require __DIR__ . '/layout/header.php';
 </section>
 
 <section class="band band-sand" id="enquire">
-    <div class="wrap split">
-        <div>
+    <div class="wrap">
+        <div class="enquire-center">
             <h2>Book or enquire</h2>
-        </div>
         <?php if (is_admin()): ?>
         <div class="panel">
             <p class="notice">Enquiries are off · <a class="text-link" href="<?= BASE_URL ?>views/admin/bookings.php">Open bookings</a></p>
@@ -183,6 +183,7 @@ require __DIR__ . '/layout/header.php';
             <button class="btn btn-primary btn-block" type="submit" data-booking-submit>Send enquiry</button>
         </form>
         <?php endif; ?>
+        </div>
     </div>
 </section>
 

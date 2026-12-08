@@ -1,5 +1,5 @@
 -- Section 1: print sizes catalog + Go deeper links.
--- Softcopy is a medium key (no schema change). Sizes here are a starter list; admin can add more.
+-- Softcopy is a medium key (no schema change). Catalog is A0 and A1.
 
 CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
     size_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -10,9 +10,8 @@ CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO askphotos_print_sizes (label, sort_order) VALUES
-    ('A1', 1),
-    ('A2', 2),
-    ('A4', 3);
+    ('A0', 1),
+    ('A1', 2);
 
 CREATE TABLE IF NOT EXISTS askphotos_print_links (
     link_id INT AUTO_INCREMENT PRIMARY KEY,

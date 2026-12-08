@@ -371,7 +371,7 @@ function ask_log_activity($action, $area = null, $subject = null)
             $areas = [
                 'admin_order_action' => 'Orders', 'admin_save_print_action' => 'Prints', 'admin_size_action' => 'Print sizes',
                 'admin_preset_action' => 'Presets', 'admin_booking_action' => 'Bookings', 'admin_save_service_action' => 'Services',
-                'admin_collection_action' => 'Categories', 'admin_site_action' => 'Website',
+                'admin_site_action' => 'Website',
                 'admin_exhibition_action' => 'Exhibitions', 'admin_behind_action' => 'Behind The Image',
                 'admin_award_action' => 'Awards',
             ];

@@ -623,3 +623,18 @@ function print_visual(array $print, $class = '')
     return '<div class="print-img placeholder tone-' . $tone . ' ' . e($class) . '" style="aspect-ratio:' . $ratio . '" role="img" aria-label="'
         . e($print['title']) . ' (photo coming soon)"><span>' . e($print['code'] ?? '') . '</span></div>';
 }
+
+/** Stroke icon for a known social network. The name stays in the link label. */
+function ask_social_icon($label)
+{
+    $key = strtolower(preg_replace('/[^a-z]/i', '', (string) $label));
+    $svg = [
+        'instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/>',
+        'tiktok' => '<path d="M9 17.6a2.8 2.8 0 1 0 2.8-2.8V6.2"/><path d="M11.8 6.2c.7 2.3 2.3 3.7 4.6 3.9"/>',
+        'pinterest' => '<circle cx="12" cy="12" r="8"/><path d="M9.4 17.4c.4-1.3.9-2.8 1.1-3.8.1-.5-.1-.9-.4-1.2-.6-.4-1-1-1-1.7 0-1.5 1.2-2.6 2.9-2.6 1.5 0 2.5 1 2.5 2.3 0 1.7-.9 3-2.3 3-.5 0-1-.3-1.2-.7"/>',
+        'linkedin' => '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 10.5V17M8 7.4h.01M12 17v-3.8a2 2 0 0 1 4 0V17"/>',
+        'email' => '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
+    ];
+    $inner = $svg[$key] ?? '<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9l3 3-3 3"/>';
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' . $inner . '</svg>';
+}

@@ -4,36 +4,26 @@ require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/WishlistClass.php';
 
 $model = new PrintClass();
-$collections = $model->getCollections('shop');
-$current = isset($_GET['collection']) ? $model->getCollectionBySlug((string) $_GET['collection'], 'shop') : false;
 $edition = (string) ($_GET['edition'] ?? '');
 $sort = (string) ($_GET['sort'] ?? 'newest');
 $search = trim((string) ($_GET['q'] ?? ''));
-$prints = $model->getShopPrints($current ? (int) $current['collection_id'] : 0, $edition, $sort, $search);
+$prints = $model->getShopPrints($edition, $sort, $search);
 $wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
 
-$pageTitle = $current ? $current['name'] : ($edition === 'limited' ? 'Limited editions' : 'Prints');
+$pageTitle = $edition === 'limited' ? 'Limited editions' : 'Prints';
 $navActive = 'prints';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
-    ['label' => 'Prints', 'url' => $current || $edition ? BASE_URL . 'views/shop.php' : null],
+    ['label' => 'Prints', 'url' => $edition ? BASE_URL . 'views/shop.php' : null],
 ];
-if ($current) {
-    $breadcrumbs[] = ['label' => $current['name'], 'url' => null];
-} elseif ($edition === 'limited') {
+if ($edition === 'limited') {
     $breadcrumbs[] = ['label' => 'Limited editions', 'url' => null];
 }
-$query = function (array $change) {
-    return BASE_URL . 'views/shop.php?' . http_build_query(array_filter(array_merge($_GET, $change), 'strlen'));
-};
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <?php if ($current): ?>
-        <h1><?= e($current['name']) ?></h1>
-        <?php if ($current['description']): ?><p class="lede"><?= e($current['description']) ?></p><?php endif; ?>
-    <?php elseif ($edition === 'limited'): ?>
+    <?php if ($edition === 'limited'): ?>
         <h1>Limited editions</h1>
     <?php else: ?>
         <h1>Prints</h1>
@@ -45,15 +35,7 @@ require __DIR__ . '/layout/header.php';
 </section>
 
 <section class="wrap shop-bar">
-    <nav class="chip-row" aria-label="Collections">
-        <a class="chip <?= !$current ? 'active' : '' ?>" href="<?= e($query(['collection' => ''])) ?>">All</a>
-        <?php foreach ($collections as $c): ?>
-            <a class="chip <?= $current && $current['collection_id'] == $c['collection_id'] ? 'active' : '' ?>"
-               href="<?= e($query(['collection' => $c['slug']])) ?>"><?= e($c['name']) ?></a>
-        <?php endforeach; ?>
-    </nav>
     <form class="shop-filters" method="get">
-        <?php if ($current): ?><input type="hidden" name="collection" value="<?= e($current['slug']) ?>"><?php endif; ?>
         <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search by title">
         <select name="edition" onchange="this.form.submit()">
             <option value="">All editions</option>

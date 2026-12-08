@@ -7,6 +7,7 @@ class SchemaClass extends Database
 {
     public function ensureAll()
     {
+        $this->dropCategories();
         $this->addColumn('askphotos_customers', 'customer_country', "VARCHAR(80) DEFAULT NULL");
         $this->addColumn('askphotos_customers', 'marketing_opt_in', 'TINYINT(1) NOT NULL DEFAULT 0');
         $this->addColumn('askphotos_customers', 'google_id', 'VARCHAR(64) DEFAULT NULL');
@@ -27,6 +28,31 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_portfolio', 'press_label', 'VARCHAR(160) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'press_url', 'VARCHAR(500) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'behind_id', 'INT DEFAULT NULL');
+        if ($this->addColumn('askphotos_prints', 'on_homepage', 'TINYINT(1) NOT NULL DEFAULT 0')) {
+            $this->conn->query(
+                "UPDATE askphotos_prints SET on_homepage = 1
+                 WHERE deleted_at IS NULL AND is_active = 1
+                 ORDER BY created_at DESC, print_id DESC
+                 LIMIT 4"
+            );
+        }
+        if ($this->addColumn('askphotos_portfolio', 'on_homepage', 'TINYINT(1) NOT NULL DEFAULT 0')) {
+            $this->conn->query(
+                "UPDATE askphotos_portfolio SET on_homepage = 1
+                 WHERE is_active = 1 AND image IS NOT NULL AND image <> ''
+                 ORDER BY year_made DESC, sort_order, created_at DESC
+                 LIMIT 4"
+            );
+        }
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_portfolio_frames (
+                frame_id INT AUTO_INCREMENT PRIMARY KEY,
+                item_id INT NOT NULL,
+                image VARCHAR(255) NOT NULL,
+                sort_order INT NOT NULL DEFAULT 0,
+                KEY idx_frames_item (item_id, sort_order)
+            ) ENGINE=InnoDB"
+        );
         $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_now_films (
                 film_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -93,6 +119,54 @@ class SchemaClass extends Database
         $this->retireUnused();
     }
 
+    /** Removes the old category list (also called collections) from an existing database. */
+    public function dropCategories()
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        foreach (['askphotos_prints', 'askphotos_portfolio'] as $table) {
+            foreach (['collection_id', 'category_id'] as $column) {
+                $this->dropForeignKeys($table, $column);
+                $this->dropColumn($table, $column);
+            }
+        }
+        $this->conn->query('DROP TABLE IF EXISTS askphotos_collections');
+        $this->conn->query('DROP TABLE IF EXISTS askphotos_categories');
+    }
+
+    private function dropForeignKeys($table, $column)
+    {
+        if (!$this->tableExists($table)) {
+            return;
+        }
+        $rows = $this->fetchAll(
+            "SELECT CONSTRAINT_NAME AS name FROM information_schema.KEY_COLUMN_USAGE
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?
+               AND REFERENCED_TABLE_NAME IS NOT NULL",
+            'ss',
+            [$table, $column]
+        );
+        foreach ($rows as $row) {
+            $name = $row['name'];
+            $this->conn->query("ALTER TABLE `$table` DROP FOREIGN KEY `$name`");
+        }
+    }
+
+    private function tableExists($table)
+    {
+        $exists = $this->fetchOne(
+            "SELECT COUNT(*) AS n FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
+            's',
+            [$table]
+        );
+        return $exists && (int) $exists['n'] > 0;
+    }
+
     /** Drops the old zone-fee shipping model and other columns the app no longer writes. */
     private function retireUnused()
     {
@@ -132,9 +206,11 @@ class SchemaClass extends Database
 
     private function addColumn($table, $column, $definition)
     {
-        if (!$this->columnExists($table, $column)) {
-            $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        if ($this->columnExists($table, $column)) {
+            return false;
         }
+        $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        return true;
     }
 
     private function addUniqueIndex($table, $indexName, $column)

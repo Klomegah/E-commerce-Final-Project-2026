@@ -192,7 +192,7 @@ html[data-theme="light"] .book-availability .ask-key-selected {
     border: 2px solid #161513;
 }
 html[data-theme="light"] .photo-journal.jsc-root {
-    background: var(--bg);
+    background: transparent;
     color: var(--ink);
 }
 html[data-theme="light"] .jsc-sheet { background: var(--bg) !important; }
@@ -245,18 +245,18 @@ html[data-theme="light"] a.ruled-row:hover { background: rgba(22, 21, 19, .04); 
 
 html[data-theme="light"] .trust-section,
 html[data-theme="light"] .trust-on-photo {
-    background: #1E1E1E;
-    color: #fff;
-    border-color: rgba(255, 255, 255, .12);
+    background: #FFFFFF;
+    color: var(--ink);
+    border-color: var(--line);
 }
-html[data-theme="light"] .trust-band-lead { color: rgba(255, 255, 255, .5); }
+html[data-theme="light"] .trust-band-lead { color: var(--muted); }
 html[data-theme="light"] .trust-band-lead strong,
 html[data-theme="light"] .trust-band-logos .brand-word {
-    color: #fff;
-    border-color: rgba(255, 255, 255, .35);
+    color: var(--ink);
+    border-color: var(--line-strong);
 }
-html[data-theme="light"] .trust-band-logos .brand-logo-mono { filter: brightness(0) invert(1); }
-html[data-theme="light"] .trust-dash { color: rgba(255, 255, 255, .25); }
+html[data-theme="light"] .trust-band-logos .brand-logo-mono { filter: none; }
+html[data-theme="light"] .trust-dash { color: var(--line-strong); }
 
 html[data-theme="light"] .admin-body,
 html[data-theme="light"] .admin-main {
@@ -309,24 +309,7 @@ html[data-theme="light"] .hbar-track { background: rgba(22, 21, 19, .12); }
 html[data-theme="light"] .vcol span,
 html[data-theme="light"] .group-title { color: var(--muted); }
 html[data-theme="light"] .status,
-html[data-theme="light"] .s-paid,
 html[data-theme="light"] .b-enquiry,
-html[data-theme="light"] .s-in_production,
-html[data-theme="light"] .s-quality_check,
-html[data-theme="light"] .s-packed,
-html[data-theme="light"] .b-in_discussion,
-html[data-theme="light"] .b-awaiting_payment {
-    background: var(--ash);
-    color: var(--ink);
-}
-html[data-theme="light"] .s-shipped,
-html[data-theme="light"] .s-delivered,
-html[data-theme="light"] .b-paid,
-html[data-theme="light"] .b-confirmed,
-html[data-theme="light"] .b-completed {
-    background: var(--ink);
-    color: var(--on-ink);
-}
 html[data-theme="light"] .s-on_hold,
 html[data-theme="light"] .s-reprint,
 html[data-theme="light"] .s-cancelled,
@@ -337,6 +320,25 @@ html[data-theme="light"] .b-cancelled {
     background: transparent;
     color: var(--ink);
     border-color: var(--line-strong);
+}
+html[data-theme="light"] .s-in_production,
+html[data-theme="light"] .s-quality_check,
+html[data-theme="light"] .s-packed,
+html[data-theme="light"] .s-shipped,
+html[data-theme="light"] .b-in_discussion,
+html[data-theme="light"] .b-awaiting_payment {
+    background: var(--ash);
+    color: var(--ink);
+    border-color: transparent;
+}
+html[data-theme="light"] .s-paid,
+html[data-theme="light"] .s-delivered,
+html[data-theme="light"] .b-paid,
+html[data-theme="light"] .b-confirmed,
+html[data-theme="light"] .b-completed {
+    background: var(--ink);
+    color: var(--on-ink);
+    border-color: var(--ink);
 }
 html[data-theme="light"] .home-slide-row,
 html[data-theme="light"] .row-active td,

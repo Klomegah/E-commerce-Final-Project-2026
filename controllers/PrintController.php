@@ -22,7 +22,6 @@ class PrintController
     {
         $d = [
             'title' => trim($post['title'] ?? ''),
-            'collection_id' => (int) ($post['collection_id'] ?? 0),
             'story' => trim($post['story'] ?? ''),
             'location' => trim($post['location'] ?? ''),
             'year_taken' => (int) ($post['year_taken'] ?? 0),
@@ -30,6 +29,7 @@ class PrintController
             'edition_size' => (int) ($post['edition_size'] ?? 0),
             'is_featured' => !empty($post['is_featured']),
             'is_active' => !empty($post['is_active']),
+            'on_homepage' => !empty($post['on_homepage']),
         ];
 
         if ($d['title'] === '') {
@@ -56,7 +56,7 @@ class PrintController
                 return [0, 'Each row needs a size, a medium and a price above zero.'];
             }
             if (!in_array($size, $allowedSizes, true)) {
-                return [0, '“' . $size . '” is not in your size list. Add it under Admin → Sizes, or pick A1 / A2 / A4.'];
+                return [0, '“' . $size . '” is not in your size list. Add it under Admin → Sizes, or pick A0 / A1.'];
             }
             $variants[] = [
                 'variant_id' => (int) ($row['variant_id'] ?? 0),

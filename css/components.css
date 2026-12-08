@@ -25,6 +25,7 @@
 .btn-lg { padding: 18px 30px; }
 .btn-sm { padding: 10px 14px; font-size: 11px; }
 .btn-block { width: 100%; }
+.btn-arrow::after { content: "\2192"; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .auth-divider {

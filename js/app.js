@@ -52,6 +52,11 @@
         }
         try { stored = JSON.parse(sessionStorage.getItem('ask-here') || 'null'); } catch (err) {}
         try { from = JSON.parse(sessionStorage.getItem('ask-from') || 'null'); } catch (err) {}
+        [stored, from].forEach(function (entry) {
+            if (entry && entry.label === 'Portfolio' && /portfolio\.php/.test(entry.url || '')) {
+                entry.label = 'Images';
+            }
+        });
         if (stored && stored.url && stored.url !== url && stored.label && stored.label !== 'Home' && !deadEnd(stored)) {
             from = stored;
             try { sessionStorage.setItem('ask-from', JSON.stringify(from)); } catch (err) {}
@@ -119,7 +124,6 @@
         var form = e.target;
         if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) return;
         if (form.getAttribute('data-confirmed') === '1') {
-            form.removeAttribute('data-confirmed');
             return;
         }
         e.preventDefault();
@@ -327,6 +331,7 @@
             if (e.defaultPrevented || form.hasAttribute('data-ajax-form') || form.hasAttribute('data-calendar-save')
                 || (form.hasAttribute('data-confirm') && form.getAttribute('data-confirmed') !== '1')
                 || form.method.toLowerCase() !== 'post' || !form.closest('.admin-main')) return;
+            form.removeAttribute('data-confirmed');
             e.preventDefault();
             clearErrors(form);
             var localErrors = clientValidate(form);
@@ -959,7 +964,158 @@
                     r.style.setProperty('--jsc-s', q.shadeRight.toFixed(3));
                 }
             }
+            paintGrade();
         };
+
+        var gradeLayers = [];
+        var rgbToHsl = function (r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            var max = Math.max(r, g, b);
+            var min = Math.min(r, g, b);
+            var h = 0;
+            var s = 0;
+            var l = (max + min) / 2;
+            var d = max - min;
+            if (d > 1e-6) {
+                s = d / (1 - Math.abs(2 * l - 1));
+                if (max === r) h = ((g - b) / d) % 6;
+                else if (max === g) h = (b - r) / d + 2;
+                else h = (r - g) / d + 4;
+                h *= 60;
+                if (h < 0) h += 360;
+            }
+            return [h, s, l];
+        };
+        var hslToRgb = function (h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            var c = (1 - Math.abs(2 * l - 1)) * s;
+            var hp = h / 60;
+            var x = c * (1 - Math.abs((hp % 2) - 1));
+            var m = l - c / 2;
+            var r = 0;
+            var g = 0;
+            var b = 0;
+            if (hp < 1) { r = c; g = x; }
+            else if (hp < 2) { r = x; g = c; }
+            else if (hp < 3) { g = c; b = x; }
+            else if (hp < 4) { g = x; b = c; }
+            else if (hp < 5) { r = x; b = c; }
+            else { r = c; b = x; }
+            return [
+                Math.round(clamp((r + m) * 255, 0, 255)),
+                Math.round(clamp((g + m) * 255, 0, 255)),
+                Math.round(clamp((b + m) * 255, 0, 255))
+            ];
+        };
+        /* Most of the work is warm, so a plain average turns every page khaki.
+           Take the most saturated pixels, then stretch the red-to-yellow band
+           so a red shirt, an orange cloth, and a yellow shirt stay apart.
+           Greens, blues, and purples already read clearly and stay put. */
+        var sampleGrade = function (img) {
+            try {
+                var canvas = document.createElement('canvas');
+                var w = 48;
+                var h = 32;
+                canvas.width = w;
+                canvas.height = h;
+                var ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, w, h);
+                var data = ctx.getImageData(0, 0, w, h).data;
+                var pixels = [];
+                for (var p = 0; p < data.length; p += 4) {
+                    var R = data[p];
+                    var G = data[p + 1];
+                    var B = data[p + 2];
+                    var max = Math.max(R, G, B);
+                    var min = Math.min(R, G, B);
+                    var dch = max - min;
+                    var lum = (max + min) / 2;
+                    if (dch < 14 || lum < 12 || lum > 247) continue;
+                    var l = lum / 255;
+                    var s = (dch / 255) / (1 - Math.abs(2 * l - 1) || 1);
+                    if (s < 0.18) continue;
+                    var i = p / 4;
+                    var dx = ((i % w) + 0.5) / w - 0.5;
+                    var dy = (Math.floor(i / w) + 0.5) / h - 0.5;
+                    var center = 1 - Math.min(1, Math.sqrt(dx * dx + dy * dy) / 0.75);
+                    pixels.push({ score: s * (0.55 + center), r: R, g: G, b: B });
+                }
+                if (pixels.length < 8) return null;
+                pixels.sort(function (a, b) { return b.score - a.score; });
+                var take = Math.max(8, Math.round(pixels.length * 0.16));
+                var r = 0;
+                var g = 0;
+                var b = 0;
+                for (var k = 0; k < take; k++) {
+                    r += pixels[k].r;
+                    g += pixels[k].g;
+                    b += pixels[k].b;
+                }
+                return [r / take, g / take, b / take];
+            } catch (err) {
+                return null;
+            }
+        };
+        var separateGrade = function (rgb) {
+            var hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+            var h = hsl[0];
+            var s = hsl[1];
+            if (h < 72 || h > 340) {
+                var hue = h > 340 ? h - 360 : h;
+                var stretched = 34 + (hue - 34) * 2.05;
+                if (stretched < 0) stretched = 0;
+                if (stretched > 58) stretched = 58;
+                h = (stretched + 360) % 360;
+            }
+            s = Math.min(1, Math.max(0.72, s));
+            return {
+                shadow: hslToRgb(h, Math.min(1, s * 0.92), 0.2),
+                lifted: hslToRgb(h, s, 0.47)
+            };
+        };
+        var gradeRoot = document.createElement('div');
+        gradeRoot.className = 'grade-wash';
+        gradeRoot.setAttribute('aria-hidden', 'true');
+        var paintGrade = function () {
+            for (var i = 0; i < gradeLayers.length; i++) {
+                var layer = gradeLayers[i];
+                if (layer.dataset.ready !== '1') {
+                    layer.style.opacity = '0';
+                    continue;
+                }
+                var d = Math.abs(i - pos);
+                var o = d >= 1 ? 0 : 1 - d;
+                o = o * o * (3 - 2 * o);
+                layer.style.opacity = o < 0.004 ? '0' : o.toFixed(3);
+            }
+        };
+        items.forEach(function (el) {
+            var layer = document.createElement('div');
+            layer.className = 'grade-wash-layer';
+            gradeRoot.appendChild(layer);
+            gradeLayers.push(layer);
+            var img = el.querySelector('.jsc-bg');
+            if (!img) return;
+            var apply = function () {
+                if (!img.naturalWidth) return;
+                var rgb = sampleGrade(img);
+                if (!rgb) return;
+                var split = separateGrade(rgb);
+                var shadow = split.shadow;
+                var lifted = split.lifted;
+                var cssRgb = function (list) { return 'rgb(' + list.join(',') + ')'; };
+                layer.style.setProperty('--grade', cssRgb(rgb.map(function (v) { return Math.round(v); })));
+                layer.style.setProperty('--grade-dark', cssRgb(shadow));
+                layer.style.setProperty('--grade-light', cssRgb(lifted));
+                layer.dataset.ready = '1';
+                paintGrade();
+            };
+            if (img.complete) apply();
+            else img.addEventListener('load', apply);
+        });
+        document.body.appendChild(gradeRoot);
 
         var frame = function (t) {
             raf = 0;
@@ -1130,6 +1286,14 @@
 
         if (prevBtn) prevBtn.addEventListener('click', function () { go(target - 1); });
         if (nextBtn) nextBtn.addEventListener('click', function () { go(target + 1); });
+        var viewBtn = journal.querySelector('[data-jsc-view]');
+        if (viewBtn) {
+            viewBtn.addEventListener('click', function () {
+                if (items[index] && typeof window.askOpenWorkLightbox === 'function') {
+                    window.askOpenWorkLightbox(items[index]);
+                }
+            });
+        }
 
     }
     /* ---------- Portfolio work lightbox ---------- */
@@ -1140,11 +1304,20 @@
         var closeBox = function () {
             box.hidden = true;
             boxMedia.innerHTML = '';
+            var grid = box.querySelector('[data-lightbox-set]');
+            if (grid) {
+                grid.innerHTML = '';
+                grid.hidden = true;
+            }
             if (boxActions) {
                 boxActions.innerHTML = '';
                 boxActions.hidden = true;
             }
             document.body.style.overflow = '';
+            if (sheetReturn && typeof sheetReturn.focus === 'function') {
+                sheetReturn.focus();
+            }
+            sheetReturn = null;
         };
         var fillActions = function (el) {
             if (!boxActions) return;
@@ -1171,34 +1344,96 @@
             }
             boxActions.hidden = !boxActions.childNodes.length;
         };
-        window.askOpenWorkLightbox = function (el) {
-            if (!el) return;
-            var embed = el.getAttribute('data-embed');
-            var src = el.getAttribute('data-src');
+        var sheetReturn = null;
+        var parseSet = function (el) {
+            var set = [];
+            try {
+                var parsed = JSON.parse(el.getAttribute('data-frames') || '[]');
+                if (Array.isArray(parsed)) set = parsed.filter(Boolean);
+            } catch (err) {
+                set = [];
+            }
+            var src = el.getAttribute('data-src') || '';
+            if (src && set.indexOf(src) === -1) set.unshift(src);
+            return set;
+        };
+        var showHero = function (el, url) {
             boxMedia.innerHTML = '';
-            if (embed) {
+            var embed = el.getAttribute('data-embed') || '';
+            if (embed && !url) {
                 var frame = document.createElement('div');
                 frame.className = 'video-frame';
                 var iframe = document.createElement('iframe');
                 iframe.src = embed;
+                iframe.title = el.getAttribute('data-title') || 'Film';
                 iframe.allow = 'autoplay; fullscreen; picture-in-picture';
                 iframe.allowFullscreen = true;
                 frame.appendChild(iframe);
                 boxMedia.appendChild(frame);
-            } else if (src) {
-                var img = document.createElement('img');
-                img.src = src;
-                img.alt = el.getAttribute('data-title') || '';
-                boxMedia.appendChild(img);
-            } else {
-                boxMedia.innerHTML = el.innerHTML;
+                return;
             }
+            if (!url) return;
+            var img = document.createElement('img');
+            img.src = url;
+            img.alt = el.getAttribute('data-title') || '';
+            boxMedia.appendChild(img);
+        };
+        var showSet = function (el, set, current) {
+            var grid = box.querySelector('[data-lightbox-set]');
+            if (!grid) return;
+            grid.innerHTML = '';
+            if (set.length < 2) {
+                grid.hidden = true;
+                return;
+            }
+            grid.hidden = false;
+            set.forEach(function (url, i) {
+                if (url === current) return;
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'work-sheet-frame';
+                btn.setAttribute('aria-label', 'Show photograph ' + (i + 1));
+                var thumb = document.createElement('img');
+                thumb.src = url;
+                thumb.alt = '';
+                btn.appendChild(thumb);
+                btn.addEventListener('click', function (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    showHero(el, url);
+                    showSet(el, set, url);
+                });
+                grid.appendChild(btn);
+            });
+        };
+        window.askOpenWorkLightbox = function (el) {
+            if (!el) return;
+            var set = parseSet(el);
+            var idx = Number(el.getAttribute('data-i'));
+            var layer = Number.isFinite(idx) ? document.querySelectorAll('.grade-wash-layer')[idx] : null;
+            if (layer) {
+                var dark = layer.style.getPropertyValue('--grade-dark').trim();
+                var grade = layer.style.getPropertyValue('--grade').trim();
+                if (dark) box.style.setProperty('--sheet-a', dark);
+                if (grade) box.style.setProperty('--sheet-b', grade);
+            }
+            showHero(el, set[0] || '');
+            showSet(el, set, set[0] || '');
             box.querySelector('[data-lightbox-title]').textContent = el.getAttribute('data-title') || '';
-            box.querySelector('[data-lightbox-meta]').textContent = el.getAttribute('data-meta') || '';
-            box.querySelector('[data-lightbox-desc]').textContent = el.getAttribute('data-text') || '';
+            var meta = box.querySelector('[data-lightbox-meta]');
+            var metaText = el.getAttribute('data-meta') || '';
+            meta.textContent = metaText;
+            meta.hidden = metaText === '';
+            var desc = box.querySelector('[data-lightbox-desc]');
+            var descText = el.getAttribute('data-text') || '';
+            desc.textContent = descText;
+            desc.hidden = descText === '';
             fillActions(el);
+            sheetReturn = document.activeElement;
             box.hidden = false;
             document.body.style.overflow = 'hidden';
+            var closeBtn = box.querySelector('[data-lightbox-close]');
+            if (closeBtn) closeBtn.focus();
         };
         document.querySelectorAll('[data-lightbox]').forEach(function (btn) {
             btn.addEventListener('click', function () {

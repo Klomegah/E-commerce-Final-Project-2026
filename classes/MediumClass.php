@@ -6,6 +6,8 @@ class MediumClass extends Database
 {
     public function ensureTable()
     {
+        $check = $this->conn->query("SHOW TABLES LIKE 'askphotos_print_mediums'");
+        $existed = $check && $check->num_rows > 0;
         $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_print_mediums (
                 medium_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -16,16 +18,16 @@ class MediumClass extends Database
                 UNIQUE KEY uq_medium_key (medium_key)
             ) ENGINE=InnoDB"
         );
-        $n = $this->fetchOne('SELECT COUNT(*) AS n FROM askphotos_print_mediums');
-        if (!$n || (int) $n['n'] === 0) {
-            $this->conn->query(
-                "INSERT INTO askphotos_print_mediums (medium_key, label, sort_order) VALUES
-                 ('luster', 'Luster photo paper', 1),
-                 ('canvas', 'Canvas', 2),
-                 ('acrylic', 'Acrylic', 3),
-                 ('softcopy', 'Softcopy (digital download)', 4)"
-            );
+        if ($existed) {
+            return;
         }
+        $this->conn->query(
+            "INSERT INTO askphotos_print_mediums (medium_key, label, sort_order) VALUES
+             ('luster', 'Luster photo paper', 1),
+             ('canvas', 'Canvas', 2),
+             ('acrylic', 'Acrylic', 3),
+             ('softcopy', 'Softcopy (digital download)', 4)"
+        );
     }
 
     /** key => label map for forms and the shop. */

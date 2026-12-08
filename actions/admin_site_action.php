@@ -47,7 +47,7 @@ switch ($_POST['op'] ?? '') {
         $site->setSetting('social_extra', implode("\n", $extraLines));
 
         foreach (['about_title', 'about_body', 'about_clients', 'press_names',
-                  'footer_blurb', 'owner_timezone', 'home_subtitle'] as $key) {
+                  'footer_blurb', 'owner_timezone', 'home_subtitle', 'home_services'] as $key) {
             $site->setSetting($key, trim($_POST[$key] ?? ''));
         }
 
@@ -123,7 +123,6 @@ switch ($_POST['op'] ?? '') {
         $back = BASE_URL . 'views/admin/portfolio.php' . ($id ? '?edit=' . $id : '');
         $d = [
             'title' => trim($_POST['title'] ?? ''),
-            'collection_id' => (int) ($_POST['collection_id'] ?? 0),
             'client' => trim($_POST['client'] ?? ''),
             'year_made' => (int) ($_POST['year_made'] ?? 0),
             'description' => trim($_POST['description'] ?? ''),
@@ -133,6 +132,7 @@ switch ($_POST['op'] ?? '') {
             'behind_id' => (int) ($_POST['behind_id'] ?? 0),
             'is_featured' => 1,
             'is_active' => 1,
+            'on_homepage' => !empty($_POST['on_homepage']),
         ];
         if ($d['title'] === '') {
             ask_form_error('Please give the work a title.', [], $back);
@@ -153,6 +153,33 @@ switch ($_POST['op'] ?? '') {
         $id = $site->savePortfolioItem($id, $d);
         if ($filename) {
             $site->setPortfolioImage($id, $filename, $orientation);
+        }
+        foreach ((array) ($_POST['remove_frame'] ?? []) as $frameId) {
+            $site->deletePortfolioFrame($frameId, $id);
+        }
+        $bundle = $_FILES['frames'] ?? null;
+        if (is_array($bundle) && isset($bundle['name']) && is_array($bundle['name'])) {
+            $existing = count($site->getPortfolioFrames($id));
+            foreach ($bundle['name'] as $i => $original) {
+                if (($bundle['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                $one = [
+                    'name' => $original,
+                    'type' => $bundle['type'][$i] ?? '',
+                    'tmp_name' => $bundle['tmp_name'][$i] ?? '',
+                    'error' => $bundle['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                    'size' => $bundle['size'][$i] ?? 0,
+                ];
+                [$frameName, $frameError] = ask_store_image($one, 'work');
+                if ($frameError) {
+                    ask_form_error($frameError, [], $back);
+                }
+                if ($frameName) {
+                    $site->addPortfolioFrame($id, $frameName, $existing);
+                    $existing++;
+                }
+            }
         }
         ask_form_success(BASE_URL . 'views/admin/portfolio.php', 'Portfolio saved.');
         break;

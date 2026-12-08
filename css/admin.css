@@ -1,5 +1,5 @@
 /* Layered greys: swatch black rail and stage, lifted cards */
-.admin-body { flex-direction: row; background: #1E1E1E; color: #FFFFFF; }
+.admin-body { flex-direction: row; background: #1E1E1E; color: #FFFFFF; max-width: 100%; }
 .admin-side {
     width: 230px; flex-shrink: 0; min-height: 100vh;
     position: sticky; top: 0; align-self: flex-start;
@@ -25,7 +25,7 @@
 .admin-side nav a:hover { color: #FFFFFF; background: rgba(255, 255, 255, .08); }
 .admin-side nav a.active { color: #1E1E1E; background: #FFFFFF; }
 .admin-side-foot { margin-top: auto; display: grid; gap: 8px; font: 12px var(--font-mono); color: rgba(255, 255, 255, .45); }
-.admin-main { flex: 1; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 60px; background: #1E1E1E; color: #FFFFFF; }
+.admin-main { flex: 1; min-width: 0; max-width: 100%; padding: 28px clamp(16px, 3vw, 40px) 60px; background: #1E1E1E; color: #FFFFFF; }
 .admin-main h1 { font-size: 30px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .admin-main h2 { font-size: 17px; margin-bottom: 12px; }
 .admin-main .flash { padding: 12px 16px; margin-bottom: 20px; background: #2C2C2C; border: 1px solid rgba(255, 255, 255, .2); }
@@ -72,14 +72,17 @@ a.stat:hover { border-color: #FFFFFF; }
 .hbar-track { height: 8px; background: rgba(255, 255, 255, .16); }
 .hbar-track i { display: block; height: 100%; background: #FFFFFF; }
 
-.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-.filter-bar select, .filter-bar input { width: auto !important; }
+.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; max-width: 100%; min-width: 0; }
+.filter-bar select, .filter-bar input { width: auto !important; min-width: 0; flex: 1 1 12rem; max-width: 100%; }
 
-.status { display: inline-block; padding: 3px 8px; font: 600 10px var(--font-mono); letter-spacing: 1px; text-transform: uppercase; background: #333333; color: #FFFFFF; }
-.s-paid, .b-enquiry { background: #333333; color: rgba(255, 255, 255, .75); }
-.s-in_production, .s-quality_check, .s-packed, .b-in_discussion, .b-awaiting_payment { background: #2A2A2A; color: #FFFFFF; }
-.s-shipped, .s-delivered, .b-paid, .b-confirmed, .b-completed { background: #FFFFFF; color: #1E1E1E; }
-.s-on_hold, .s-reprint, .s-cancelled, .s-failed, .s-refunded, .b-declined, .b-cancelled { background: #252525; color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .4); }
+.status {
+    display: inline-block; padding: 4px 8px; white-space: nowrap;
+    font: 600 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+    background: transparent; color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .55);
+}
+.s-paid, .s-delivered, .b-paid, .b-confirmed, .b-completed { background: #FFFFFF; color: #1E1E1E; border-color: #FFFFFF; }
+.s-in_production, .s-quality_check, .s-packed, .s-shipped, .b-in_discussion, .b-awaiting_payment { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, .7); }
+.s-on_hold, .s-reprint, .s-cancelled, .s-failed, .s-refunded, .b-declined, .b-cancelled, .b-enquiry { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, .35); }
 
 .thumb-cell { width: 56px; }
 .thumb-cell .print-img { width: 48px; aspect-ratio: 1 / 1 !important; }
@@ -108,6 +111,10 @@ a.stat:hover { border-color: #FFFFFF; }
 .inline-form { display: flex; gap: 8px; }
 .group-title { font: 600 11px var(--font-mono) !important; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255, 255, 255, .55); margin: 28px 0 12px !important; }
 .hero-preview { width: 100%; max-height: 260px; object-fit: cover; }
+.frame-picks { display: flex; flex-wrap: wrap; gap: 10px; }
+.frame-pick { width: 92px; font-size: 12px; }
+.frame-pick img { width: 92px; height: 72px; object-fit: cover; display: block; margin-bottom: 4px; }
+.frame-pick span { display: flex; align-items: center; gap: 4px; }
 .now-admin-thumb { width: 112px; height: 63px; object-fit: cover; display: block; background: #111; }
 
 .home-slides-list { display: grid; gap: 12px; }
@@ -150,7 +157,11 @@ a.stat:hover { border-color: #FFFFFF; }
 .admin-side-top { display: flex; justify-content: space-between; align-items: center; }
 .admin-menu-btn { display: none; background: none; border: 1px solid rgba(255, 255, 255, .3); color: #FFFFFF; padding: 6px 12px; font: 600 11px var(--font-mono); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
 .admin-main.is-loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
-.table-scroll { overflow-x: auto; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.admin-main .card:has(.table) { overflow-x: auto; max-width: 100%; }
+.admin-main .table { width: 100%; }
+.admin-main .table th,
+.admin-main .table td { white-space: normal; overflow-wrap: break-word; }
 .nowrap { white-space: nowrap; }
 .row-actions { text-align: right; white-space: nowrap; vertical-align: middle; }
 .row-actions a { margin-right: 14px; }

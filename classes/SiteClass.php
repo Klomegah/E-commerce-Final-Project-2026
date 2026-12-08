@@ -20,8 +20,7 @@ class SiteClass extends Database
         );
     }
 
-    private const PORTFOLIO_SELECT = 'SELECT w.*, c.name AS category, c.slug AS category_slug
-        FROM askphotos_portfolio w LEFT JOIN askphotos_collections c ON c.collection_id = w.collection_id';
+    private const PORTFOLIO_SELECT = 'SELECT w.* FROM askphotos_portfolio w';
 
     public function getPortfolio($activeOnly = true)
     {
@@ -46,7 +45,6 @@ class SiteClass extends Database
         (new SchemaClass())->ensureAll();
         $params = [
             $d['title'],
-            $d['collection_id'] ?: null,
             $d['client'],
             $d['year_made'] ?: null,
             $d['description'],
@@ -56,20 +54,21 @@ class SiteClass extends Database
             !empty($d['behind_id']) ? (int) $d['behind_id'] : null,
             (int) $d['is_featured'],
             (int) $d['is_active'],
+            (int) !empty($d['on_homepage']),
         ];
         if ($id > 0) {
             $params[] = (int) $id;
             $this->execute(
-                'UPDATE askphotos_portfolio SET title = ?, collection_id = ?, client = ?, year_made = ?, description = ?,
-                    video_url = ?, press_label = ?, press_url = ?, behind_id = ?, is_featured = ?, is_active = ? WHERE item_id = ?',
-                'sisissssiiii', $params
+                'UPDATE askphotos_portfolio SET title = ?, client = ?, year_made = ?, description = ?,
+                    video_url = ?, press_label = ?, press_url = ?, behind_id = ?, is_featured = ?, is_active = ?, on_homepage = ? WHERE item_id = ?',
+                'ssisssssiiii', $params
             );
             return (int) $id;
         }
         $this->execute(
-            'INSERT INTO askphotos_portfolio (title, collection_id, client, year_made, description, video_url, press_label, press_url, behind_id, is_featured, is_active)
+            'INSERT INTO askphotos_portfolio (title, client, year_made, description, video_url, press_label, press_url, behind_id, is_featured, is_active, on_homepage)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'sisissssiii', $params
+            'ssisssssiii', $params
         );
         return $this->lastId();
     }
@@ -97,6 +96,59 @@ class SiteClass extends Database
 
     public function deletePortfolioItem($id)
     {
-        return $this->execute('DELETE FROM askphotos_portfolio WHERE item_id = ?', 'i', [(int) $id]);
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $id = (int) $id;
+        $this->execute('DELETE FROM askphotos_portfolio_frames WHERE item_id = ?', 'i', [$id]);
+        return $this->execute('DELETE FROM askphotos_portfolio WHERE item_id = ?', 'i', [$id]);
+    }
+
+    /** Extra photographs that open with a portfolio poster. */
+    public function portfolioFrames(array $ids)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if (!$ids) {
+            return [];
+        }
+        $rows = $this->fetchAll(
+            'SELECT * FROM askphotos_portfolio_frames WHERE item_id IN (' . implode(',', $ids) . ')
+             ORDER BY sort_order, frame_id'
+        );
+        $grouped = [];
+        foreach ($rows as $row) {
+            $grouped[(int) $row['item_id']][] = $row;
+        }
+        return $grouped;
+    }
+
+    public function getPortfolioFrames($itemId)
+    {
+        $grouped = $this->portfolioFrames([(int) $itemId]);
+        return $grouped[(int) $itemId] ?? [];
+    }
+
+    public function addPortfolioFrame($itemId, $filename, $sortOrder = 0)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $this->execute(
+            'INSERT INTO askphotos_portfolio_frames (item_id, image, sort_order) VALUES (?, ?, ?)',
+            'isi',
+            [(int) $itemId, $filename, (int) $sortOrder]
+        );
+        return $this->lastId();
+    }
+
+    public function deletePortfolioFrame($frameId, $itemId)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        return $this->execute(
+            'DELETE FROM askphotos_portfolio_frames WHERE frame_id = ? AND item_id = ?',
+            'ii',
+            [(int) $frameId, (int) $itemId]
+        );
     }
 }

@@ -2,6 +2,33 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 
+if (is_admin()) {
+    $pageTitle = 'Your cart';
+    $breadcrumbs = [
+        ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
+        ['label' => 'Shop', 'url' => BASE_URL . 'views/shop.php'],
+        ['label' => 'Cart', 'url' => null],
+    ];
+    require __DIR__ . '/layout/header.php';
+    ?>
+    <section class="wrap page-head">
+        <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+        <h1>Your cart</h1>
+    </section>
+    <section class="wrap section-tight">
+        <div class="empty panel">
+            <p>You are viewing the shop as admin. Admin accounts can't place orders.</p>
+            <p>
+                <a class="btn btn-primary" href="<?= BASE_URL ?>views/admin/index.php">Back to admin</a>
+                <a class="btn btn-outline" href="<?= BASE_URL ?>views/shop.php">Back to the shop</a>
+            </p>
+        </div>
+    </section>
+    <?php
+    require __DIR__ . '/layout/footer.php';
+    return;
+}
+
 block_admin_purchase();
 
 $cart = new CartController();

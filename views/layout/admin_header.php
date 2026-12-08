@@ -14,7 +14,6 @@ $groups = [
         'sizes' => ['sizes.php', 'Sizes'],
         'mediums' => ['mediums.php', 'Mediums'],
         'presets' => ['presets.php', 'Presets'],
-        'shop_categories' => ['shop_categories.php', 'Categories'],
     ],
     'Services' => [
         'services' => ['services.php', 'Services'],
@@ -30,7 +29,6 @@ $groups = [
         'behind' => ['behind.php', 'Behind The Image'],
         'exhibitions' => ['exhibitions.php', 'Exhibitions'],
         'awards' => ['awards.php', 'Awards'],
-        'collections' => ['collections.php', 'Categories'],
     ],
     'People' => [
         'customers' => ['customers.php', 'Customers'],

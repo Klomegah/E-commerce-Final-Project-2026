@@ -17,6 +17,11 @@ $navActive = $navActive ?? '';
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <meta name="base-url" content="<?= e(BASE_URL) ?>">
     <title><?= e($docTitle) ?></title>
+    <?php if (!empty($loadMoments)): ?>
+        <meta name="site-kind" content="other">
+        <meta name="page-type" content="service">
+        <script>document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe');},2500)</script>
+    <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,32 +34,37 @@ $navActive = $navActive ?? '';
         <link rel="stylesheet" href="<?= e($href) ?>">
     <?php endforeach; ?>
 </head>
-<body class="<?= !empty($isLanding) ? 'is-landing' : '' ?>" data-page-label="<?= e($crumbLabel ?? ($pageTitle ?? 'Page')) ?>">
+<body class="<?= e(trim((!empty($isHome) ? 'is-home' : '') . (!empty($isLanding) ? ' is-landing' : '') . (is_admin() ? ' is-admin-preview' : '') . (!empty($bodyClass) ? ' ' . $bodyClass : ''))) ?>" data-page-label="<?= e($crumbLabel ?? ($pageTitle ?? 'Page')) ?>">
 <?php if (empty($isLanding)): ?>
+<a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
-    <div class="wrap header-row">
+    <?php if (is_admin()): ?>
+        <div class="admin-preview-bar">
+            <div class="wrap">
+                <span>Viewing the site as admin</span>
+                <a href="<?= BASE_URL ?>views/admin/index.php">Back to admin</a>
+            </div>
+        </div>
+    <?php endif; ?>
+    <div class="wrap header-bar">
         <a class="logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
+        <?php require __DIR__ . '/../partials/site_nav.php'; ?>
         <div class="header-icons">
             <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
-            <?php if (!is_admin()): ?>
+            <?php if (is_admin()): ?>
+                <a class="admin-return" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
+            <?php else: ?>
                 <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>" class="icon-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
                 </a>
-                <a href="<?= BASE_URL ?>views/cart.php" aria-label="Cart" class="icon-btn cart-link">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-                    <span class="cart-count" data-cart-count <?= $cartCount ? '' : 'hidden' ?>><?= (int) $cartCount ?></span>
-                </a>
             <?php endif; ?>
-            <button type="button" class="nav-menu-btn icon-btn" data-menu-open aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
-                <span class="nav-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-            </button>
+            <a href="<?= BASE_URL ?>views/cart.php" aria-label="Cart" class="icon-btn cart-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                <span class="cart-count" data-cart-count <?= $cartCount ? '' : 'hidden' ?>><?= (int) $cartCount ?></span>
+            </a>
         </div>
     </div>
 </header>
-<?php
-$menuId = 'site-menu';
-require __DIR__ . '/../partials/site_menu.php';
-?>
 <?php endif; ?>
 
 <?php foreach (['success', 'error'] as $type): ?>
@@ -86,4 +96,4 @@ require __DIR__ . '/../partials/site_menu.php';
     </div>
 </dialog>
 
-<main class="site-main">
+<main class="site-main" id="content">

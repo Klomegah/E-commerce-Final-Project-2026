@@ -12,7 +12,7 @@ if (!$print) {
 $wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
 $onWishlist = in_array((int) $print['print_id'], $wishIds, true);
 $variants = $model->getVariants($print['print_id']);
-$related = $model->getRelated($print['print_id'], $print['collection_id']);
+$related = $model->getRelated($print['print_id']);
 $left = $print['edition_type'] === 'limited' ? (int) $print['edition_size'] - (int) $print['editions_sold'] : null;
 $soldOut = $left !== null && $left <= 0;
 
@@ -57,7 +57,7 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <div class="print-panel panel">
-        <p class="label"><a href="<?= BASE_URL ?>views/shop.php<?= $print['collection_slug'] ? '?collection=' . e($print['collection_slug']) : '' ?>"><?= e($print['collection_name'] ?: 'Prints') ?></a> · <?= e($print['code']) ?></p>
+        <p class="label"><?= e($print['code']) ?></p>
         <h1><?= e($print['title']) ?></h1>
         <p class="muted"><?= e(trim($print['location'] . ($print['year_taken'] ? ', ' . $print['year_taken'] : ''), ', ')) ?></p>
         <?php if ($print['story']): ?>
@@ -69,7 +69,7 @@ require __DIR__ . '/layout/header.php';
         <?php if ($print['edition_type'] === 'limited'): ?>
             <p class="edition-line">
                 <span class="badge <?= $soldOut ? 'badge-dark' : '' ?>"><?= $soldOut ? 'Sold out' : 'Limited edition of ' . (int) $print['edition_size'] ?></span>
-                <?php if (!$soldOut): ?><span class="muted"><?= $left ?> left · signed &amp; numbered, with certificate</span><?php endif; ?>
+                <?php if (!$soldOut): ?><span class="muted"><?= $left ?> left</span><?php endif; ?>
             </p>
         <?php else: ?>
             <p class="edition-line"><span class="badge badge-outline">Open edition</span></p>
@@ -193,7 +193,7 @@ require __DIR__ . '/layout/header.php';
 
 <?php if ($related): ?>
 <section class="wrap section">
-    <div class="section-head"><h2>More from <?= e($print['collection_name'] ?: 'the shop') ?></h2></div>
+    <div class="section-head"><h2>More from the shop</h2></div>
     <div class="print-grid">
         <?php foreach ($related as $p): ?>
             <?php require __DIR__ . '/partials/print_card.php'; ?>
