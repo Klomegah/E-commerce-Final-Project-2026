@@ -46,7 +46,6 @@ require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap page-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
-    <p class="page-back"><a class="text-link" href="<?= BASE_URL ?>index.php">Back to home</a></p>
     <nav class="chip-row shop-tabs" data-section-tabs aria-label="Jump to">
         <a class="chip active" href="#packages" data-section-tab>Packages</a>
         <a class="chip" href="#custom" data-section-tab>Custom work</a>
@@ -116,9 +115,10 @@ require __DIR__ . '/layout/header.php';
             <p class="notice">Enquiries are off · <a class="text-link" href="<?= BASE_URL ?>views/admin/bookings.php">Open bookings</a></p>
         </div>
         <?php else: ?>
-        <form class="panel form-stack" action="<?= BASE_URL ?>actions/booking_action.php" method="post" data-ajax-form>
+        <form class="panel form-stack enquire-form" action="<?= BASE_URL ?>actions/booking_action.php" method="post" data-ajax-form>
             <?= ask_csrf_field() ?>
             <input type="hidden" name="client_tz" data-client-tz value="<?= e($clientTz) ?>">
+            <div class="enquire-fields">
             <label>Service
                 <select name="service_id" data-service-select>
                     <option value="0">General enquiry</option>
@@ -137,6 +137,14 @@ require __DIR__ . '/layout/header.php';
                 <label>Email<input type="email" name="email" required value="<?= e(ask_old('email', $_SESSION['customer_email'] ?? '')) ?>"></label>
             </div>
             <label>Phone<input type="tel" name="phone" required value="<?= e(ask_old('phone')) ?>"></label>
+            <label data-slot-field hidden>Available time
+                <select name="slot_id" data-slot-select>
+                    <option value="0">Choose a slot</option>
+                </select>
+            </label>
+            <label><span data-message-label>Tell us about the project</span><textarea name="message" rows="4"><?= e(ask_old('message')) ?></textarea></label>
+            <button class="btn btn-primary btn-block" type="submit" data-booking-submit>Send enquiry</button>
+            </div>
 
             <div class="ask-calendar-layout book-availability" data-book-cal <?= $selected > 0 ? '' : 'hidden' ?>
                  data-first="<?= e($bookFirst) ?>"
@@ -173,14 +181,6 @@ require __DIR__ . '/layout/header.php';
                     </div>
                 </section>
             </div>
-
-            <label data-slot-field hidden>Available time
-                <select name="slot_id" data-slot-select>
-                    <option value="0">Choose a slot</option>
-                </select>
-            </label>
-            <label><span data-message-label>Tell us about the project</span><textarea name="message" rows="4"><?= e(ask_old('message')) ?></textarea></label>
-            <button class="btn btn-primary btn-block" type="submit" data-booking-submit>Send enquiry</button>
         </form>
         <?php endif; ?>
         </div>

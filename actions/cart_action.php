@@ -16,16 +16,10 @@ $qty = (int) ($_POST['qty'] ?? 1);
 $buyNow = !empty($_POST['buy_now']);
 
 if ($op === 'add' || $op === 'buy_now') {
-    $variant = (new PrintClass())->getVariant($variantId);
-    if ($variant && ($variant['medium'] ?? '') === 'softcopy' && empty($_POST['license_agreed'])) {
-        $ok = false;
-        $message = 'Please agree to the softcopy licence before adding this to your cart.';
-    } else {
-        $ok = $cart->add($variantId, $frame, max(1, $qty), $customerId);
-        $message = $ok ? ($cart->lastMessage ?: 'Item added to your cart.') : $cart->lastMessage;
-        if ($op === 'buy_now') {
-            $buyNow = true;
-        }
+    $ok = $cart->add($variantId, $frame, max(1, $qty), $customerId);
+    $message = $ok ? ($cart->lastMessage ?: 'Item added to your cart.') : $cart->lastMessage;
+    if ($op === 'buy_now') {
+        $buyNow = true;
     }
 } elseif ($op === 'update') {
     $ok = $cart->updateQty($variantId, $frame, $qty, $customerId);
@@ -44,10 +38,8 @@ if ($ok && ($op === 'add' || $op === 'buy_now')) {
             'title' => $variant['title'],
             'slug' => $variant['slug'] ?? '',
             'image' => print_image_url($variant['image'] ?? null),
-            'variant_label' => ($variant['medium'] ?? '') === 'softcopy'
-                ? (ask_print_mediums()[$variant['medium']] ?? 'Softcopy')
-                : trim(($variant['size_label'] ?? '') . ' · ' . (ask_print_mediums()[$variant['medium']] ?? (PRINT_MEDIUMS[$variant['medium']] ?? $variant['medium']))),
-            'frame_label' => ($variant['medium'] ?? '') === 'softcopy' ? 'Digital download' : 'Unframed',
+            'variant_label' => trim(($variant['size_label'] ?? '') . ' · ' . (ask_print_mediums()[$variant['medium']] ?? (PRINT_MEDIUMS[$variant['medium']] ?? $variant['medium']))),
+            'frame_label' => 'Unframed',
             'qty' => max(1, $qty),
         ];
     }

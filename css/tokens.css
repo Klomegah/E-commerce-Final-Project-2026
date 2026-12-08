@@ -1,7 +1,8 @@
 /*
  * ASK Photos — charcoal ground.
  * Swatch black is #1E1E1E (rgb 30, 30, 30): neutral, no warm or cool cast.
- * White type. Photos carry all color.
+ * White type stays primary; warm brass accents sit beside the photos without
+ * competing (ochre / aged metal reads well against West African warm imagery).
  * Greys stay neutral and close to the ground: card #2A2A2A, mats #2E2E2E.
  */
 :root {
@@ -13,15 +14,20 @@
     --line-strong: rgba(255, 255, 255, .32);
     --line-dark: rgba(255, 255, 255, .12);
 
-    /* Legacy aliases → B&W so existing CSS remaps cleanly */
+    /* Warm metal accents on charcoal — use sparingly (links, marks, hover) */
+    --brass: #C6A66A;
+    --brass-soft: rgba(198, 166, 106, .18);
+    --brass-deep: #A8894A;
+    --sand-glow: #E8D9B8;
+
+    /* Legacy aliases → charcoal + brass so existing CSS remaps cleanly */
     --plaster: var(--bg);
     --chalk: var(--surface);
     --night: var(--ink);
-    --ember: #FFFFFF;
-    --ember-deep: #E8E8E8;
+    --ember: var(--brass);
+    --ember-deep: var(--brass-deep);
     --ash: #2E2E2E;
     --bark: rgba(255, 255, 255, .7);
-    --brass: rgba(255, 255, 255, .45);
 
     --linen: var(--bg);
     --espresso: #1E1E1E;
@@ -34,23 +40,26 @@
     --chestnut: #FFFFFF;
     --desert-tan: #232323;
     --caramel: #FFFFFF;
-    --copper: #E8E8E8;
+    --copper: var(--brass);
     --olive: #FFFFFF;
 
     --cream: var(--bg);
     --white: #252525;
-    --accent: #FFFFFF;
-    --accent-2: #E8E8E8;
+    --accent: var(--brass);
+    --accent-2: var(--sand-glow);
     --brown: rgba(255, 255, 255, .7);
     --sand: #2C2C2C;
-    --gold: rgba(255, 255, 255, .45);
+    --gold: var(--brass);
     --taupe: rgba(255, 255, 255, .45);
     --near-black: #1E1E1E;
     --tile: #2A2A2A;
     --deep: #2C2C2C;
 
     --success: #B8B8B8;
-    --danger: #FFFFFF;
+    --go: #1F7A46;
+    --go-hover: #186339;
+    --go-soft: rgba(31, 122, 70, .16);
+    --danger: #FF6B6B;
     --error: #FF6B6B;
     --error-wash: rgba(255, 107, 107, .16);
 
@@ -88,11 +97,14 @@ html[data-theme="light"] {
     --plaster: var(--bg);
     --chalk: var(--surface);
     --night: var(--ink);
-    --ember: var(--ink);
-    --ember-deep: #2C2A26;
+    --ember: #8F7340;
+    --ember-deep: #6F5930;
     --ash: #E7E1D6;
     --bark: rgba(22, 21, 19, .72);
-    --brass: rgba(22, 21, 19, .45);
+    --brass: #8F7340;
+    --brass-soft: rgba(143, 115, 64, .14);
+    --brass-deep: #6F5930;
+    --sand-glow: #2C2A26;
 
     --linen: #FFFCF7;
     --espresso: #E6E0D4;
@@ -121,6 +133,9 @@ html[data-theme="light"] {
     --deep: #161513;
 
     --success: #2F5D3A;
+    --go: #2F5D3A;
+    --go-hover: #24472E;
+    --go-soft: rgba(47, 93, 58, .12);
     --danger: #8C2F2F;
     --error: #8C2F2F;
     --error-wash: rgba(140, 47, 47, .10);

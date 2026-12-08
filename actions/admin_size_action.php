@@ -23,5 +23,5 @@ if ($label === '') {
     ask_form_error('Give the size a label (e.g. A1).', [], $back . ($id ? '?edit=' . $id : ''));
 }
 
-$model->save($id, $label, (int) ($_POST['sort_order'] ?? 0), !empty($_POST['is_active']) ? 1 : 0);
+$model->save($id, $label, (int) ($_POST['sort_order'] ?? 0), 1);
 ask_form_success($back, 'Size saved.');

@@ -18,7 +18,7 @@ class PrintController
      * Validates and saves a print with its variants, links and optional image.
      * Returns [printId, error].
      */
-    public function saveFromForm($id, array $post, $file, $softcopyFile = null)
+    public function saveFromForm($id, array $post, $file)
     {
         $d = [
             'title' => trim($post['title'] ?? ''),
@@ -28,7 +28,7 @@ class PrintController
             'edition_type' => ($post['edition_type'] ?? '') === 'limited' ? 'limited' : 'open',
             'edition_size' => (int) ($post['edition_size'] ?? 0),
             'is_featured' => !empty($post['is_featured']),
-            'is_active' => !empty($post['is_active']),
+            'is_active' => 1,
             'on_homepage' => !empty($post['on_homepage']),
         ];
 
@@ -48,11 +48,12 @@ class PrintController
         foreach ((array) ($post['variants'] ?? []) as $row) {
             $size = trim($row['size_label'] ?? '');
             $price = (float) ($row['price'] ?? 0);
+            $medium = (string) ($row['medium'] ?? '');
             if ($size === '' && $price <= 0) {
                 continue;
             }
             $mediums = ask_print_mediums();
-            if ($size === '' || $price <= 0 || !isset($mediums[$row['medium'] ?? ''])) {
+            if ($size === '' || $price <= 0 || !isset($mediums[$medium])) {
                 return [0, 'Each row needs a size, a medium and a price above zero.'];
             }
             if (!in_array($size, $allowedSizes, true)) {
@@ -61,7 +62,7 @@ class PrintController
             $variants[] = [
                 'variant_id' => (int) ($row['variant_id'] ?? 0),
                 'size_label' => $size,
-                'medium' => $row['medium'],
+                'medium' => $medium,
                 'price' => $price,
             ];
         }
@@ -74,26 +75,6 @@ class PrintController
             return [0, $error];
         }
 
-        [$softStored, $softOriginal, $softError] = ask_store_softcopy($softcopyFile);
-        if ($softError) {
-            return [0, $softError];
-        }
-
-        $needsSoftcopy = false;
-        foreach ($variants as $row) {
-            if (($row['medium'] ?? '') === 'softcopy') {
-                $needsSoftcopy = true;
-                break;
-            }
-        }
-
-        if ($needsSoftcopy && !$softStored) {
-            $existing = $id ? $this->prints->getById($id) : null;
-            if (empty($existing['softcopy_file'])) {
-                return [0, 'Upload a softcopy file.'];
-            }
-        }
-
         $this->prints->begin();
         try {
             $printId = $this->prints->save($id, $d);
@@ -101,9 +82,6 @@ class PrintController
             (new PrintLinkClass())->replaceForPrint($printId, []);
             if ($filename) {
                 $this->prints->setImage($printId, $filename, $orientation);
-            }
-            if ($softStored) {
-                $this->prints->setSoftcopyFile($printId, $softStored, $softOriginal);
             }
             $this->prints->commit();
         } catch (Throwable $e) {

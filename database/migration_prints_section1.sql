@@ -1,5 +1,5 @@
 -- Section 1: print sizes catalog + Go deeper links.
--- Softcopy is a medium key (no schema change). Catalog is A0 and A1.
+-- Catalog is A0 and A1.
 
 CREATE TABLE IF NOT EXISTS askphotos_print_sizes (
     size_id INT AUTO_INCREMENT PRIMARY KEY,

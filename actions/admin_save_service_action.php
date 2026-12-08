@@ -4,8 +4,15 @@ require_once __DIR__ . '/../classes/ServiceClass.php';
 
 require_admin();
 
+$model = new ServiceClass();
 $id = (int) ($_POST['service_id'] ?? 0);
 $back = BASE_URL . 'views/admin/services.php' . ($id ? '?edit=' . $id : '');
+
+if (($_POST['op'] ?? '') === 'delete') {
+    $model->delete($id);
+    ask_form_success(BASE_URL . 'views/admin/services.php', 'Service deleted.');
+}
+
 $detail = trim($_POST['detail_text'] ?? '');
 $words = preg_split('/\s+/u', $detail, -1, PREG_SPLIT_NO_EMPTY);
 if (count($words) > 100) {
@@ -26,7 +33,7 @@ $d = [
     'related_url' => trim($_POST['related_url'] ?? '') ?: null,
     'is_consultation' => !empty($_POST['is_consultation']),
     'consult_free_minutes' => max(0, (int) ($_POST['consult_free_minutes'] ?? 20)),
-    'is_active' => !empty($_POST['is_active']),
+    'is_active' => 1,
     'sort_order' => (int) ($_POST['sort_order'] ?? ($id > 0 ? 0 : 99)),
 ];
 
@@ -36,5 +43,5 @@ if ($d['name'] === '' || $d['summary'] === '') {
 if ($d['price_type'] === 'fixed' && $d['price'] <= 0) {
     ask_form_error('Fixed-price services need a price.', [], $back);
 }
-(new ServiceClass())->save($id, $d);
+$model->save($id, $d);
 ask_form_success(BASE_URL . 'views/admin/services.php', 'Service saved.');

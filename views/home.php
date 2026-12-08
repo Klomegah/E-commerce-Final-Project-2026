@@ -3,6 +3,7 @@ require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/CreditClass.php';
+require_once __DIR__ . '/../classes/NowClass.php';
 
 $settings = (new SiteClass())->getSettings();
 $creditModel = new CreditClass();
@@ -12,18 +13,12 @@ $trustedLogos = array_map('credit_to_brand_entry', array_merge(
     $creditModel->getByKind('client', true, true)
 ));
 $creditsUrl = BASE_URL . 'views/credits.php';
-$slides = ask_home_slides($settings);
+$slides = ask_home_slide_frames($settings);
 $prints = (new PrintClass())->getShopPrints();
-$portfolio = array_values((new SiteClass())->getPortfolio());
-$flaggedWorks = array_values(array_filter($portfolio, function ($work) {
-    return !empty($work['on_homepage']);
-}));
 
 $printCards = array_slice(array_values(array_filter($prints, function ($print) {
     return !empty($print['on_homepage']);
 })), 0, 4);
-/* Flagged pieces win. If none are flagged, the portfolio still appears. */
-$workShots = array_slice($flaggedWorks ?: $portfolio, 0, 4);
 $serviceNames = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($settings['home_services'] ?? '')))));
 if (!$serviceNames) {
     $serviceNames = ['Creative consultation', 'Creative research', 'Events coverage'];
@@ -32,15 +27,50 @@ $rollNames = $serviceNames;
 if (count($serviceNames) > 1) {
     $rollNames[] = $serviceNames[0];
 }
-$heroLine = trim((string) ($settings['home_subtitle'] ?? ''));
-if ($heroLine === '' || strcasecmp($heroLine, 'Documentary photographer based in Accra') === 0) {
-    $heroLine = 'Photography, creative direction, film.';
-}
 $shopHref = BASE_URL . 'views/shop.php';
+$imagesHref = BASE_URL . 'views/portfolio.php';
+$aboutHref = BASE_URL . 'views/about.php';
 $servicesHref = BASE_URL . 'views/services.php';
 $bookHref = BASE_URL . 'views/services.php#enquire';
 $inquireHref = BASE_URL . 'views/services.php#custom';
-$portfolioHref = BASE_URL . 'views/portfolio.php';
+$aboutTitle = trim((string) ($settings['about_title'] ?? ''));
+$aboutBody = trim((string) ($settings['about_body'] ?? ''));
+$aboutLead = '';
+if ($aboutBody !== '') {
+    $aboutParts = preg_split("/\r\n\r\n|\n\n|\r\r/", $aboutBody);
+    $aboutLead = trim((string) ($aboutParts[0] ?? ''));
+}
+$nowHref = BASE_URL . 'views/now.php';
+$homeFilms = [];
+$activeFilms = [];
+foreach ((new NowClass())->getAll() as $film) {
+    if (empty($film['is_active']) || now_film_href($film['youtube_url'] ?? '') === '') {
+        continue;
+    }
+    $activeFilms[] = $film;
+    if (!empty($film['on_homepage'])) {
+        $homeFilms[] = $film;
+    }
+}
+/* Two-up on the home band; fill from active films when only one is marked. */
+if (count($homeFilms) < 2) {
+    foreach ($activeFilms as $film) {
+        if (count($homeFilms) >= 2) {
+            break;
+        }
+        $seen = false;
+        foreach ($homeFilms as $picked) {
+            if ((int) ($picked['film_id'] ?? 0) === (int) ($film['film_id'] ?? 0)) {
+                $seen = true;
+                break;
+            }
+        }
+        if (!$seen) {
+            $homeFilms[] = $film;
+        }
+    }
+}
+$homeFilms = array_slice($homeFilms, 0, 2);
 
 $isHome = true;
 $pageTitle = '';
@@ -51,37 +81,41 @@ require __DIR__ . '/layout/header.php';
     <h1 class="visually-hidden"><?= e(ASK_SITE_NAME) ?></h1>
     <div class="landing-stage">
         <?php if ($slides): ?>
-            <?php foreach ($slides as $i => $file): ?>
+            <?php foreach ($slides as $i => $slide): ?>
                 <img class="landing-slide<?= $i === 0 ? ' is-active' : '' ?>"
-                     src="<?= e(print_image_url($file)) ?>"
+                     src="<?= e(print_image_url($slide['file'])) ?>"
                      alt=""
+                     style="object-position: <?= (int) $slide['x'] ?>% <?= (int) $slide['y'] ?>%"
                      <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
             <?php endforeach; ?>
         <?php else: ?>
             <div class="landing-slide is-active landing-fallback"></div>
         <?php endif; ?>
     </div>
-    <div class="home-hero-copy">
-        <?php if ($heroLine !== ''): ?>
-            <p class="home-hero-line"><?= e($heroLine) ?></p>
-        <?php endif; ?>
-        <div class="home-hero-actions">
-            <a class="btn btn-primary" href="<?= e($shopHref) ?>">Shop prints</a>
-            <a class="btn btn-hero-ghost" href="<?= e($bookHref) ?>">Book a session</a>
-        </div>
-    </div>
-    <a class="home-scroll" href="#home-next">
-        <span>Scroll</span>
-        <span class="home-scroll-line" aria-hidden="true"></span>
-    </a>
+    <?php
+    $trustOnPhoto = true;
+    $homeWork = '<a class="home-hero-cue" href="' . e($imagesHref) . '">See more of my work</a>';
+    $homeScroll = '<a class="home-scroll" href="#home-next" aria-label="Scroll"><span class="home-scroll-mark" aria-hidden="true">↓</span></a>';
+    require __DIR__ . '/partials/trusted_band.php';
+    if (!$trustedLogos) {
+        echo '<div class="home-hero-foot"><div class="wrap trust-band-bar"><span></span>' . $homeWork . $homeScroll . '</div></div>';
+    }
+    ?>
 </section>
 
-<?php
-$trustSectionId = $trustedLogos ? 'home-next' : '';
-require __DIR__ . '/partials/trusted_band.php';
-?>
+<?php if ($aboutLead !== ''): ?>
+<section class="home-note" id="home-next" aria-labelledby="note-heading">
+    <div class="wrap home-note-row">
+        <h2 id="note-heading"><?= e($aboutTitle !== '' ? $aboutTitle : ASK_OWNER_NAME) ?></h2>
+        <div class="home-note-copy">
+            <p><?= e($aboutLead) ?></p>
+            <a class="text-link" href="<?= e($aboutHref) ?>">About</a>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
-<section class="home-band"<?= $trustedLogos ? '' : ' id="home-next"' ?> aria-labelledby="shop-heading">
+<section class="home-band"<?= $aboutLead === '' ? ' id="home-next"' : '' ?> aria-labelledby="shop-heading">
     <div class="wrap">
         <div class="home-band-head">
             <h2 id="shop-heading">Prints</h2>
@@ -135,36 +169,46 @@ echo '100% { transform: translateY(-' . ($steps * 1.15) . 'em); }' . "\n";
         </div>
         <div class="home-invite-actions">
             <a class="btn btn-primary" href="<?= e($bookHref) ?>">Book a session</a>
-            <a class="btn btn-outline" href="<?= e($inquireHref) ?>">Inquire</a>
+            <a class="btn btn-outline" href="<?= e($inquireHref) ?>">Enquire</a>
         </div>
     </div>
 </section>
 <?php endif; ?>
 
-<?php if ($workShots): ?>
-<section class="home-work" aria-labelledby="work-heading">
+<?php if ($homeFilms): ?>
+<section class="home-film" aria-labelledby="film-heading">
     <div class="wrap">
         <div class="home-band-head">
-            <h2 id="work-heading">Work</h2>
-            <a class="text-link" href="<?= e($portfolioHref) ?>">See more of my work</a>
+            <h2 id="film-heading">Narrating Our Waka <span class="now-mark">(NOW)</span></h2>
+            <a class="text-link" href="<?= e($nowHref) ?>">All films</a>
         </div>
-        <div class="home-print-row">
-            <?php foreach ($workShots as $work): ?>
-                <a class="home-card" href="<?= e($portfolioHref . '#work-' . (int) $work['item_id']) ?>">
-                    <span class="home-card-frame"><?= print_visual([
-                        'image' => $work['image'] ?? '',
-                        'title' => $work['title'],
-                        'code' => '',
-                        'print_id' => $work['item_id'],
-                        'orientation' => $work['orientation'] ?: 'portrait',
-                    ]) ?></span>
-                    <span class="home-card-meta">
-                        <strong><?= e($work['title']) ?></strong>
-                        <span><?= e(implode(' · ', array_filter([$work['client'] ?? '', $work['year_made'] ?? '']))) ?></span>
-                    </span>
-                </a>
+        <ul class="home-film-grid<?= count($homeFilms) === 1 ? ' is-solo' : '' ?>">
+            <?php foreach ($homeFilms as $homeFilm):
+                $watch = now_film_href($homeFilm['youtube_url']);
+                $player = now_player($homeFilm['youtube_url']);
+                $shape = $player['shape'] === 'wide' ? '' : ' is-' . $player['shape'];
+            ?>
+                <li class="home-film-card">
+                    <div class="now-player<?= e($shape) ?>">
+                        <?php if ($player['type'] === 'iframe'): ?>
+                            <iframe
+                                src="<?= e($player['src']) ?>"
+                                title="<?= e($homeFilm['title']) ?>"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen
+                            ></iframe>
+                        <?php elseif ($player['type'] === 'video'): ?>
+                            <video src="<?= e($player['src']) ?>" controls playsinline preload="metadata" title="<?= e($homeFilm['title']) ?>"></video>
+                        <?php else: ?>
+                            <a class="now-open" href="<?= e($watch) ?>" target="_blank" rel="noopener">Watch</a>
+                        <?php endif; ?>
+                    </div>
+                    <p class="home-film-title"><?= e($homeFilm['title']) ?></p>
+                </li>
             <?php endforeach; ?>
-        </div>
+        </ul>
     </div>
 </section>
 <?php endif; ?>

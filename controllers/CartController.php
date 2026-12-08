@@ -68,10 +68,6 @@ class CartController
             $this->lastMessage = 'That print option is no longer available.';
             return false;
         }
-        if (($variant['medium'] ?? '') === 'softcopy' && empty($variant['softcopy_file'])) {
-            $this->lastMessage = 'This softcopy isn’t ready for download yet. Please check back soon.';
-            return false;
-        }
         $frame = $this->normaliseFrame($variant, $frame);
 
         $left = $this->remaining($variant) - $this->qtyForPrint($variant['print_id'], $customerId);
@@ -170,10 +166,6 @@ class CartController
                 $this->remove($r['variant_id'], $r['frame'], $customerId);
                 continue;
             }
-            if ($v['medium'] === 'softcopy' && empty($v['softcopy_file'])) {
-                $this->remove($r['variant_id'], $r['frame'], $customerId);
-                continue;
-            }
             $frame = 'none';
             $unit = (float) $v['price'];
             $mediumLabel = ask_print_mediums()[$v['medium']] ?? (PRINT_MEDIUMS[$v['medium']] ?? $v['medium']);
@@ -186,10 +178,9 @@ class CartController
                 'image' => $v['image'],
                 'edition_type' => $v['edition_type'],
                 'medium' => $v['medium'],
-                'softcopy_file' => $v['softcopy_file'] ?? null,
-                'variant_label' => $v['medium'] === 'softcopy' ? $mediumLabel : ($v['size_label'] . ' · ' . $mediumLabel),
+                'variant_label' => $v['size_label'] . ' · ' . $mediumLabel,
                 'frame' => $frame,
-                'frame_label' => $v['medium'] === 'softcopy' ? 'Digital download' : 'Unframed',
+                'frame_label' => 'Unframed',
                 'unit_price' => $unit,
                 'qty' => (int) $r['qty'],
                 'line_total' => $unit * (int) $r['qty'],

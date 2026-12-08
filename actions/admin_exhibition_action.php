@@ -26,7 +26,7 @@ $id = $model->save($id, [
     'year_label' => trim($_POST['year_label'] ?? ''),
     'url' => trim($_POST['url'] ?? ''),
     'note' => trim($_POST['note'] ?? ''),
-    'is_active' => !empty($_POST['is_active']) ? 1 : 0,
+    'is_active' => 1,
 ]);
 
 if (!empty($_POST['remove_image'])) {

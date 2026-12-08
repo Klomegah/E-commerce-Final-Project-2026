@@ -42,13 +42,15 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td><strong><?= e($c['name']) ?></strong></td>
                     <td><?= $c['kind'] === 'press' ? 'Featured in' : 'Worked with' ?></td>
                     <td class="row-actions">
-                        <a href="?edit=<?= (int) $c['credit_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_credit_action.php" method="post" data-confirm="Delete this credit?">
-                            <?= ask_csrf_field() ?>
-                            <input type="hidden" name="op" value="delete">
-                            <input type="hidden" name="credit_id" value="<?= (int) $c['credit_id'] ?>">
-                            <button class="link-btn danger" type="submit">Delete</button>
-                        </form>
+                        <div class="act-pair">
+                            <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $c['credit_id'] ?>">Edit</a>
+                            <form action="<?= BASE_URL ?>actions/admin_credit_action.php" method="post" data-confirm="Delete this credit?">
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="delete">
+                                <input type="hidden" name="credit_id" value="<?= (int) $c['credit_id'] ?>">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -58,30 +60,32 @@ require __DIR__ . '/../layout/admin_header.php';
 
     <section class="card form-stack">
         <h2><?= $editing ? 'Edit credit' : 'Add credit' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_credit_action.php" method="post" enctype="multipart/form-data">
+        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_credit_action.php" method="post" enctype="multipart/form-data">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save">
             <input type="hidden" name="credit_id" value="<?= (int) ($editing['credit_id'] ?? 0) ?>">
 
             <label>Name<input name="name" required maxlength="150" value="<?= e($v('name')) ?>"></label>
             <label>Link<input type="url" name="url" value="<?= e($v('url')) ?>" placeholder="https://…"></label>
-            <label>
-                <select name="kind" aria-label="Featured in">
+            <label>Shown as
+                <select name="kind">
                     <option value="press" <?= $v('kind', 'client') === 'press' ? 'selected' : '' ?>>Featured in</option>
                     <option value="client" <?= $v('kind', 'client') === 'client' ? 'selected' : '' ?>>Worked with</option>
                 </select>
             </label>
 
-            <?php if ($editing && $editing['image']): ?>
-                <img src="<?= e(credit_image_url($editing['image'])) ?>" alt="" class="hero-preview" data-preview-current>
-            <?php endif; ?>
-            <img class="hero-preview" data-file-preview hidden alt="">
-            <label>Logo<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview></label>
+            <div class="logo-field">
+                <?php if ($editing && $editing['image']): ?>
+                    <img src="<?= e(credit_image_url($editing['image'])) ?>" alt="" class="logo-preview" data-preview-current>
+                <?php endif; ?>
+                <img class="logo-preview" data-file-preview hidden alt="">
+                <label>Logo<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview></label>
+            </div>
 
-            <button class="btn btn-primary" type="submit">Save</button>
-            <?php if ($editing): ?>
-                <a class="muted" href="credits.php">Cancel</a>
-            <?php endif; ?>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Save</button>
+                <?php if ($editing): ?><a class="btn btn-outline btn-sm" href="credits.php">Cancel</a><?php endif; ?>
+            </div>
         </form>
     </section>
 </div>

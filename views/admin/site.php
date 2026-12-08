@@ -4,17 +4,14 @@ require_once __DIR__ . '/../../classes/SiteClass.php';
 
 require_admin();
 $settings = (new SiteClass())->getSettings();
-$homeSlides = ask_home_slides($settings);
-$homeSubtitle = trim((string) ($settings['home_subtitle'] ?? ''));
-if ($homeSubtitle === '') {
-    $homeSubtitle = 'Documentary photographer based in Accra';
-}
+$homeSlides = ask_home_slide_frames($settings);
 
 $socialRows = [];
 foreach ([
     'Instagram' => $settings['social_instagram'] ?? '',
     'TikTok' => $settings['social_tiktok'] ?? '',
     'Pinterest' => $settings['social_pinterest'] ?? '',
+    'YouTube' => $settings['social_youtube'] ?? '',
     'LinkedIn' => $settings['social_linkedin'] ?? '',
 ] as $label => $url) {
     if (trim((string) $url) !== '') {
@@ -40,33 +37,38 @@ require __DIR__ . '/../layout/admin_header.php';
     <input type="hidden" name="op" value="pages">
 
     <h2 class="group-title">Home</h2>
-    <p class="notice">These photographs fill the homepage and crossfade, one at a time. Add as many as you want. Drag ⠿ or use Move up / down to reorder.</p>
 
-    <section class="card form-stack" style="margin-bottom:20px;max-width:720px">
-        <label>Line on the homepage photograph
-            <input name="home_subtitle" value="<?= e($homeSubtitle === 'Documentary photographer based in Accra' ? 'Photography, creative direction, film.' : $homeSubtitle) ?>" maxlength="160" placeholder="Photography, creative direction, film.">
-        </label>
-    </section>
-
-    <section class="card form-stack" style="margin-bottom:20px">
+    <section class="card form-stack" id="home-images" style="margin-bottom:20px">
         <h2>Homepage images</h2>
         <div class="home-slides-list" data-home-slides>
             <?php if (!$homeSlides): ?>
                 <p class="muted" data-slides-empty>No images yet. Add some below.</p>
             <?php endif; ?>
-            <?php foreach ($homeSlides as $i => $file): ?>
+            <?php foreach ($homeSlides as $i => $slide): ?>
+                <?php $file = $slide['file']; ?>
                 <div class="home-slide-row" data-slide-row>
                     <button type="button" class="home-slide-handle" data-slide-handle aria-label="Drag to reorder" title="Drag to reorder">⠿</button>
-                    <img src="<?= e(print_image_url($file)) ?>" alt="" class="home-slide-thumb">
+                    <div class="home-slide-frame" data-slide-frame title="Drag to choose what stays on screen">
+                        <img src="<?= e(print_image_url($file)) ?>" alt="" data-slide-preview style="object-position: <?= (int) $slide['x'] ?>% <?= (int) $slide['y'] ?>%">
+                    </div>
                     <div class="home-slide-meta">
                         <input type="hidden" name="slide_files[]" value="<?= e($file) ?>">
                         <span class="muted" style="font:500 11px var(--font-mono)"><?= e($file) ?></span>
-                        <label class="check"><input type="checkbox" name="slide_remove[]" value="<?= e($file) ?>"> Remove</label>
-                        <label>Replace<input type="file" name="slide_replace_<?= (int) $i ?>" accept="image/jpeg,image/png,image/webp"></label>
-                    </div>
-                    <div class="home-slide-moves">
-                        <button type="button" class="btn btn-outline btn-sm" data-slide-up>Move up</button>
-                        <button type="button" class="btn btn-outline btn-sm" data-slide-down>Move down</button>
+                        <input type="hidden" name="slide_x[]" value="<?= (int) $slide['x'] ?>" data-slide-x>
+                        <label class="home-slide-axis">Shift up or down
+                            <input type="range" name="slide_y[]" min="0" max="100" value="<?= (int) $slide['y'] ?>" data-slide-y aria-label="Shift the photo up or down">
+                        </label>
+                        <div class="home-slide-moves">
+                            <label class="home-slide-pos">Position
+                                <input type="number" min="1" step="1" inputmode="numeric" data-slide-pos value="<?= (int) $i + 1 ?>" aria-label="Position in the sequence">
+                            </label>
+                            <div class="home-slide-shift">
+                                <button type="button" class="btn btn-outline btn-sm" data-slide-up>Up</button>
+                                <button type="button" class="btn btn-outline btn-sm" data-slide-down>Down</button>
+                            </div>
+                            <button type="button" class="btn btn-danger btn-sm" data-slide-remove>Remove</button>
+                        </div>
+                        <label>Replace<input type="file" name="slide_replace_<?= (int) $i ?>" accept="image/jpeg,image/png,image/webp" data-slide-file></label>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -74,7 +76,6 @@ require __DIR__ . '/../layout/admin_header.php';
         <label style="margin-top:12px">Add images
             <input type="file" name="slide_new[]" accept="image/jpeg,image/png,image/webp" multiple>
         </label>
-        <p class="muted" style="margin:4px 0 0">Choose one or several. They join the sequence in the order you save them.</p>
         <button class="btn btn-primary btn-sm" type="submit">Save</button>
     </section>
 
@@ -82,11 +83,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <label>Services on the homepage
             <textarea name="home_services" rows="5"><?= e($settings['home_services'] ?? "Creative consultation\nCreative research\nEvents coverage") ?></textarea>
         </label>
-        <p class="muted" style="margin:4px 0 0">One line each. These roll under Prints. Add or remove lines here.</p>
-    </section>
-
-    <section class="card form-stack" style="max-width:560px;margin-bottom:20px">
-        <label>Footer line<textarea name="footer_blurb" rows="2"><?= e($settings['footer_blurb'] ?? '') ?></textarea></label>
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
     </section>
 
     <p class="notice">Press &amp; client logos are managed in <a class="text-link" href="<?= BASE_URL ?>views/admin/credits.php">Credits</a>.</p>
@@ -116,7 +113,7 @@ require __DIR__ . '/../layout/admin_header.php';
                 <div class="social-row" data-social-row>
                     <label>Name<input name="social_rows[<?= (int) $n ?>][label]" value="<?= e($row['name'] ?? '') ?>" placeholder="Instagram"></label>
                     <label>URL<input type="url" name="social_rows[<?= (int) $n ?>][url]" value="<?= e($row['url'] ?? '') ?>" placeholder="https://"></label>
-                    <button type="button" class="link-btn danger" data-remove-social>Remove</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-remove-social>Remove</button>
                 </div>
             <?php endforeach; ?>
         </div>

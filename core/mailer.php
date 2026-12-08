@@ -1,10 +1,36 @@
 <?php
 
 /**
- * Sends a plain email with PHP mail(). Every message is also written to
- * logs/mail.log so emails can be read on XAMPP, where mail() usually fails.
- * Returns true only if mail() accepted the message.
+ * Sends email through SMTP when configured (live site and local).
+ * Always logs a copy to logs/mail.log for debugging — customers never see that file.
  */
+
+function ask_mail_setting($name, $default = '')
+{
+    $env = getenv($name);
+    if (is_string($env) && trim($env) !== '') {
+        return trim($env);
+    }
+    if (defined($name)) {
+        $value = constant($name);
+        if (is_string($value) && trim($value) !== '') {
+            return trim($value);
+        }
+        if (is_int($value)) {
+            return $value;
+        }
+    }
+    return $default;
+}
+
+function ask_smtp_ready()
+{
+    $host = ask_mail_setting('SMTP_HOST');
+    $pass = ask_mail_setting('SMTP_PASS');
+    return $host !== ''
+        && $pass !== ''
+        && $pass !== 'your_gmail_app_password';
+}
 
 function ask_send_mail($to, $subject, $body)
 {
@@ -18,8 +44,7 @@ function ask_send_mail($to, $subject, $body)
         FILE_APPEND
     );
 
-    $host = getenv('SMTP_HOST');
-    if (is_string($host) && trim($host) !== '') {
+    if (ask_smtp_ready()) {
         return ask_smtp_send($to, $subject, $body);
     }
 
@@ -29,14 +54,14 @@ function ask_send_mail($to, $subject, $body)
     return @mail($to, $subject, $body, $headers);
 }
 
-/** Sends through SMTP when SMTP_HOST is set. Local XAMPP keeps using mail(). */
+/** Sends through SMTP (Gmail or any host set in env / smtp_config.php). */
 function ask_smtp_send($to, $subject, $body)
 {
-    $host = trim((string) getenv('SMTP_HOST'));
-    $port = (int) (getenv('SMTP_PORT') ?: 587);
-    $user = (string) getenv('SMTP_USER');
-    $pass = (string) getenv('SMTP_PASS');
-    $from = trim((string) (getenv('SMTP_FROM') ?: ASK_CONTACT_EMAIL));
+    $host = ask_mail_setting('SMTP_HOST', 'smtp.gmail.com');
+    $port = (int) ask_mail_setting('SMTP_PORT', 587);
+    $user = (string) ask_mail_setting('SMTP_USER', ASK_CONTACT_EMAIL);
+    $pass = (string) ask_mail_setting('SMTP_PASS');
+    $from = ask_mail_setting('SMTP_FROM', ASK_CONTACT_EMAIL);
     $remote = ($port === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $port;
     $socket = @stream_socket_client($remote, $errno, $errstr, 20, STREAM_CLIENT_CONNECT);
     if (!$socket) {

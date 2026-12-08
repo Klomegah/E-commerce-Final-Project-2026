@@ -25,8 +25,7 @@ class MediumClass extends Database
             "INSERT INTO askphotos_print_mediums (medium_key, label, sort_order) VALUES
              ('luster', 'Luster photo paper', 1),
              ('canvas', 'Canvas', 2),
-             ('acrylic', 'Acrylic', 3),
-             ('softcopy', 'Softcopy (digital download)', 4)"
+             ('acrylic', 'Acrylic', 3)"
         );
     }
 

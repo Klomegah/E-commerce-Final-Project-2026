@@ -10,21 +10,29 @@ $site = new SiteClass();
 switch ($_POST['op'] ?? '') {
     case 'pages':
         $back = BASE_URL . 'views/admin/site.php';
+        $before = $site->getSettings();
+        $previousSlides = array_column(ask_home_slide_frames($before), 'file');
+        $previousAbout = basename((string) ($before['about_image'] ?? ''));
 
         [$aboutFile, $aboutErr] = ask_store_image($_FILES['about_image'] ?? null, 'about');
         if ($aboutErr) {
             ask_form_error($aboutErr, [], $back);
         }
+        $aboutNow = $previousAbout;
         if ($aboutFile) {
             $site->setSetting('about_image', $aboutFile);
+            $aboutNow = $aboutFile;
         } elseif (!empty($_POST['remove_about'])) {
             $site->setSetting('about_image', null);
+            $aboutNow = '';
         }
 
         $known = [
             'instagram' => 'social_instagram',
             'tiktok' => 'social_tiktok',
             'pinterest' => 'social_pinterest',
+            'pintrest' => 'social_pinterest',
+            'youtube' => 'social_youtube',
             'linkedin' => 'social_linkedin',
         ];
         foreach ($known as $settingKey) {
@@ -47,7 +55,7 @@ switch ($_POST['op'] ?? '') {
         $site->setSetting('social_extra', implode("\n", $extraLines));
 
         foreach (['about_title', 'about_body', 'about_clients', 'press_names',
-                  'footer_blurb', 'owner_timezone', 'home_subtitle', 'home_services'] as $key) {
+                  'owner_timezone', 'home_services'] as $key) {
             $site->setSetting($key, trim($_POST[$key] ?? ''));
         }
 
@@ -62,11 +70,15 @@ switch ($_POST['op'] ?? '') {
 
         $ordered = [];
         $posted = (array) ($_POST['slide_files'] ?? []);
+        $postedX = (array) ($_POST['slide_x'] ?? []);
+        $postedY = (array) ($_POST['slide_y'] ?? []);
         foreach ($posted as $i => $file) {
             $file = basename((string) $file);
             if ($file === '' || isset($removeSet[$file])) {
                 continue;
             }
+            $x = ask_clamp_percent($postedX[$i] ?? 50);
+            $y = ask_clamp_percent($postedY[$i] ?? 50);
             $replaceKey = 'slide_replace_' . (int) $i;
             if (!empty($_FILES[$replaceKey]) && ($_FILES[$replaceKey]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 [$newName, $err] = ask_store_image($_FILES[$replaceKey], 'home');
@@ -75,9 +87,11 @@ switch ($_POST['op'] ?? '') {
                 }
                 if ($newName) {
                     $file = $newName;
+                    $x = 50;
+                    $y = 50;
                 }
             }
-            $ordered[] = $file;
+            $ordered[] = ['file' => $file, 'x' => $x, 'y' => $y];
         }
 
         if (!empty($_FILES['slide_new'])) {
@@ -106,16 +120,36 @@ switch ($_POST['op'] ?? '') {
                     ask_form_error($err, [], $back);
                 }
                 if ($newName) {
-                    $ordered[] = $newName;
+                    $ordered[] = ['file' => $newName, 'x' => 50, 'y' => 50];
                 }
             }
         }
 
         $site->setSetting('home_slides', json_encode(array_values($ordered)));
         /* Keep legacy hero_image as first slide for older fallbacks. */
-        $site->setSetting('hero_image', $ordered[0] ?? '');
+        $site->setSetting('hero_image', $ordered[0]['file'] ?? '');
 
-        ask_form_success($back, 'Pages updated.');
+        $kept = array_column($ordered, 'file');
+        foreach ($previousSlides as $oldFile) {
+            if (!in_array($oldFile, $kept, true)) {
+                ask_forget_image($oldFile);
+            }
+        }
+        require_once __DIR__ . '/../classes/MediaClass.php';
+        $media = new MediaClass();
+        foreach ($media->namesWithPrefix('home_') as $name) {
+            if (!in_array($name, $kept, true)) {
+                ask_forget_image($name);
+            }
+        }
+        foreach ($media->namesWithPrefix('about_') as $name) {
+            if ($name !== $aboutNow) {
+                ask_forget_image($name);
+            }
+        }
+        ask_drop_previous_image($previousAbout, $aboutNow);
+
+        ask_form_success($back, 'Page updated.');
         break;
 
     case 'portfolio':

@@ -40,9 +40,10 @@ require __DIR__ . '/layout/header.php';
                         <option value="<?= e($c) ?>" <?= ask_old('country', $me['customer_country'] ?? '') === $c ? 'selected' : '' ?>><?= e($c) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <span class="hint">Shop prices follow your country — currently <?= e(ask_currency_meta()['label']) ?> (<?= e(ask_currency_meta()['code']) ?>).</span>
             </label>
         </div>
-        <button class="btn btn-primary" type="submit" style="width:auto">Save profile</button>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
     </form>
 </section>
 
@@ -57,7 +58,7 @@ require __DIR__ . '/layout/header.php';
             <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
         </label>
         <label>Confirm new password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
-        <button class="btn btn-outline" type="submit" style="width:auto">Update password</button>
+        <div class="form-actions"><button class="btn btn-outline" type="submit">Update password</button></div>
     </form>
 </section>
 
@@ -70,14 +71,14 @@ require __DIR__ . '/layout/header.php';
             <input type="checkbox" name="marketing_opt_in" value="1" <?= $marketingOn ? 'checked' : '' ?>>
             Send me new prints, webinars, and occasional offers
         </label>
-        <button class="btn btn-outline" type="submit" style="width:auto">Save preference</button>
+        <div class="form-actions"><button class="btn btn-outline" type="submit">Save preference</button></div>
     </form>
 </section>
 
 <section class="wrap section-tight">
     <h2 class="h3">Delete account</h2>
     <div class="panel form-stack">
-        <button type="button" class="btn btn-outline" data-delete-account>Delete my account</button>
+        <div class="form-actions"><button type="button" class="btn btn-danger" data-delete-account>Delete my account</button></div>
         <form id="delete-account-form" action="<?= BASE_URL ?>actions/account_action.php" method="post" hidden>
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="delete">

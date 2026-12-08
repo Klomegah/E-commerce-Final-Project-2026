@@ -27,6 +27,11 @@ class PresetClass extends Database
         return $this->fetchOne('SELECT * FROM askphotos_presets WHERE slug = ? AND is_active = 1', 's', [$slug]);
     }
 
+    public function delete($id)
+    {
+        return $this->execute('DELETE FROM askphotos_presets WHERE preset_id = ?', 'i', [(int) $id]);
+    }
+
     public function save($id, array $d)
     {
         if ($id > 0) {
@@ -65,10 +70,15 @@ class PresetClass extends Database
 
     public function createSale(array $s)
     {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
         $this->execute(
-            'INSERT INTO askphotos_preset_sales (preset_id, preset_title, customer_id, customer_name, customer_email, amount, access_token)
-             VALUES (?, ?, ?, ?, ?, ?, ?)',
-            'isissds', [$s['preset_id'], $s['title'], $s['customer_id'] ?: null, $s['name'], $s['email'], $s['amount'], $s['token']]
+            'INSERT INTO askphotos_preset_sales (preset_id, preset_title, customer_id, customer_name, customer_email, amount, currency, access_token)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'isissdss', [
+                $s['preset_id'], $s['title'], $s['customer_id'] ?: null, $s['name'], $s['email'],
+                $s['amount'], strtoupper((string) ($s['currency'] ?? 'GHS')), $s['token'],
+            ]
         );
         return $this->lastId();
     }

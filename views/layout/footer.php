@@ -9,6 +9,7 @@ $socials = array_filter([
     'Instagram' => $footSettings['social_instagram'] ?? ASK_INSTAGRAM,
     'TikTok' => $footSettings['social_tiktok'] ?? '',
     'Pinterest' => $footSettings['social_pinterest'] ?? '',
+    'YouTube' => $footSettings['social_youtube'] ?? '',
     'LinkedIn' => $footSettings['social_linkedin'] ?? '',
 ]);
 foreach (ask_credit_entries($footSettings['social_extra'] ?? '') as $extra) {

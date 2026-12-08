@@ -15,8 +15,8 @@ if ($id < 1) {
 
 if ($op === 'trash') {
     $model->trash($id);
-    ask_log_activity('Print moved to trash', 'Prints', (string) $id);
-    ask_form_success($back, 'Moved to trash. You can restore it anytime.');
+    ask_log_activity('Print removed from the shop', 'Prints', (string) $id);
+    ask_form_success($back, 'Deleted from the shop. You can restore it from the bin.');
 }
 
 if ($op === 'restore') {

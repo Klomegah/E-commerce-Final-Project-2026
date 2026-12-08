@@ -42,7 +42,7 @@ require __DIR__ . '/../layout/admin_header.php';
                 <td><?= e($o['customer_name']) ?><br><span class="muted"><?= e($o['customer_email']) ?></span></td>
                 <td><?= (int) $o['item_count'] ?></td>
                 <td><?= e($o['ship_city'] ?: '—') ?></td>
-                <td><?= money($o['total']) ?></td>
+                <td><?= money_fmt($o['total'], $o['currency'] ?? ASK_BASE_CURRENCY) ?></td>
                 <td><span class="status s-<?= e($o['status']) ?>"><?= e(order_status_label($o['status'])) ?></span></td>
             </tr>
         <?php endforeach; ?>

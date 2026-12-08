@@ -88,10 +88,13 @@ class SiteClass extends Database
 
     public function setPortfolioImage($id, $filename, $orientation = null)
     {
-        return $this->execute(
+        $existing = $this->fetchOne('SELECT image FROM askphotos_portfolio WHERE item_id = ?', 'i', [(int) $id]);
+        $ok = $this->execute(
             'UPDATE askphotos_portfolio SET image = ?, orientation = COALESCE(?, orientation) WHERE item_id = ?',
             'ssi', [$filename, $orientation, (int) $id]
         );
+        ask_drop_previous_image(is_array($existing) ? ($existing['image'] ?? '') : '', $filename ?: '');
+        return $ok;
     }
 
     public function deletePortfolioItem($id)
@@ -99,8 +102,15 @@ class SiteClass extends Database
         require_once __DIR__ . '/SchemaClass.php';
         (new SchemaClass())->ensureAll();
         $id = (int) $id;
+        $item = $this->fetchOne('SELECT image FROM askphotos_portfolio WHERE item_id = ?', 'i', [$id]);
+        $frames = $this->fetchAll('SELECT image FROM askphotos_portfolio_frames WHERE item_id = ?', 'i', [$id]);
         $this->execute('DELETE FROM askphotos_portfolio_frames WHERE item_id = ?', 'i', [$id]);
-        return $this->execute('DELETE FROM askphotos_portfolio WHERE item_id = ?', 'i', [$id]);
+        $ok = $this->execute('DELETE FROM askphotos_portfolio WHERE item_id = ?', 'i', [$id]);
+        ask_forget_image(is_array($item) ? ($item['image'] ?? '') : '');
+        foreach ($frames as $frame) {
+            ask_forget_image($frame['image'] ?? '');
+        }
+        return $ok;
     }
 
     /** Extra photographs that open with a portfolio poster. */
@@ -145,10 +155,17 @@ class SiteClass extends Database
     {
         require_once __DIR__ . '/SchemaClass.php';
         (new SchemaClass())->ensureAll();
-        return $this->execute(
+        $frame = $this->fetchOne(
+            'SELECT image FROM askphotos_portfolio_frames WHERE frame_id = ? AND item_id = ?',
+            'ii',
+            [(int) $frameId, (int) $itemId]
+        );
+        $ok = $this->execute(
             'DELETE FROM askphotos_portfolio_frames WHERE frame_id = ? AND item_id = ?',
             'ii',
             [(int) $frameId, (int) $itemId]
         );
+        ask_forget_image(is_array($frame) ? ($frame['image'] ?? '') : '');
+        return $ok;
     }
 }

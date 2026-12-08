@@ -21,13 +21,16 @@ class PresetController
         if (!$preset['file_name']) {
             return ['', 'This preset isn\'t ready for download yet. Please check back soon.'];
         }
+        $currency = ask_active_currency();
+        $amount = ask_convert_from_ghs((float) $preset['price'], $currency);
         $saleId = $this->presets->createSale([
             'preset_id' => (int) $preset['preset_id'],
             'title' => $preset['title'],
             'customer_id' => $customerId,
             'name' => $name,
             'email' => $email,
-            'amount' => (float) $preset['price'],
+            'amount' => $amount,
+            'currency' => $currency,
             'token' => bin2hex(random_bytes(32)),
         ]);
         $reference = paystack_reference('ASKD', $saleId);
@@ -35,10 +38,11 @@ class PresetController
 
         $res = paystack_initialize(
             $email,
-            paystack_amount($preset['price']),
+            paystack_amount($amount, $currency),
             $reference,
             absolute_url('actions/verify_preset_payment_action.php'),
-            ['sale_id' => $saleId, 'type' => 'preset']
+            ['sale_id' => $saleId, 'type' => 'preset', 'currency' => $currency],
+            $currency
         );
         if (empty($res['status']) || empty($res['data']['authorization_url'])) {
             $this->presets->markFailed($reference);
@@ -61,9 +65,10 @@ class PresetController
                 $this->presets->commit();
                 return $this->presets->getSale($sale['sale_id']);
             }
+            $currency = strtoupper((string) ($sale['currency'] ?? (defined('PAYSTACK_CURRENCY') ? PAYSTACK_CURRENCY : 'GHS')));
             $ok = ($paystackData['status'] ?? '') === 'success'
-                && (int) ($paystackData['amount'] ?? 0) === paystack_amount($sale['amount'])
-                && strtoupper($paystackData['currency'] ?? '') === PAYSTACK_CURRENCY;
+                && (int) ($paystackData['amount'] ?? 0) === paystack_amount($sale['amount'], $currency)
+                && strtoupper($paystackData['currency'] ?? '') === $currency;
             if (!$ok) {
                 $this->presets->rollback();
                 return false;
@@ -79,7 +84,7 @@ class PresetController
         ask_send_mail(
             $sale['customer_email'],
             'Your preset: ' . $sale['preset_title'],
-            "Hi {$sale['customer_name']},\n\nThank you for buying {$sale['preset_title']} (" . money($sale['amount']) . ").\n\n"
+            "Hi {$sale['customer_name']},\n\nThank you for buying {$sale['preset_title']} (" . money_fmt($sale['amount'], $sale['currency'] ?? ASK_BASE_CURRENCY) . ").\n\n"
             . "Download it here (keep this link, it works again later):\n" . $this->downloadPageUrl($sale)
             . "\n\n" . ASK_SITE_NAME
         );

@@ -10,9 +10,6 @@ if (!$items) {
     redirect(BASE_URL . 'views/cart.php');
 }
 $subtotal = array_sum(array_column($items, 'line_total'));
-$hasSoftcopy = (bool) array_filter($items, static function ($i) {
-    return ($i['medium'] ?? '') === 'softcopy';
-});
 $me = is_logged_in() ? (new CustomerController())->getById(get_customer_id()) : null;
 
 $pageTitle = 'Checkout';
@@ -41,7 +38,17 @@ require __DIR__ . '/layout/header.php';
                 <label>Email<input type="email" name="email" required value="<?= e(ask_old('email', $me['customer_email'] ?? '')) ?>"></label>
                 <label>Phone<input type="tel" name="phone" required placeholder="024 123 4567" value="<?= e(ask_old('phone', $me['customer_phone'] ?? '')) ?>"></label>
             </div>
-            <input type="hidden" name="country" value="Ghana">
+            <label>Country
+                    <select name="country" required autocomplete="country-name">
+                    <?php
+                    $checkoutCountry = ask_old('country', $me['customer_country'] ?? ask_active_country());
+                    foreach (ask_countries() as $c):
+                    ?>
+                        <option value="<?= e($c) ?>" <?= $checkoutCountry === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <span class="hint">Delivery country. Shop prices stay in <?= e(ask_currency_meta()['label']) ?> (<?= e(ask_currency_meta()['code']) ?>) from your account country.</span>
+            </label>
             <label>City / town<input name="city" required maxlength="100" placeholder="e.g. Accra" value="<?= e(ask_old('city')) ?>"></label>
             <label>Address or landmark<textarea name="address" rows="3" required placeholder="House number, street, area, nearest landmark"><?= e(ask_old('address')) ?></textarea></label>
         </div>
@@ -56,13 +63,6 @@ require __DIR__ . '/layout/header.php';
                 </div>
             <?php endforeach; ?>
             <div class="summary-row total"><span>Total</span><span><?= money($subtotal) ?></span></div>
-            <?php if ($hasSoftcopy): ?>
-                <div class="story" style="margin:12px 0">
-                    <p class="label">Softcopy licence</p>
-                    <p class="muted" style="white-space:pre-wrap;font-size:13px"><?= e(ask_softcopy_license_text()) ?></p>
-                    <label class="check"><input type="checkbox" name="license_agreed" value="1" required> I agree to the personal-use licence</label>
-                </div>
-            <?php endif; ?>
             <button class="btn btn-primary btn-block" type="submit">Pay with Paystack</button>
         </aside>
     </form>

@@ -25,8 +25,6 @@ if (!$variants) {
     $variants = [['variant_id' => 0, 'size_label' => '', 'medium' => $defaultMedium, 'price' => '']];
 }
 
-$hasSoftcopyFile = $print && !empty($print['softcopy_file']);
-
 $v = function ($key, $default = '') use ($print) {
     return ask_old($key, $print[$key] ?? $default);
 };
@@ -38,7 +36,7 @@ require __DIR__ . '/../layout/admin_header.php';
 <a href="prints.php" class="muted">← Prints</a>
 <h1><?= e($pageTitle) ?></h1>
 
-<form action="<?= BASE_URL ?>actions/admin_save_print_action.php" method="post" enctype="multipart/form-data" class="admin-cols" data-print-form data-has-softcopy="<?= $hasSoftcopyFile ? '1' : '0' ?>" data-default-medium="<?= e($defaultMedium) ?>">
+<form action="<?= BASE_URL ?>actions/admin_save_print_action.php" method="post" enctype="multipart/form-data" class="admin-cols" data-print-form data-default-medium="<?= e($defaultMedium) ?>">
     <?= ask_csrf_field() ?>
     <input type="hidden" name="print_id" value="<?= $id ?>">
 
@@ -75,7 +73,7 @@ require __DIR__ . '/../layout/admin_header.php';
                         </select>
                     </td>
                     <td><input type="number" step="0.01" min="0" name="variants[<?= $n ?>][price]" value="<?= e($row['price']) ?>"></td>
-                    <td class="variant-remove-cell"><button type="button" class="link-btn danger" data-remove-variant aria-label="Remove">Remove</button></td>
+                    <td class="variant-remove-cell"><button type="button" class="btn btn-danger btn-sm" data-remove-variant aria-label="Remove">Remove</button></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -93,13 +91,6 @@ require __DIR__ . '/../layout/admin_header.php';
             <input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview>
         </section>
         <section class="card form-stack">
-            <h2>Softcopy file<span class="req" data-softcopy-req hidden> *</span></h2>
-            <?php if ($hasSoftcopyFile): ?>
-                <p class="label"><?= e($print['softcopy_original'] ?: $print['softcopy_file']) ?></p>
-            <?php endif; ?>
-            <input type="file" name="softcopy_file" data-softcopy-input accept=".jpg,.jpeg,.png,.webp,.tif,.tiff,.zip,image/jpeg,image/png,image/webp,image/tiff,application/zip">
-        </section>
-        <section class="card form-stack">
             <h2>Edition</h2>
             <label class="check"><input type="radio" name="edition_type" value="open" <?= $v('edition_type', 'open') === 'open' ? 'checked' : '' ?>> Open (print as many as sell)</label>
             <label class="check"><input type="radio" name="edition_type" value="limited" <?= $v('edition_type') === 'limited' ? 'checked' : '' ?>> Limited (fixed number, then stops)</label>
@@ -107,10 +98,9 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php if ($print && $print['edition_type'] === 'limited'): ?><p class="label"><?= (int) $print['editions_sold'] ?> sold</p><?php endif; ?>
         </section>
         <section class="card form-stack">
-            <h2>Visibility</h2>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $v('is_active', 1) ? 'checked' : '' ?>> Live in shop</label>
+            <h2>Homepage</h2>
             <label class="check"><input type="checkbox" name="on_homepage" value="1" <?= !empty($v('on_homepage')) ? 'checked' : '' ?>> Show on the homepage</label>
-            <button class="btn btn-primary">Save print</button>
+            <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">Save print</button></div>
         </section>
     </div>
 </form>

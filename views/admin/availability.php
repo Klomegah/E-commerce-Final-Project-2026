@@ -218,14 +218,14 @@ require __DIR__ . '/../layout/admin_header.php';
                 <p class="ask-panel-flash" data-panel-flash hidden></p>
 
                 <div class="ask-panel-actions">
-                    <button type="submit" class="btn btn-primary" data-save-btn>Save times</button>
+                    <button type="submit" class="btn btn-primary btn-sm" data-save-btn>Save times</button>
                     <button
                         type="submit"
-                        class="btn btn-outline"
+                        class="btn btn-outline btn-sm"
                         data-reset-button
                         hidden
                     >Clear date</button>
-                    <button type="button" class="link-btn" data-clear-selection>Clear selection</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-clear-selection>Clear selection</button>
                 </div>
             </div>
         </form>

@@ -15,7 +15,7 @@ class AnalyticsClass extends Database
     public function summary($since)
     {
         $o = $this->fetchOne(
-            'SELECT COUNT(*) AS orders, COALESCE(SUM(o.total), 0) AS revenue
+            'SELECT COUNT(*) AS orders, COALESCE(SUM(COALESCE(o.total_ghs, o.total)), 0) AS revenue
              FROM askphotos_orders o WHERE ' . self::PAID_ORDER . ' AND o.paid_at >= ?',
             's', [$since]
         );
@@ -36,7 +36,7 @@ class AnalyticsClass extends Database
             's', [$since]
         );
         $refunds = $this->fetchOne(
-            "SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS amount FROM askphotos_orders
+            "SELECT COUNT(*) AS n, COALESCE(SUM(COALESCE(total_ghs, total)), 0) AS amount FROM askphotos_orders
              WHERE status = 'refunded' AND paid_at >= ?",
             's', [$since]
         );
@@ -65,7 +65,7 @@ class AnalyticsClass extends Database
     {
         $fmt = $unit === 'day' ? '%Y-%m-%d' : '%Y-%m';
         $prints = $this->fetchAll(
-            "SELECT DATE_FORMAT(o.paid_at, '$fmt') AS period, SUM(o.total) AS amount, COUNT(*) AS n
+            "SELECT DATE_FORMAT(o.paid_at, '$fmt') AS period, SUM(COALESCE(o.total_ghs, o.total)) AS amount, COUNT(*) AS n
              FROM askphotos_orders o WHERE " . self::PAID_ORDER . ' AND o.paid_at >= ? GROUP BY period',
             's', [$since]
         );
@@ -104,7 +104,8 @@ class AnalyticsClass extends Database
     public function topPrints($since, $limit = 8)
     {
         return $this->fetchAll(
-            'SELECT i.print_title, i.print_code, SUM(i.qty) AS units, SUM(i.qty * i.unit_price) AS revenue
+            'SELECT i.print_title, i.print_code, SUM(i.qty) AS units,
+                    SUM(i.qty * i.unit_price * (COALESCE(o.total_ghs, o.total) / NULLIF(o.total, 0))) AS revenue
              FROM askphotos_order_items i JOIN askphotos_orders o ON o.order_id = i.order_id
              WHERE ' . self::PAID_ORDER . ' AND o.paid_at >= ?
              GROUP BY i.print_code, i.print_title ORDER BY revenue DESC LIMIT ?',
@@ -123,7 +124,8 @@ class AnalyticsClass extends Database
             'frame' => 'i.frame',
         ][$by];
         return $this->fetchAll(
-            "SELECT $expr AS label, SUM(i.qty) AS units, SUM(i.qty * i.unit_price) AS revenue
+            "SELECT $expr AS label, SUM(i.qty) AS units,
+                    SUM(i.qty * i.unit_price * (COALESCE(o.total_ghs, o.total) / NULLIF(o.total, 0))) AS revenue
              FROM askphotos_order_items i JOIN askphotos_orders o ON o.order_id = i.order_id
              WHERE " . self::PAID_ORDER . ' AND o.paid_at >= ?
              GROUP BY label ORDER BY revenue DESC',
@@ -148,7 +150,8 @@ class AnalyticsClass extends Database
         );
         $sold = $this->fetchAll(
             "SELECT COALESCE(NULLIF(v.size_label, ''), TRIM(SUBSTRING_INDEX(i.variant_label, '·', 1))) AS label,
-                    SUM(i.qty) AS units, SUM(i.qty * i.unit_price) AS revenue
+                    SUM(i.qty) AS units,
+                    SUM(i.qty * i.unit_price * (COALESCE(o.total_ghs, o.total) / NULLIF(o.total, 0))) AS revenue
              FROM askphotos_order_items i
              JOIN askphotos_orders o ON o.order_id = i.order_id
              LEFT JOIN askphotos_print_variants v ON v.variant_id = i.variant_id
@@ -188,7 +191,7 @@ class AnalyticsClass extends Database
     public function byArea($since)
     {
         return $this->fetchAll(
-            'SELECT o.ship_city AS label, COUNT(*) AS units, SUM(o.total) AS revenue FROM askphotos_orders o
+            'SELECT o.ship_city AS label, COUNT(*) AS units, SUM(COALESCE(o.total_ghs, o.total)) AS revenue FROM askphotos_orders o
              WHERE ' . self::PAID_ORDER . ' AND o.paid_at >= ? GROUP BY o.ship_city ORDER BY units DESC',
             's', [$since]
         );

@@ -109,17 +109,32 @@ class BehindClass extends Database
 
     public function setCover($id, $filename)
     {
-        return $this->execute(
+        $existing = $this->getById($id);
+        $ok = $this->execute(
             'UPDATE askphotos_behind SET cover_image = ? WHERE behind_id = ?',
             'si', [$filename ?: null, (int) $id]
         );
+        if (!function_exists('ask_drop_previous_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_drop_previous_image(is_array($existing) ? ($existing['cover_image'] ?? '') : '', $filename ?: '');
+        return $ok;
     }
 
     public function delete($id)
     {
         $this->ensureTable();
+        $existing = $this->getById($id);
         $this->execute('DELETE FROM askphotos_behind_links WHERE behind_id = ?', 'i', [(int) $id]);
-        return $this->execute('DELETE FROM askphotos_behind WHERE behind_id = ?', 'i', [(int) $id]);
+        $ok = $this->execute('DELETE FROM askphotos_behind WHERE behind_id = ?', 'i', [(int) $id]);
+        if (!function_exists('ask_forget_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_forget_image(is_array($existing) ? ($existing['cover_image'] ?? '') : '');
+        foreach (ask_html_images(is_array($existing) ? ($existing['body_html'] ?? '') : '') as $name) {
+            ask_forget_image($name);
+        }
+        return $ok;
     }
 
     public function getLinks($behindId)

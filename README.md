@@ -20,9 +20,11 @@ Online print shop and service booking for ASK Photos (Sianeh), a documentary pho
    - Authorized redirect URI:
      `http://localhost/E-commerce-Final-Project-2026/actions/google_callback_action.php`
    - Paste the Client ID and Client secret into `google_config.php`.
-7. `uploads/` and `logs/` must be writable by Apache (`chmod 777 uploads logs` on XAMPP).
-   Emails are also written to `logs/mail.log`, since XAMPP usually can't send mail.
-   Forgot-password links appear there on local XAMPP.
+7. Email (activation, password reset, receipts) needs SMTP:
+   - Live host: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+     (Gmail: `smtp.gmail.com`, `587`, `Askphotoscompany@gmail.com`, a Gmail app password).
+   - Local: copy `core/smtp_config_example.php` to `core/smtp_config.php` and paste the same app password.
+   Email sign-up stays inactive until the activation link in that email is opened; then sign in.
 
 ## Structure
 

@@ -42,6 +42,7 @@ define('ASK_IS_HTTPS', $forwardedProto === 'https'
     || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));
 
 const ASK_IDLE_TIMEOUT = 1800;
+const ASK_ADMIN_SESSION_TTL = 31536000;
 
 const ROLE_ADMIN = 1;
 const ROLE_CUSTOMER = 2;
@@ -78,9 +79,36 @@ set_exception_handler(function ($e) {
 });
 
 if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
+    /*
+     * Keep these session files out of the shared PHP temp folder. Other local
+     * apps garbage-collect that folder after 24 minutes, which was signing
+     * the admin out. The web user cannot always write to sys_get_temp_dir(),
+     * so fall back to a subfolder of the configured session path.
+     */
+    $askSessionParents = [rtrim((string) sys_get_temp_dir(), '/\\')];
+    $askConfiguredSessions = (string) ini_get('session.save_path');
+    if (strpos($askConfiguredSessions, ';') !== false) {
+        $askConfiguredSessions = substr($askConfiguredSessions, (int) strrpos($askConfiguredSessions, ';') + 1);
+    }
+    $askSessionParents[] = rtrim($askConfiguredSessions, '/\\');
+    foreach (array_unique($askSessionParents) as $askSessionParent) {
+        if ($askSessionParent === '' || !is_dir($askSessionParent) || !is_writable($askSessionParent)) {
+            continue;
+        }
+        $askSessionDir = $askSessionParent . DIRECTORY_SEPARATOR . 'askphotos-sessions';
+        if (!is_dir($askSessionDir)) {
+            @mkdir($askSessionDir, 0700, true);
+        }
+        if (is_dir($askSessionDir) && is_writable($askSessionDir)) {
+            ini_set('session.save_path', $askSessionDir);
+            break;
+        }
+    }
     session_name('ASKPHOTOSSESSID');
+    ini_set('session.gc_maxlifetime', (string) ASK_ADMIN_SESSION_TTL);
+    ini_set('session.cookie_lifetime', (string) ASK_ADMIN_SESSION_TTL);
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => ASK_ADMIN_SESSION_TTL,
         'path' => BASE_URL,
         'secure' => ASK_IS_HTTPS,
         'httponly' => true,
@@ -93,15 +121,25 @@ if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
 require_once __DIR__ . '/security.php';
 ask_security_headers();
 
+/* Customers are signed out after 30 minutes without a request. Admin is not. */
 if (isset($_SESSION['customer_id'])) {
-    $lastActive = $_SESSION['last_active'] ?? time();
+    $isAdminSession = isset($_SESSION['user_role']) && (int) $_SESSION['user_role'] === ROLE_ADMIN;
+    $lastActive = (int) ($_SESSION['last_active'] ?? time());
 
-    if (time() - $lastActive > ASK_IDLE_TIMEOUT) {
+    if (!$isAdminSession && (time() - $lastActive) > ASK_IDLE_TIMEOUT) {
         $guestCart = $_SESSION['guest_cart'] ?? null;
+        $guestCurrency = $_SESSION['currency'] ?? null;
+        $guestCountry = $_SESSION['display_country'] ?? null;
         $_SESSION = [];
         session_regenerate_id(true);
         if ($guestCart !== null) {
             $_SESSION['guest_cart'] = $guestCart;
+        }
+        if ($guestCurrency !== null) {
+            $_SESSION['currency'] = $guestCurrency;
+        }
+        if ($guestCountry !== null) {
+            $_SESSION['display_country'] = $guestCountry;
         }
         $_SESSION['error'] = 'You were signed out after 30 minutes without activity. Please sign in again.';
     } else {
@@ -204,6 +242,14 @@ if (!defined('GOOGLE_CLIENT_ID') && $askEnv('GOOGLE_CLIENT_ID') !== '') {
     define('GOOGLE_CLIENT_SECRET', $askEnv('GOOGLE_CLIENT_SECRET'));
 }
 
+if (!defined('SMTP_HOST') && $askEnv('SMTP_HOST') !== '') {
+    define('SMTP_HOST', $askEnv('SMTP_HOST'));
+    define('SMTP_PORT', (int) ($askEnv('SMTP_PORT') !== '' ? $askEnv('SMTP_PORT') : 587));
+    define('SMTP_USER', $askEnv('SMTP_USER') !== '' ? $askEnv('SMTP_USER') : ASK_CONTACT_EMAIL);
+    define('SMTP_PASS', $askEnv('SMTP_PASS'));
+    define('SMTP_FROM', $askEnv('SMTP_FROM') !== '' ? $askEnv('SMTP_FROM') : ASK_CONTACT_EMAIL);
+}
+
 $paystackConfig = __DIR__ . '/paystack_config.php';
 if (!is_file($paystackConfig)) {
     $paystackConfig = __DIR__ . '/paystack_config_example.php';
@@ -217,6 +263,12 @@ if (!is_file($googleConfig)) {
 }
 require_once $googleConfig;
 require_once __DIR__ . '/google_oauth.php';
+
+$smtpConfig = __DIR__ . '/smtp_config.php';
+if (!is_file($smtpConfig)) {
+    $smtpConfig = __DIR__ . '/smtp_config_example.php';
+}
+require_once $smtpConfig;
 require_once __DIR__ . '/mailer.php';
 
 /* A signed-in account that no longer exists (deleted, or the database was reinstalled) is signed out. */
@@ -225,12 +277,24 @@ if (isset($_SESSION['customer_id'])) {
     $sessionCustomer = (new CustomerClass())->getById((int) $_SESSION['customer_id']);
     if (!$sessionCustomer || (int) $sessionCustomer['user_role'] !== (int) ($_SESSION['user_role'] ?? 0)) {
         $guestCart = $_SESSION['guest_cart'] ?? null;
+        $guestCurrency = $_SESSION['currency'] ?? null;
+        $guestCountry = $_SESSION['display_country'] ?? null;
         $_SESSION = [];
         session_regenerate_id(true);
         if ($guestCart !== null) {
             $_SESSION['guest_cart'] = $guestCart;
         }
+        if ($guestCurrency !== null) {
+            $_SESSION['currency'] = $guestCurrency;
+        }
+        if ($guestCountry !== null) {
+            $_SESSION['display_country'] = $guestCountry;
+        }
         $_SESSION['error'] = 'Please sign in again.';
+    } elseif (!empty($sessionCustomer['customer_country'])
+        && (int) ($sessionCustomer['user_role'] ?? 0) === ROLE_CUSTOMER) {
+        /* Keep shop currency aligned with the account country. */
+        ask_set_currency_from_country($sessionCustomer['customer_country']);
     }
     unset($sessionCustomer);
 }
@@ -275,6 +339,9 @@ function ask_sign_in(array $customer)
     $_SESSION['user_role'] = (int) $customer['user_role'];
     $_SESSION['last_active'] = time();
     unset($_SESSION['csrf_token']);
+    if (!empty($customer['customer_country'])) {
+        ask_set_currency_from_country($customer['customer_country']);
+    }
 }
 
 function ask_home_for_role()
@@ -391,6 +458,42 @@ function ask_log_activity($action, $area = null, $subject = null)
     } catch (Throwable $e) {
         error_log('Activity log failed: ' . $e->getMessage());
     }
+}
+
+/**
+ * Pull one flash notice for an on-page banner (e.g. login after register).
+ * Prefer this on auth pages so the text stays until the person moves on.
+ */
+function ask_take_notice()
+{
+    foreach (['error', 'success'] as $type) {
+        if (empty($_SESSION[$type])) {
+            continue;
+        }
+        $message = (string) $_SESSION[$type];
+        unset($_SESSION[$type]);
+        return ['type' => $type, 'message' => $message];
+    }
+    return null;
+}
+
+/** One-time notices for the next page. Rendered as data, never as a banner. */
+function ask_notice_script()
+{
+    $notices = [];
+    foreach (['error', 'success'] as $type) {
+        if (empty($_SESSION[$type])) {
+            continue;
+        }
+        $notices[] = ['type' => $type, 'message' => (string) $_SESSION[$type]];
+        unset($_SESSION[$type]);
+    }
+    if (!$notices) {
+        return '';
+    }
+    return '<script type="application/json" data-page-notices>'
+        . json_encode($notices, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+        . '</script>';
 }
 
 function ask_form_success($redirectUrl, $message = '')

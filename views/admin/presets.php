@@ -24,13 +24,23 @@ require __DIR__ . '/../layout/admin_header.php';
                 <tbody>
                 <?php if (!$presets): ?><tr><td colspan="6" class="muted">None yet.</td></tr><?php endif; ?>
                 <?php foreach ($presets as $p): ?>
-                    <tr class="<?= $p['is_active'] ? '' : 'row-muted' ?> <?= $editing && $editing['preset_id'] == $p['preset_id'] ? 'row-active' : '' ?>">
+                    <tr class="<?= $editing && $editing['preset_id'] == $p['preset_id'] ? 'row-active' : '' ?>">
                         <td class="mono"><?= e($p['code']) ?></td>
-                        <td><strong><?= e($p['title']) ?></strong><?= $p['is_active'] ? '' : ' <span class="muted">(hidden)</span>' ?></td>
+                        <td><strong><?= e($p['title']) ?></strong></td>
                         <td><?= money($p['price']) ?></td>
                         <td><?= (int) $p['sold'] ?></td>
                         <td><?= $p['file_name'] ? '✓' : '<span class="status s-on_hold">Missing</span>' ?></td>
-                        <td class="row-actions"><a href="?edit=<?= (int) $p['preset_id'] ?>">Edit</a></td>
+                        <td class="row-actions">
+                            <div class="act-pair">
+                                <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $p['preset_id'] ?>">Edit</a>
+                                <form action="<?= BASE_URL ?>actions/admin_preset_action.php" method="post" data-confirm="Delete this preset?">
+                                    <?= ask_csrf_field() ?>
+                                    <input type="hidden" name="op" value="delete">
+                                    <input type="hidden" name="preset_id" value="<?= (int) $p['preset_id'] ?>">
+                                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -49,7 +59,7 @@ require __DIR__ . '/../layout/admin_header.php';
                             <td><?= ask_datetime($s['paid_at']) ?></td>
                             <td><?= e($s['preset_title']) ?></td>
                             <td><?= e($s['customer_name']) ?><br><span class="muted"><?= e($s['customer_email']) ?></span></td>
-                            <td><?= money($s['amount']) ?></td>
+                            <td><?= money_fmt($s['amount'], $s['currency'] ?? ASK_BASE_CURRENCY) ?></td>
                             <td><?= (int) $s['download_count'] ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -87,9 +97,10 @@ require __DIR__ . '/../layout/admin_header.php';
                 <input type="file" name="preset_file" accept=".<?= implode(',.', PRESET_FILE_TYPES) ?>">
                 <?php if ($editing && $editing['file_name']): ?><span class="label"><?= e($editing['file_original']) ?></span><?php endif; ?>
             </label>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $v('is_active', 1) ? 'checked' : '' ?>> Show in shop</label>
-            <button class="btn btn-primary btn-sm"><?= $editing ? 'Save changes' : 'Add preset' ?></button>
-            <?php if ($editing): ?><a href="presets.php" class="muted">Cancel</a><?php endif; ?>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-sm"><?= $editing ? 'Save changes' : 'Add preset' ?></button>
+                <?php if ($editing): ?><a class="btn btn-outline btn-sm" href="presets.php">Cancel</a><?php endif; ?>
+            </div>
         </form>
     </section>
 </div>

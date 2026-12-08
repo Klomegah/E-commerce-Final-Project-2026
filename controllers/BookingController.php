@@ -71,13 +71,17 @@ class BookingController
         }
         $reference = paystack_reference('ASKB', $booking['booking_id']);
         $this->services->setReference($booking['booking_id'], $reference);
+        $currency = ask_active_currency();
+        $this->services->setCurrency($booking['booking_id'], $currency);
+        $charge = ask_convert_from_ghs((float) $booking['amount'], $currency);
 
         $res = paystack_initialize(
             $booking['email'],
-            paystack_amount($booking['amount']),
+            paystack_amount($charge, $currency),
             $reference,
             absolute_url('actions/verify_booking_payment_action.php'),
-            ['booking_id' => (int) $booking['booking_id'], 'type' => 'booking']
+            ['booking_id' => (int) $booking['booking_id'], 'type' => 'booking', 'currency' => $currency],
+            $currency
         );
         if (empty($res['status']) || empty($res['data']['authorization_url'])) {
             return ['', $res['message'] ?? 'Could not start payment.'];
@@ -97,9 +101,11 @@ class BookingController
             $this->services->commit();
             return $b;
         }
+        $currency = strtoupper((string) ($b['currency'] ?? (defined('PAYSTACK_CURRENCY') ? PAYSTACK_CURRENCY : 'GHS')));
+        $charge = ask_convert_from_ghs((float) $b['amount'], $currency);
         $ok = ($paystackData['status'] ?? '') === 'success'
-            && (int) ($paystackData['amount'] ?? 0) === paystack_amount($b['amount'])
-            && strtoupper($paystackData['currency'] ?? '') === PAYSTACK_CURRENCY;
+            && (int) ($paystackData['amount'] ?? 0) === paystack_amount($charge, $currency)
+            && strtoupper($paystackData['currency'] ?? '') === $currency;
         if (!$ok) {
             $this->services->rollback();
             return false;
@@ -108,11 +114,12 @@ class BookingController
         $this->services->commit();
 
         $b = $this->services->getBooking($b['booking_id']);
+        $paidLabel = money_fmt($charge, $currency);
         ask_send_mail($b['email'], 'Payment received — ' . booking_number($b['booking_id']),
-            "Hi {$b['name']},\n\nWe received " . money($b['amount']) . " for {$b['service_name']}.\n"
+            "Hi {$b['name']},\n\nWe received " . $paidLabel . " for {$b['service_name']}.\n"
             . ASK_OWNER_NAME . " will be in touch to confirm the details.\n\n" . ASK_SITE_NAME);
         ask_send_mail(ASK_CONTACT_EMAIL, 'Booking paid: ' . booking_number($b['booking_id']),
-            "{$b['name']} paid " . money($b['amount']) . " for {$b['service_name']}.");
+            "{$b['name']} paid " . $paidLabel . " for {$b['service_name']}.");
         return $b;
     }
 

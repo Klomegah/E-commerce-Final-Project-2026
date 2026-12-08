@@ -1,9 +1,6 @@
 <?php
 
-function money($amount)
-{
-    return ASK_CURRENCY_SYMBOL . number_format((float) $amount, 2);
-}
+require_once __DIR__ . '/currency.php';
 
 function slugify($text)
 {
@@ -16,10 +13,10 @@ function order_number($orderId)
     return 'ASK-' . str_pad((string) (int) $orderId, 4, '0', STR_PAD_LEFT);
 }
 
-/** Short reference for a print, used on the printer's order sheet and in enquiries, e.g. P012. */
+/** Short reference for a print, used on the printer's order sheet and in enquiries, e.g. P12. */
 function print_code($printId)
 {
-    return 'P' . str_pad((string) (int) $printId, 3, '0', STR_PAD_LEFT);
+    return 'P' . (int) $printId;
 }
 
 function booking_number($bookingId)
@@ -57,7 +54,7 @@ function ask_admin_datetime($datetime, $tz = null)
 function ask_countries()
 {
     return [
-        'Ghana', 'Nigeria', 'Kenya', 'South Africa', 'United Kingdom', 'United States', 'Canada',
+        'Ghana', 'Nigeria', 'Togo', 'Kenya', 'South Africa', 'United Kingdom', 'United States', 'Canada',
         'Germany', 'France', 'Netherlands', 'Belgium', 'Italy', 'Spain', 'Portugal', 'Ireland',
         'Australia', 'New Zealand', 'India', 'United Arab Emirates', 'Brazil', 'Mexico', 'Other',
     ];
@@ -193,7 +190,6 @@ const PRINT_MEDIUMS = [
     'luster' => 'Luster photo paper',
     'canvas' => 'Canvas',
     'acrylic' => 'Acrylic',
-    'softcopy' => 'Softcopy (digital download)',
 ];
 
 /** Preview-only moulding on the print page. Not sold — prints ship unframed. */
@@ -221,26 +217,44 @@ function print_image_url($path)
 }
 
 /**
- * Story HTML is stored as written. Drop pasted images that only exist as
- * temporary browser blob: links — those files were never uploaded.
+ * Story HTML is stored as written. Drop images that only exist as temporary
+ * browser blob: or data: links — those files were never uploaded.
  */
 function ask_story_body_html($html)
 {
     $html = (string) $html;
     $html = preg_replace(
-        '#<p>\s*<img\b[^>]*\bsrc\s*=\s*(["\'])blob:[^"\']*\1[^>]*>\s*</p>#i',
+        '#<p>\s*<img\b[^>]*\bsrc\s*=\s*(["\'])(?:blob:|data:)[^"\']*\1[^>]*>\s*</p>#i',
         '',
         $html
     ) ?? $html;
     return preg_replace(
-        '#<img\b[^>]*\bsrc\s*=\s*(["\'])blob:[^"\']*\1[^>]*>#i',
+        '#<img\b[^>]*\bsrc\s*=\s*(["\'])(?:blob:|data:)[^"\']*\1[^>]*>#i',
         '',
         $html
     ) ?? $html;
 }
 
-/** Ordered homepage images from settings. There is no fixed limit. */
-function ask_home_slides(array $settings = null)
+function ask_clamp_percent($value, $fallback = 50)
+{
+    if ($value === null || $value === '') {
+        return (int) $fallback;
+    }
+    $n = (float) $value;
+    if ($n < 0) {
+        return 0;
+    }
+    if ($n > 100) {
+        return 100;
+    }
+    return (int) round($n);
+}
+
+/**
+ * Homepage photographs, in order, each with the crop point that stays on screen.
+ * x and y are object-position percentages. Older saves stored a bare filename.
+ */
+function ask_home_slide_frames(array $settings = null)
 {
     if ($settings === null) {
         require_once __DIR__ . '/../classes/SiteClass.php';
@@ -259,14 +273,32 @@ function ask_home_slides(array $settings = null)
         $list = [$settings['hero_image']];
     }
     $out = [];
-    foreach ($list as $file) {
-        $file = basename((string) $file);
+    foreach ($list as $item) {
+        if (is_array($item)) {
+            $file = basename((string) ($item['file'] ?? ''));
+            $x = ask_clamp_percent($item['x'] ?? 50);
+            $y = ask_clamp_percent($item['y'] ?? 50);
+        } else {
+            $file = basename((string) $item);
+            $x = 50;
+            $y = 50;
+        }
         if ($file === '') {
             continue;
         }
-        $out[] = $file;
+        $out[] = ['file' => $file, 'x' => $x, 'y' => $y];
     }
     return $out;
+}
+
+/** Ordered homepage filenames. There is no fixed limit. */
+function ask_home_slides(array $settings = null)
+{
+    $files = [];
+    foreach (ask_home_slide_frames($settings) as $frame) {
+        $files[] = $frame['file'];
+    }
+    return $files;
 }
 
 /**
@@ -312,6 +344,45 @@ function ask_store_image($file, $prefix = 'img')
     return [$name, null, image_orientation($info[0], $info[1])];
 }
 
+/** Filenames of photos embedded in saved HTML. */
+function ask_html_images($html)
+{
+    preg_match_all('/\b([A-Za-z0-9_-]+\.(?:jpe?g|png|webp))\b/i', (string) $html, $found);
+    return array_values(array_unique($found[1] ?? []));
+}
+
+/**
+ * Deletes an uploaded photo from the database and from disk.
+ * Leaves it in place when another page still uses the same file.
+ */
+function ask_forget_image($filename)
+{
+    $name = basename((string) $filename);
+    if ($name === '' || !preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i', $name)) {
+        return;
+    }
+    require_once __DIR__ . '/../classes/MediaClass.php';
+    $media = new MediaClass();
+    if ($media->stillUsed($name)) {
+        return;
+    }
+    $media->delete($name);
+    $path = __DIR__ . '/../uploads/' . $name;
+    if (is_file($path)) {
+        @unlink($path);
+    }
+}
+
+/** After a photo is replaced or cleared, drop the previous file if nothing else uses it. */
+function ask_drop_previous_image($previous, $next)
+{
+    $previous = basename((string) $previous);
+    $next = basename((string) $next);
+    if ($previous !== '' && $previous !== $next) {
+        ask_forget_image($previous);
+    }
+}
+
 /** Preset files buyers can download. */
 const PRESET_FILE_TYPES = ['zip', 'xmp', 'dng', 'cube', 'lrtemplate', 'dcp', 'pdf'];
 
@@ -352,72 +423,6 @@ function ask_store_download($file)
 }
 
 const ASK_DOWNLOAD_DIR = __DIR__ . '/../downloads';
-const ASK_SOFTCOPY_DIR = __DIR__ . '/../storage/softcopy';
-
-/** Softcopy download files (image or zip). */
-const SOFTCOPY_FILE_TYPES = ['jpg', 'jpeg', 'png', 'webp', 'tif', 'tiff', 'zip'];
-
-/**
- * Short personal-use license shown before softcopy purchase and on the download page.
- * Editable later via settings if needed.
- */
-function ask_softcopy_license_text()
-{
-    return "Personal use licence\n\n"
-        . "This digital file is licensed for your personal, non-commercial use only.\n"
-        . "You may print it for yourself or share it privately with family and friends.\n\n"
-        . "You may not resell the file, use it in advertising, claim authorship, "
-        . "or reproduce it for commercial print or stock.\n\n"
-        . "© " . ASK_SITE_NAME . ". All rights reserved.";
-}
-
-/**
- * Saves a softcopy master into storage/softcopy (not web-served).
- * Returns [storedName, originalName, error].
- */
-function ask_store_softcopy($file)
-{
-    if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-        return [null, null, null];
-    }
-    if ($file['error'] !== UPLOAD_ERR_OK) {
-        return [null, null, 'The softcopy file could not be uploaded. It may be larger than the server allows (' . ini_get('upload_max_filesize') . ').'];
-    }
-    if ($file['size'] > 80 * 1024 * 1024) {
-        return [null, null, 'Please upload a softcopy file under 80 MB.'];
-    }
-    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, SOFTCOPY_FILE_TYPES, true)) {
-        return [null, null, 'Please upload a JPG, PNG, WebP, TIFF or ZIP softcopy file.'];
-    }
-    $dir = ASK_SOFTCOPY_DIR;
-    if (!is_dir($dir) && !@mkdir($dir, 0777, true)) {
-        return [null, null, 'The softcopy folder is missing and could not be created. Check that storage/softcopy is writable by the web server.'];
-    }
-    if (!is_writable($dir)) {
-        @chmod($dir, 0777);
-    }
-    if (!is_writable($dir)) {
-        return [null, null, 'The softcopy folder is not writable. On XAMPP run: chmod 777 storage/softcopy'];
-    }
-    $name = 'soft_' . bin2hex(random_bytes(12)) . '.' . $ext;
-    $dest = $dir . '/' . $name;
-    if (!move_uploaded_file($file['tmp_name'], $dest)) {
-        return [null, null, 'The softcopy file could not be saved. Check that storage/softcopy is writable by Apache.'];
-    }
-    @chmod($dest, 0666);
-    $original = preg_replace('/[^A-Za-z0-9 ._-]/', '', basename($file['name'])) ?: ('softcopy.' . $ext);
-    return [$name, $original, null];
-}
-
-function ask_softcopy_path($storedName)
-{
-    $storedName = basename((string) $storedName);
-    if ($storedName === '') {
-        return '';
-    }
-    return ASK_SOFTCOPY_DIR . '/' . $storedName;
-}
 
 /** R01, R02… short codes for presets and recipes. */
 function preset_code($id)
@@ -717,8 +722,8 @@ function now_expand_link($url)
 }
 
 /**
- * Public address for a Narrating Our Waka film.
- * YouTube, TikTok, Instagram, and Vimeo are cleaned up. Any other web link is kept.
+ * Public address for a Narrating Our Waka (NOW) film.
+ * YouTube and TikTok are the usual sources; Instagram, Vimeo, and other links are kept.
  */
 function now_film_href($url)
 {
@@ -754,7 +759,7 @@ function video_embed_url($url)
 {
     $youtube = youtube_id($url);
     if ($youtube !== '') {
-        return 'https://www.youtube-nocookie.com/embed/' . $youtube;
+        return 'https://www.youtube-nocookie.com/embed/' . $youtube . '?rel=0';
     }
     if (preg_match('#vimeo\.com/(?:video/)?(\d+)#', (string) $url, $m)) {
         return 'https://player.vimeo.com/video/' . $m[1];
@@ -763,7 +768,7 @@ function video_embed_url($url)
 }
 
 /**
- * How a Narrating Our Waka film plays on the page.
+ * How a Narrating Our Waka (NOW) film plays on the page.
  * @return array{type: string, src: string, shape: string}
  */
 function now_player($url)
@@ -826,12 +831,12 @@ function ask_social_icon($label)
         $key = 'email';
     }
     $svg = [
-        'instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/>',
-        'tiktok' => '<path d="M14 7.2v8.2a3.4 3.4 0 1 1-2.5-3.28"/><path d="M14 7.2c.9 2.5 2.8 4.1 5.2 4.5"/>',
-        'pinterest' => '<circle cx="12" cy="12" r="8.2"/><path d="M10.2 18.2c.35-1.15.8-2.5 1-3.6.15-.5-.15-.9-.45-1.2-.55-.4-.9-1-.9-1.7 0-1.35 1.05-2.4 2.6-2.4 1.35 0 2.25.9 2.25 2.15 0 1.55-.85 2.7-2.05 2.7-.5 0-.95-.25-1.15-.65"/>',
-        'linkedin' => '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 11v6M8 8h.01M12 17v-4.2a2 2 0 0 1 4 0V17"/>',
-        'youtube' => '<rect x="2.5" y="6.5" width="19" height="11" rx="3"/><path d="M10.5 9.6v4.8l4.6-2.4z" fill="currentColor" stroke="none"/>',
-        'email' => '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
+        'instagram' => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/>',
+        'tiktok' => '<circle cx="8.8" cy="16.5" r="2.7"/><path d="M11.5 16.3V6.1"/><path d="M11.5 6.1c1.15 2.15 3.25 3.45 5.9 3.55"/>',
+        'pinterest' => '<circle cx="12" cy="11.1" r="7.2"/><path d="M10.4 19.4V7.7h2.7a2.4 2.4 0 0 1 0 4.8h-2.7"/>',
+        'linkedin' => '<rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8" cy="8.1" r="1.05" fill="currentColor" stroke="none"/><path d="M8 11.2V17"/><path d="M12.2 17v-3.4a2.2 2.2 0 0 1 4.4 0V17"/>',
+        'youtube' => '<rect x="2.2" y="6.2" width="19.6" height="11.6" rx="3"/><path d="M10.2 9.4v5.2l4.9-2.6z" fill="currentColor" stroke="none"/>',
+        'email' => '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.6 7.2 8.4 6 8.4-6"/>',
     ];
     $inner = $svg[$key] ?? '<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9l3 3-3 3"/>';
     return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>';

@@ -16,6 +16,9 @@ class CustomerController
     /** Returns [customer, error]. */
     public function login($email, $password)
     {
+        require_once __DIR__ . '/../classes/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+
         if ($this->customers->recentFailedAttempts($email) >= self::MAX_ATTEMPTS) {
             return [false, 'Too many attempts. Please wait 15 minutes and try again.'];
         }
@@ -24,6 +27,10 @@ class CustomerController
         if (!$customer || !password_verify($password, $customer['customer_pass'])) {
             $this->customers->recordFailedAttempt($email, $_SERVER['REMOTE_ADDR'] ?? '');
             return [false, 'Email or password is incorrect.'];
+        }
+
+        if (!$this->customers->isActivated($customer)) {
+            return [false, 'Activate your account first. Check your email for the link.'];
         }
 
         if (password_needs_rehash($customer['customer_pass'], PASSWORD_DEFAULT)) {
@@ -54,6 +61,10 @@ class CustomerController
 
         $byGoogle = $this->customers->getByGoogleId($googleId);
         if ($byGoogle) {
+            if (!$this->customers->isActivated($byGoogle)) {
+                $this->customers->markActivated((int) $byGoogle['customer_id']);
+                $byGoogle = $this->customers->getById((int) $byGoogle['customer_id']) ?: $byGoogle;
+            }
             $this->customers->clearFailedAttempts($byGoogle['customer_email']);
             return [$byGoogle, ''];
         }
@@ -64,13 +75,17 @@ class CustomerController
                 return [false, 'This email is already linked to a different Google account.'];
             }
             $this->customers->linkGoogleId((int) $byEmail['customer_id'], $googleId);
+            // Google already verified the inbox, so the account can enter without the email link.
+            if (!$this->customers->isActivated($byEmail)) {
+                $this->customers->markActivated((int) $byEmail['customer_id']);
+            }
             $fresh = $this->customers->getById((int) $byEmail['customer_id']);
             $this->customers->clearFailedAttempts($email);
             return [$fresh ?: $byEmail, ''];
         }
 
         $randomPass = bin2hex(random_bytes(32));
-        $id = $this->customers->create($name, $email, $randomPass, null, null, false, $googleId);
+        $id = $this->customers->create($name, $email, $randomPass, null, null, false, $googleId, true);
         $customer = $this->customers->getById($id);
         if (!$customer) {
             return [false, 'Could not create your account. Please try again.'];
@@ -78,7 +93,7 @@ class CustomerController
         return [$customer, ''];
     }
 
-    /** Returns [customerId, fieldErrors]. */
+    /** Returns [customerId, fieldErrors]. Account stays inactive until the activation email is used. */
     public function register(array $d)
     {
         $errors = [];
@@ -104,21 +119,76 @@ class CustomerController
         if ($d['password'] !== $d['password_confirm']) {
             $errors['password_confirm'] = 'The two passwords don\'t match.';
         }
+        if (empty($d['agree_terms'])) {
+            $errors['agree_terms'] = 'Please accept the terms to create an account.';
+        }
         if ($errors) {
             return [0, $errors];
         }
         $optIn = !empty($d['marketing_opt_in']);
-        return [
-            $this->customers->create(
-                $d['name'],
-                $d['email'],
-                $d['password'],
-                $d['phone'],
-                $d['country'],
-                $optIn
-            ),
-            [],
-        ];
+        $id = $this->customers->create(
+            $d['name'],
+            $d['email'],
+            $d['password'],
+            $d['phone'],
+            $d['country'],
+            $optIn,
+            null,
+            false
+        );
+        if ($id) {
+            $this->sendActivationEmail((int) $id);
+        }
+        return [$id, []];
+    }
+
+    /** Sends (or re-sends) the activation link. Returns [ok, error]. */
+    public function requestActivationEmail($email)
+    {
+        $email = strtolower(trim((string) $email));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [false, 'Please enter a valid email address.'];
+        }
+        $customer = $this->customers->getByEmail($email);
+        if ($customer && !$this->customers->isActivated($customer) && (int) $customer['user_role'] === ROLE_CUSTOMER) {
+            $this->sendActivationEmail((int) $customer['customer_id']);
+        }
+        return [true, ''];
+    }
+
+    /** Activates from the email link. Returns [ok, message]. Does not sign the person in. */
+    public function activateWithToken($token)
+    {
+        $row = $this->customers->findValidActivation($token);
+        if (!$row) {
+            return [false, 'This activation link is invalid or has already been used.'];
+        }
+        if ($this->customers->isActivated($row)) {
+            // Token still unused but account already active (e.g. Google linked meanwhile).
+            $this->customers->consumeActivation((int) $row['activation_id'], (int) $row['customer_id']);
+            return [true, 'Your account is already active. You can sign in.'];
+        }
+        if (!$this->customers->consumeActivation((int) $row['activation_id'], (int) $row['customer_id'])) {
+            return [false, 'This activation link is invalid or has already been used.'];
+        }
+        return [true, 'Account activated. You can sign in now.'];
+    }
+
+    private function sendActivationEmail($customerId)
+    {
+        $customer = $this->customers->getById($customerId);
+        if (!$customer || $this->customers->isActivated($customer)) {
+            return;
+        }
+        $token = $this->customers->createActivation((int) $customer['customer_id'], 48);
+        $link = absolute_url('views/activate.php?token=' . urlencode($token));
+        $body = "Hi {$customer['customer_name']},\n\n"
+            . "Thanks for creating an AskPhotos account.\n\n"
+            . "Open this link within 48 hours to activate it:\n{$link}\n\n"
+            . "After that, sign in with your email and password.\n\n"
+            . "If you did not create this account, you can ignore this email.\n\n"
+            . ASK_SITE_NAME;
+        ask_send_mail($customer['customer_email'], 'Activate your AskPhotos account', $body);
     }
 
     public function getById($id)

@@ -22,15 +22,25 @@ require __DIR__ . '/../layout/admin_header.php';
 <div class="admin-cols">
     <section class="card table-scroll">
         <table class="table">
-            <thead><tr><th>Year</th><th>Title</th><th>Body</th><th></th></tr></thead>
+            <thead><tr><th class="col-tight">Year</th><th>Title</th><th>Body</th><th></th></tr></thead>
             <tbody>
             <?php if (!$rows): ?><tr><td colspan="4" class="muted">None yet.</td></tr><?php endif; ?>
             <?php foreach ($rows as $r): ?>
-                <tr class="<?= $r['is_active'] ? '' : 'row-muted' ?>">
-                    <td><?= e($r['year_label'] ?: '—') ?></td>
+                <tr>
+                    <td class="col-tight"><?= e($r['year_label'] ?: '—') ?></td>
                     <td><strong><?= e($r['title']) ?></strong></td>
                     <td><?= e($r['body']) ?></td>
-                    <td class="row-actions"><a href="?edit=<?= (int) $r['award_id'] ?>">Edit</a></td>
+                    <td class="row-actions">
+                        <div class="act-pair">
+                            <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $r['award_id'] ?>">Edit</a>
+                            <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" data-confirm="Delete this award?">
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="delete">
+                                <input type="hidden" name="award_id" value="<?= (int) $r['award_id'] ?>">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -38,7 +48,7 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
     <section class="card form-stack">
         <h2><?= $editing ? 'Edit' : 'Add award' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" enctype="multipart/form-data">
+        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" enctype="multipart/form-data">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save">
             <input type="hidden" name="award_id" value="<?= (int) ($editing['award_id'] ?? 0) ?>">
@@ -70,17 +80,11 @@ require __DIR__ . '/../layout/admin_header.php';
                     <?php endforeach; ?>
                 </select>
             </label>
-            <button class="btn btn-primary" type="submit">Save</button>
-            <?php if ($editing): ?><a class="muted" href="awards.php">Cancel</a><?php endif; ?>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Save</button>
+                <?php if ($editing): ?><a class="btn btn-outline btn-sm" href="awards.php">Cancel</a><?php endif; ?>
+            </div>
         </form>
-        <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_award_action.php" method="post" data-confirm="Delete this award?" style="margin-top:16px">
-                <?= ask_csrf_field() ?>
-                <input type="hidden" name="op" value="delete">
-                <input type="hidden" name="award_id" value="<?= (int) $editing['award_id'] ?>">
-                <button class="link-btn danger" type="submit">Delete</button>
-            </form>
-        <?php endif; ?>
     </section>
 </div>
 <script>

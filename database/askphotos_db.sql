@@ -16,8 +16,20 @@ CREATE TABLE askphotos_customers (
     user_role TINYINT NOT NULL DEFAULT 2,
     marketing_opt_in TINYINT(1) NOT NULL DEFAULT 0,
     google_id VARCHAR(64) DEFAULT NULL,
+    activated_at DATETIME DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_customers_google_id (google_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE askphotos_account_activations (
+    activation_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_activation_customer (customer_id),
+    KEY idx_activation_hash (token_hash)
 ) ENGINE=InnoDB;
 
 CREATE TABLE askphotos_login_attempts (
@@ -43,8 +55,6 @@ CREATE TABLE askphotos_prints (
     editions_sold INT NOT NULL DEFAULT 0,
     is_featured TINYINT(1) NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    softcopy_file VARCHAR(255) DEFAULT NULL,
-    softcopy_original VARCHAR(255) DEFAULT NULL,
     deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -82,6 +92,8 @@ CREATE TABLE askphotos_orders (
     ship_country VARCHAR(80) DEFAULT NULL,
     subtotal DECIMAL(10,2) NOT NULL,
     total DECIMAL(10,2) NOT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'GHS',
+    total_ghs DECIMAL(10,2) DEFAULT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     access_token CHAR(64) NOT NULL,
     payment_reference VARCHAR(80) DEFAULT NULL UNIQUE,
@@ -104,10 +116,6 @@ CREATE TABLE askphotos_order_items (
     unit_price DECIMAL(10,2) NOT NULL,
     qty INT NOT NULL,
     edition_numbers VARCHAR(100) DEFAULT NULL,
-    is_softcopy TINYINT(1) NOT NULL DEFAULT 0,
-    download_token CHAR(64) DEFAULT NULL,
-    download_count INT NOT NULL DEFAULT 0,
-    softcopy_file VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (order_id) REFERENCES askphotos_orders(order_id) ON DELETE CASCADE,
     FOREIGN KEY (print_id) REFERENCES askphotos_prints(print_id) ON DELETE SET NULL,
     FOREIGN KEY (variant_id) REFERENCES askphotos_print_variants(variant_id) ON DELETE SET NULL
@@ -160,6 +168,7 @@ CREATE TABLE askphotos_bookings (
     status VARCHAR(20) NOT NULL DEFAULT 'enquiry',
     amount DECIMAL(10,2) DEFAULT NULL,
     amount_note VARCHAR(255) DEFAULT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'GHS',
     access_token CHAR(64) NOT NULL,
     payment_reference VARCHAR(80) DEFAULT NULL UNIQUE,
     payment_link_sent_at DATETIME DEFAULT NULL,
@@ -175,8 +184,8 @@ CREATE TABLE askphotos_bookings (
 -- Sample data (placeholders until Cianeh supplies real work and prices)
 -- ---------------------------------------------------------------------------
 
-INSERT INTO askphotos_customers (customer_name, customer_email, customer_pass, user_role) VALUES
-('Cianeh (Admin)', 'admin@askphotos.local', '$2y$10$V1dqqWk.oFDpShERd/ZCJe8A5vy5nO/CuwJ9C7qy/AhRJ4v7U1rgO', 1);
+INSERT INTO askphotos_customers (customer_name, customer_email, customer_pass, user_role, activated_at) VALUES
+('Cianeh (Admin)', 'admin@askphotos.local', '$2y$10$V1dqqWk.oFDpShERd/ZCJe8A5vy5nO/CuwJ9C7qy/AhRJ4v7U1rgO', 1, NOW());
 
 INSERT INTO askphotos_prints (title, slug, code, story, location, year_taken, orientation, edition_type, edition_size, is_featured) VALUES
 ('Makola, Midday', 'makola-midday', 'TMP-ACC1', 'Placeholder story. Traders at Makola market at the busiest hour of the day.', 'Makola, Accra', 2025, 'landscape', 'open', NULL, 1),
@@ -186,18 +195,18 @@ INSERT INTO askphotos_prints (title, slug, code, story, location, year_taken, or
 ('Auntie Esi', 'auntie-esi', 'TMP-POR1', 'Placeholder story. A kenkey seller in Osu.', 'Osu, Accra', 2024, 'portrait', 'open', NULL, 1),
 ('Chalewote Dancer', 'chalewote-dancer', 'TMP-POR2', 'Placeholder story. Chale Wote festival, 2024.', 'Jamestown, Accra', 2024, 'square', 'limited', 10, 0);
 
-UPDATE askphotos_prints SET code = CONCAT('P', LPAD(print_id, 3, '0'));
+UPDATE askphotos_prints SET code = CONCAT('P', print_id);
 
-INSERT INTO askphotos_services (name, slug, summary, description, price_type, price, duration, includes, sort_order) VALUES
-('Portrait Session', 'portrait-session', 'A one-hour portrait session in Accra.', 'Placeholder. Outdoor or at your location within Accra.', 'fixed', 800.00, '1 hour', '10 edited photos\nOnline gallery\nOne location', 1),
-('Event Coverage (half day)', 'event-half-day', 'Up to four hours of documentary-style coverage.', 'Placeholder. Launches, community events, small celebrations.', 'fixed', 2500.00, '4 hours', '60+ edited photos\nOnline gallery within 7 days', 2),
-('Documentary Project', 'documentary-project', 'Long-form photo or film storytelling for NGOs and brands.', 'Placeholder. Scoped together; quoted after we talk.', 'enquiry', NULL, 'Quoted', 'Research and planning\nField production\nEdit and delivery', 3),
-('AskPhotos / Creative Consultation', 'creative-consultation', 'Creative strategy for campaigns, exhibitions and publications.', 'First 20 minutes free; paid rate after that.', 'fixed', 350.00, '1 hour', 'Strategy notes\nFollow-up summary', 4),
-('Creative Research', 'creative-research', 'Visual and archival research for projects, films and publications.', 'Placeholder. Scoped together; quoted after we talk.', 'enquiry', NULL, 'Quoted', NULL, 5);
+INSERT INTO askphotos_services (name, slug, summary, description, detail_text, price_type, price, duration, includes, sort_order) VALUES
+('Portrait Session', 'portrait-session', 'Directed photographs of a person, made for likeness and presence.', 'A portrait session is a directed sitting: photographs of a person made with the intention of showing who they are. The concern is likeness, character, and presence.', 'A portrait session is a directed sitting: photographs of a person made with the intention of showing who they are. The concern is likeness, character, and presence.', 'fixed', 800.00, '1 hour', '10 edited photos\nOnline gallery\nOne location', 1),
+('Event Coverage (half day)', 'event-half-day', 'Documentary photographs of a live occasion.', 'Event coverage is the documentary photography of a live occasion. It is an observational record of the people, the setting, and what takes place, made as the event happens.', 'Event coverage is the documentary photography of a live occasion. It is an observational record of the people, the setting, and what takes place, made as the event happens.', 'fixed', 2500.00, '4 hours', '60+ edited photos\nOnline gallery within 7 days', 2),
+('Documentary Project', 'documentary-project', 'A long-form photo or film story for an organisation or a brand.', 'A documentary project is a long-form work of nonfiction for an organisation or a brand. In photographs or on film, it follows real people, places, and events, and gives that subject a sustained account.', 'A documentary project is a long-form work of nonfiction for an organisation or a brand. In photographs or on film, it follows real people, places, and events, and gives that subject a sustained account.', 'enquiry', NULL, 'Quoted', 'Research and planning\nField production\nEdit and delivery', 3),
+('Creative Consulting', 'creative-consulting', 'Direction for a campaign, an exhibition, or a publication.', 'Creative consulting is direction for a campaign, an exhibition, or a publication. It sets the concept and the art direction: what the work should communicate, and how it should look.', 'Creative consulting is direction for a campaign, an exhibition, or a publication. It sets the concept and the art direction: what the work should communicate, and how it should look.', 'fixed', 350.00, '1 hour', 'Strategy notes\nFollow-up summary', 4),
+('Creative Research', 'creative-research', 'Visual and archival research for a film, a publication, or a campaign.', 'Creative research is visual and archival research: finding and selecting the photographs, archival material, and references that give a film, a publication, or a campaign its visual position.', 'Creative research is visual and archival research: finding and selecting the photographs, archival material, and references that give a film, a publication, or a campaign its visual position.', 'enquiry', NULL, 'Quoted', NULL, 5);
 
 UPDATE askphotos_services
-SET detail_text = description, is_consultation = 1, consult_free_minutes = 20
-WHERE slug = 'creative-consultation';
+SET is_consultation = 1, consult_free_minutes = 20
+WHERE slug = 'creative-consulting';
 
 -- ---------------------------------------------------------------------------
 -- Portfolio and site settings
@@ -252,7 +261,9 @@ INSERT INTO askphotos_settings (setting_key, setting_value) VALUES
 ('footer_blurb', 'Documentary lifestyle photography, creative direction and film from Accra.'),
 ('press_names', 'The Guardian\nCondé Nast Traveler\nPhoto Vogue\nIt''s Nice That\nBritish Journal of Photography'),
 ('social_instagram', 'https://www.instagram.com/askphotos_/'),
-('social_tiktok', ''),
+('social_tiktok', 'https://www.tiktok.com/@leelaisianeh'),
+('social_pinterest', 'https://pin.it/23sdRYH0X'),
+('social_youtube', 'https://www.youtube.com/@askphotos7902'),
 ('social_linkedin', '');
 
 INSERT IGNORE INTO askphotos_settings (setting_key, setting_value) VALUES
@@ -289,6 +300,7 @@ CREATE TABLE IF NOT EXISTS askphotos_preset_sales (
     customer_name VARCHAR(100) NOT NULL,
     customer_email VARCHAR(150) NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'GHS',
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     payment_reference VARCHAR(80) DEFAULT NULL UNIQUE,
     access_token CHAR(64) NOT NULL,
@@ -339,8 +351,7 @@ CREATE TABLE IF NOT EXISTS askphotos_print_mediums (
 INSERT IGNORE INTO askphotos_print_mediums (medium_key, label, sort_order) VALUES
     ('luster', 'Luster photo paper', 1),
     ('canvas', 'Canvas', 2),
-    ('acrylic', 'Acrylic', 3),
-    ('softcopy', 'Softcopy (digital download)', 4);
+    ('acrylic', 'Acrylic', 3);
 
 -- Go deeper links on print pages
 CREATE TABLE IF NOT EXISTS askphotos_print_links (
@@ -418,7 +429,8 @@ CREATE TABLE IF NOT EXISTS askphotos_now_films (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO askphotos_settings (setting_key, setting_value) VALUES
-('social_pinterest', ''),
+('social_pinterest', 'https://pin.it/23sdRYH0X'),
+('social_youtube', 'https://www.youtube.com/@askphotos7902'),
 ('social_extra', ''),
 ('owner_timezone', 'Africa/Accra'),
 ('now_body', '');

@@ -8,13 +8,18 @@ $model = new PresetClass();
 $id = (int) ($_POST['preset_id'] ?? 0);
 $back = BASE_URL . 'views/admin/presets.php' . ($id ? '?edit=' . $id : '');
 
+if (($_POST['op'] ?? '') === 'delete') {
+    $model->delete($id);
+    ask_form_success(BASE_URL . 'views/admin/presets.php', 'Preset deleted.');
+}
+
 $d = [
     'title' => trim($_POST['title'] ?? ''),
     'summary' => trim($_POST['summary'] ?? ''),
     'description' => trim($_POST['description'] ?? ''),
     'works_with' => trim($_POST['works_with'] ?? ''),
     'price' => round((float) ($_POST['price'] ?? 0), 2),
-    'is_active' => isset($_POST['is_active']) ? 1 : 0,
+    'is_active' => 1,
 ];
 if (mb_strlen($d['title']) < 2) {
     ask_form_error('Please enter a title.', [], $back);

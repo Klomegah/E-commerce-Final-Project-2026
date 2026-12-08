@@ -16,14 +16,12 @@ $related = $model->getRelated($print['print_id']);
 $left = $print['edition_type'] === 'limited' ? (int) $print['edition_size'] - (int) $print['editions_sold'] : null;
 $soldOut = $left !== null && $left <= 0;
 
-$hasSoftcopyFile = !empty($print['softcopy_file']);
-$variantData = array_map(function ($v) use ($hasSoftcopyFile) {
+$variantData = array_map(static function ($v) {
     return [
         'id' => (int) $v['variant_id'],
         'size' => $v['size_label'],
         'medium' => $v['medium'],
-        'price' => (float) $v['price'],
-        'softcopy_ready' => $v['medium'] !== 'softcopy' || $hasSoftcopyFile,
+        'price' => ask_convert_from_ghs((float) $v['price']),
     ];
 }, $variants);
 
@@ -76,13 +74,11 @@ require __DIR__ . '/layout/header.php';
         <?php endif; ?>
 
         <form class="variant-form" action="<?= BASE_URL ?>actions/cart_action.php" method="post" data-cart-form
-              data-variants='<?= e(json_encode($variantData)) ?>'
-              data-license-text="<?= e(ask_softcopy_license_text()) ?>">
+              data-variants='<?= e(json_encode($variantData)) ?>'>
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="add">
             <input type="hidden" name="variant_id" data-variant-id>
             <input type="hidden" name="frame" value="none">
-            <input type="hidden" name="license_agreed" value="0" data-license-agreed>
 
             <fieldset>
                 <legend class="label">Medium</legend>
@@ -201,17 +197,4 @@ require __DIR__ . '/layout/header.php';
     </div>
 </section>
 <?php endif; ?>
-<dialog class="cart-modal" data-license-modal>
-    <div class="cart-modal-panel">
-        <div class="cart-modal-head">
-            <p class="cart-modal-title">Softcopy licence</p>
-            <button type="button" class="cart-modal-close" data-license-close aria-label="Close">×</button>
-        </div>
-        <div class="form-stack">
-            <p class="muted" data-license-body style="white-space:pre-wrap;max-height:40vh;overflow:auto"></p>
-            <label class="check"><input type="checkbox" data-license-check> I agree to this personal-use licence</label>
-            <button type="button" class="btn btn-primary btn-block" data-license-continue disabled>Continue</button>
-        </div>
-    </div>
-</dialog>
 <?php require __DIR__ . '/layout/footer.php'; ?>

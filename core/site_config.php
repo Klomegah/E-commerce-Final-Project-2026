@@ -9,6 +9,25 @@ const ASK_CONTACT_EMAIL = 'Askphotoscompany@gmail.com';
 const ASK_CONTACT_PHONE = '';
 const ASK_LOCATION = 'Accra, Ghana';
 const ASK_CURRENCY_SYMBOL = 'GH₵';
+/* Units of each currency per 1 GHS. Catalog prices stay in cedis.
+   One entry per currency used by ask_country_currency_map(). */
+const ASK_FX_FROM_GHS = [
+    'GHS' => 1.0,
+    'NGN' => 110.0,
+    'XOF' => 48.0,
+    'KES' => 10.5,
+    'ZAR' => 1.45,
+    'USD' => 0.08,
+    'CAD' => 0.11,
+    'GBP' => 0.06,
+    'EUR' => 0.07,
+    'AUD' => 0.12,
+    'NZD' => 0.13,
+    'INR' => 6.7,
+    'AED' => 0.29,
+    'BRL' => 0.45,
+    'MXN' => 1.45,
+];
 const ASK_INSTAGRAM = 'https://www.instagram.com/askphotos_/';
 const ASK_ADMIN_TZ = 'Africa/Accra';
 const ASK_OWNER_TZ = 'Africa/Accra';

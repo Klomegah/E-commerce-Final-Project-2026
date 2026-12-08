@@ -16,6 +16,7 @@ $navActive = $navActive ?? '';
     <?php require __DIR__ . '/../partials/theme_boot.php'; ?>
     <meta name="csrf-token" content="<?= e(ask_csrf_token()) ?>">
     <meta name="base-url" content="<?= e(BASE_URL) ?>">
+    <meta name="ask-currency" content="<?= e(json_encode(ask_currency_js_config(), JSON_UNESCAPED_UNICODE)) ?>">
     <title><?= e($docTitle) ?></title>
     <?php if (!empty($loadMoments)): ?>
         <meta name="site-kind" content="other">
@@ -46,25 +47,32 @@ $navActive = $navActive ?? '';
             <?php if (is_admin()): ?>
                 <a class="nav-link" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
             <?php else: ?>
+                <form class="currency-picker" action="<?= BASE_URL ?>actions/currency_action.php" method="post" data-currency-form>
+                    <?= ask_csrf_field() ?>
+                    <label class="visually-hidden" for="ask-currency-country">Country for prices</label>
+                    <select id="ask-currency-country" name="country" data-currency-country aria-label="Country for prices">
+                        <?php foreach (ask_countries() as $c): ?>
+                            <option value="<?= e($c) ?>" <?= ask_active_country() === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span class="currency-code" aria-hidden="true"><?= e(ask_currency_meta()['code']) ?></span>
+                </form>
                 <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>" class="icon-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
                 </a>
             <?php endif; ?>
+            <?php if (!is_admin()): ?>
             <a href="<?= BASE_URL ?>views/cart.php" aria-label="Cart" class="icon-btn cart-link">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
                 <span class="cart-count" data-cart-count <?= $cartCount ? '' : 'hidden' ?>><?= (int) $cartCount ?></span>
             </a>
+            <?php endif; ?>
         </div>
     </div>
 </header>
 <?php endif; ?>
 
-<?php foreach (['success', 'error'] as $type): ?>
-    <?php if (!empty($_SESSION[$type])): ?>
-        <div class="flash flash-<?= $type ?>" role="status"><div class="wrap"><?= e($_SESSION[$type]) ?></div></div>
-        <?php unset($_SESSION[$type]); ?>
-    <?php endif; ?>
-<?php endforeach; ?>
+<?= ask_notice_script() ?>
 <div class="toast" data-toast hidden></div>
 
 <dialog class="cart-modal" data-cart-modal>

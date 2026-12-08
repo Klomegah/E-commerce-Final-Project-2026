@@ -29,11 +29,17 @@ class AwardClass extends Database
     public function setImage($id, $filename)
     {
         $this->ensureTable();
-        return $this->execute(
+        $existing = $this->getById($id);
+        $ok = $this->execute(
             'UPDATE askphotos_awards SET image = ? WHERE award_id = ?',
             'si',
             [$filename ?: null, (int) $id]
         );
+        if (!function_exists('ask_drop_previous_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_drop_previous_image(is_array($existing) ? ($existing['image'] ?? '') : '', $filename ?: '');
+        return $ok;
     }
 
     public function getAll($activeOnly = false)
@@ -84,7 +90,13 @@ class AwardClass extends Database
     public function delete($id)
     {
         $this->ensureTable();
-        return $this->execute('DELETE FROM askphotos_awards WHERE award_id = ?', 'i', [(int) $id]);
+        $existing = $this->getById($id);
+        $ok = $this->execute('DELETE FROM askphotos_awards WHERE award_id = ?', 'i', [(int) $id]);
+        if (!function_exists('ask_forget_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_forget_image(is_array($existing) ? ($existing['image'] ?? '') : '');
+        return $ok;
     }
 
     public function resolveRelatedHref($type, $id)

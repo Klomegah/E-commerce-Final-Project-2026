@@ -35,13 +35,6 @@ if ($details['country'] === '' || !in_array($details['country'], ask_countries()
 }
 
 $orders = new OrderController();
-$cartItems = (new CartController())->getItems(get_customer_id());
-$needsLicense = (bool) array_filter($cartItems, static function ($i) {
-    return ($i['medium'] ?? '') === 'softcopy';
-});
-if ($needsLicense && empty($_POST['license_agreed'])) {
-    $errors['license_agreed'] = 'Please agree to the softcopy licence before paying.';
-}
 if ($errors) {
     ask_form_error('', $errors, BASE_URL . 'views/checkout.php');
 }

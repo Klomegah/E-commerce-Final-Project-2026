@@ -29,6 +29,11 @@ class ServiceClass extends Database
         return $this->fetchOne('SELECT * FROM askphotos_services WHERE slug = ? AND is_active = 1', 's', [$slug]);
     }
 
+    public function delete($id)
+    {
+        return $this->execute('DELETE FROM askphotos_services WHERE service_id = ?', 'i', [(int) $id]);
+    }
+
     public function save($id, array $d)
     {
         (new AvailabilityClass())->ensureServiceColumns();
@@ -144,6 +149,17 @@ class ServiceClass extends Database
     {
         $extra = $status === 'paid' ? ', paid_at = UTC_TIMESTAMP()' : '';
         return $this->execute("UPDATE askphotos_bookings SET status = ? $extra WHERE booking_id = ?", 'si', [$status, (int) $id]);
+    }
+
+    public function setCurrency($id, $currency)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        return $this->execute(
+            'UPDATE askphotos_bookings SET currency = ? WHERE booking_id = ?',
+            'si',
+            [strtoupper((string) $currency), (int) $id]
+        );
     }
 
     public function setQuote($id, $amount, $note)

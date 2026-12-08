@@ -10,13 +10,16 @@ class OrderClass extends Database
         (new SchemaClass())->ensureAll();
         $this->execute(
             'INSERT INTO askphotos_orders (customer_id, customer_name, customer_email, customer_phone, delivery_address,
-                ship_city, ship_country, subtotal, total, access_token)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'issssssdds',
+                ship_city, ship_country, subtotal, total, currency, total_ghs, access_token)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'issssssddsds',
             [
                 $o['customer_id'] ?: null, $o['name'], $o['email'], $o['phone'], $o['address'],
                 $o['city'] ?? null, $o['country'] ?? null,
-                $o['subtotal'], $o['total'], $o['access_token'],
+                $o['subtotal'], $o['total'],
+                strtoupper((string) ($o['currency'] ?? 'GHS')),
+                $o['total_ghs'] ?? $o['total'],
+                $o['access_token'],
             ]
         );
         $orderId = $this->lastId();
@@ -27,17 +30,13 @@ class OrderClass extends Database
     public function addItem($orderId, array $i)
     {
         $this->ensureSchema();
-        $isSoft = !empty($i['is_softcopy']) ? 1 : 0;
-        $token = $isSoft ? ($i['download_token'] ?? bin2hex(random_bytes(32))) : null;
-        $file = $isSoft ? ($i['softcopy_file'] ?? null) : null;
         return $this->execute(
-            'INSERT INTO askphotos_order_items (order_id, print_id, variant_id, print_title, print_code, variant_label, frame, unit_price, qty,
-                is_softcopy, download_token, softcopy_file)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'iiissssdiiis',
+            'INSERT INTO askphotos_order_items (order_id, print_id, variant_id, print_title, print_code, variant_label, frame, unit_price, qty)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'iiissssdi',
             [
                 (int) $orderId, $i['print_id'], $i['variant_id'], $i['title'], $i['code'], $i['variant_label'], $i['frame'],
-                $i['unit_price'], $i['qty'], $isSoft, $token, $file,
+                $i['unit_price'], $i['qty'],
             ]
         );
     }
@@ -66,56 +65,10 @@ class OrderClass extends Database
     {
         $this->ensureSchema();
         return $this->fetchAll(
-            'SELECT i.*, p.slug, p.image,
-                    COALESCE(i.softcopy_file, p.softcopy_file) AS softcopy_file_resolved,
-                    p.softcopy_original
+            'SELECT i.*, p.slug, p.image
              FROM askphotos_order_items i
              LEFT JOIN askphotos_prints p ON p.print_id = i.print_id WHERE i.order_id = ?',
             'i', [(int) $orderId]
-        );
-    }
-
-    public function getSoftcopyItem($itemId, $token)
-    {
-        $this->ensureSchema();
-        $item = $this->fetchOne(
-            'SELECT i.*, o.status AS order_status, o.customer_email, o.customer_name, o.access_token AS order_token,
-                    COALESCE(i.softcopy_file, p.softcopy_file) AS softcopy_file_resolved,
-                    COALESCE(p.softcopy_original, i.print_title) AS softcopy_original
-             FROM askphotos_order_items i
-             JOIN askphotos_orders o ON o.order_id = i.order_id
-             LEFT JOIN askphotos_prints p ON p.print_id = i.print_id
-             WHERE i.item_id = ? AND i.is_softcopy = 1',
-            'i',
-            [(int) $itemId]
-        );
-        if (!$item || $token === '' || !hash_equals((string) $item['download_token'], $token)) {
-            return false;
-        }
-        return $item;
-    }
-
-    public function softcopyForCustomer($customerId)
-    {
-        $this->ensureSchema();
-        return $this->fetchAll(
-            "SELECT i.*, o.paid_at, o.order_id, o.status
-             FROM askphotos_order_items i
-             JOIN askphotos_orders o ON o.order_id = i.order_id
-             WHERE o.customer_id = ? AND i.is_softcopy = 1 AND i.download_token IS NOT NULL
-               AND o.status NOT IN ('pending', 'failed', 'cancelled', 'refunded')
-             ORDER BY o.paid_at DESC, i.item_id DESC",
-            'i',
-            [(int) $customerId]
-        );
-    }
-
-    public function bumpSoftcopyDownload($itemId)
-    {
-        return $this->execute(
-            'UPDATE askphotos_order_items SET download_count = download_count + 1 WHERE item_id = ?',
-            'i',
-            [(int) $itemId]
         );
     }
 
@@ -197,11 +150,11 @@ class OrderClass extends Database
         return array_column($rows, 'n', 'status');
     }
 
-    /** Revenue from orders that were paid and not cancelled or refunded. */
+    /** Revenue from orders that were paid and not cancelled or refunded (studio GHS). */
     public function paidRevenue()
     {
         $row = $this->fetchOne(
-            "SELECT COALESCE(SUM(total), 0) AS t FROM askphotos_orders
+            "SELECT COALESCE(SUM(COALESCE(total_ghs, total)), 0) AS t FROM askphotos_orders
              WHERE paid_at IS NOT NULL AND status NOT IN ('cancelled', 'refunded')"
         );
         return (float) $row['t'];

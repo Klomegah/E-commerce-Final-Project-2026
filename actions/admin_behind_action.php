@@ -16,6 +16,7 @@ if ($op === 'delete') {
 }
 
 $id = (int) ($_POST['behind_id'] ?? 0);
+$existing = $id > 0 ? $model->getById($id) : null;
 $title = trim($_POST['title'] ?? '');
 $writerBack = BASE_URL . 'views/admin/behind_write.php' . ($id ? '?id=' . $id : '');
 if ($title === '') {
@@ -64,6 +65,12 @@ if (!empty($_FILES['cover']['name'])) {
     }
     if ($file) {
         $model->setCover($id, $file);
+    }
+}
+if ($existing) {
+    $removed = array_diff(ask_html_images($existing['body_html'] ?? ''), ask_html_images($body));
+    foreach ($removed as $name) {
+        ask_forget_image($name);
     }
 }
 

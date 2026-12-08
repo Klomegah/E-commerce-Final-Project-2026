@@ -59,12 +59,13 @@ function paystack_request($method, $path, $payload = null)
     return $data;
 }
 
-function paystack_initialize($email, $amount, $reference, $callbackUrl, $metadata = [])
+function paystack_initialize($email, $amount, $reference, $callbackUrl, $metadata = [], $currency = null)
 {
+    $currency = strtoupper((string) ($currency ?: (defined('PAYSTACK_CURRENCY') ? PAYSTACK_CURRENCY : 'GHS')));
     return paystack_request('POST', '/transaction/initialize', [
         'email' => $email,
         'amount' => $amount,
-        'currency' => PAYSTACK_CURRENCY,
+        'currency' => $currency,
         'reference' => $reference,
         'callback_url' => $callbackUrl,
         'metadata' => $metadata,
@@ -85,10 +86,17 @@ function paystack_refund($transactionReference, $amount = null)
     return paystack_request('POST', '/refund', $payload);
 }
 
-/** Cedis to pesewas. */
-function paystack_amount($amount)
+/** Major units → Paystack minor units (pesewas/kobo/cents; XOF stays whole francs). */
+function paystack_amount($amount, $currency = null)
 {
-    return (int) round((float) $amount * 100);
+    $meta = function_exists('ask_currency_meta')
+        ? ask_currency_meta($currency)
+        : ['paystack_factor' => 100];
+    $factor = (int) ($meta['paystack_factor'] ?? 100);
+    if ($factor < 1) {
+        $factor = 100;
+    }
+    return (int) round((float) $amount * $factor);
 }
 
 /** ASK_ for print orders, ASKB_ for service bookings. */

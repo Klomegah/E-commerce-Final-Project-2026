@@ -7,6 +7,8 @@ $next = (string) ($_GET['next'] ?? '');
 if ($next !== '' && strpos($next, BASE_URL) === 0) {
     $_SESSION['redirect_after_login'] = $next;
 }
+// Keep activation / register feedback on the page — the corner popup disappears too quickly to read.
+$authNotice = ask_take_notice();
 $pageTitle = 'Sign in';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
@@ -19,6 +21,9 @@ require __DIR__ . '/layout/header.php';
     <form class="panel form-stack" action="<?= BASE_URL ?>actions/login_action.php" method="post" data-ajax-form>
         <?= ask_csrf_field() ?>
         <h1 class="h2">Sign in</h1>
+        <?php if ($authNotice): ?>
+            <p class="auth-notice auth-notice-<?= e($authNotice['type']) ?>" role="status"><?= e($authNotice['message']) ?></p>
+        <?php endif; ?>
         <label>Email<input type="email" name="email" required autocomplete="email" value="<?= e(ask_old('email')) ?>"></label>
         <label>Password
             <input type="password" name="password" required autocomplete="current-password">
@@ -27,6 +32,7 @@ require __DIR__ . '/layout/header.php';
         <button class="btn btn-primary btn-block" type="submit">Sign in</button>
         <?php require __DIR__ . '/partials/google_auth_button.php'; ?>
         <p class="hint">Don't have an account? <a class="text-link" href="<?= BASE_URL ?>views/register.php">Create an account</a></p>
+        <p class="hint">Need the activation email again? <a class="text-link" href="<?= BASE_URL ?>views/resend_activation.php">Resend activation</a></p>
     </form>
 </section>
 <?php require __DIR__ . '/layout/footer.php'; ?>

@@ -12,19 +12,45 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_customers', 'marketing_opt_in', 'TINYINT(1) NOT NULL DEFAULT 0');
         $this->addColumn('askphotos_customers', 'google_id', 'VARCHAR(64) DEFAULT NULL');
         $this->addUniqueIndex('askphotos_customers', 'uq_customers_google_id', 'google_id');
+        // Existing accounts stay usable; new email sign-ups start inactive until the link is opened.
+        if ($this->addColumn('askphotos_customers', 'activated_at', 'DATETIME DEFAULT NULL')) {
+            $this->conn->query(
+                'UPDATE askphotos_customers
+                 SET activated_at = COALESCE(created_at, NOW())
+                 WHERE activated_at IS NULL'
+            );
+        }
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_account_activations (
+                activation_id INT AUTO_INCREMENT PRIMARY KEY,
+                customer_id INT NOT NULL,
+                token_hash CHAR(64) NOT NULL,
+                expires_at DATETIME NOT NULL,
+                used_at DATETIME DEFAULT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_activation_customer (customer_id),
+                KEY idx_activation_hash (token_hash)
+            ) ENGINE=InnoDB"
+        );
         $this->addColumn('askphotos_orders', 'ship_country', "VARCHAR(80) DEFAULT NULL");
         $this->addColumn('askphotos_orders', 'ship_city', "VARCHAR(100) DEFAULT NULL");
-        $this->addColumn('askphotos_prints', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
-        $this->addColumn('askphotos_prints', 'softcopy_original', 'VARCHAR(255) DEFAULT NULL');
+        $this->addColumn('askphotos_orders', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
+        $this->addColumn('askphotos_orders', 'total_ghs', 'DECIMAL(10,2) DEFAULT NULL');
+        $this->addColumn('askphotos_bookings', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
+        $this->addColumn('askphotos_preset_sales', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
         $this->addColumn('askphotos_prints', 'deleted_at', 'DATETIME DEFAULT NULL');
-        $this->addColumn('askphotos_order_items', 'is_softcopy', 'TINYINT(1) NOT NULL DEFAULT 0');
-        $this->addColumn('askphotos_order_items', 'download_token', 'CHAR(64) DEFAULT NULL');
-        $this->addColumn('askphotos_order_items', 'download_count', 'INT NOT NULL DEFAULT 0');
-        $this->addColumn('askphotos_order_items', 'softcopy_file', 'VARCHAR(255) DEFAULT NULL');
+        // Keep live print codes as P1, P2, P3… (no zero padding).
         $this->conn->query(
-            "ALTER TABLE askphotos_print_variants
-             MODIFY medium ENUM('luster','canvas','acrylic','softcopy') NOT NULL DEFAULT 'luster'"
+            "UPDATE askphotos_prints SET code = CONCAT('P', print_id)
+             WHERE code <> CONCAT('P', print_id)"
         );
+        // No archive/live toggle in admin — saved items stay on the site.
+        $this->conn->query('UPDATE askphotos_prints SET is_active = 1 WHERE deleted_at IS NULL AND is_active = 0');
+        $this->conn->query('UPDATE askphotos_services SET is_active = 1 WHERE is_active = 0');
+        $this->conn->query('UPDATE askphotos_print_mediums SET is_active = 1 WHERE is_active = 0');
+        $this->conn->query('UPDATE askphotos_print_sizes SET is_active = 1 WHERE is_active = 0');
+        $this->conn->query('UPDATE askphotos_exhibitions SET is_active = 1 WHERE is_active = 0');
+        $this->conn->query('UPDATE askphotos_presets SET is_active = 1 WHERE is_active = 0');
         $this->addColumn('askphotos_portfolio', 'press_label', 'VARCHAR(160) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'press_url', 'VARCHAR(500) DEFAULT NULL');
         $this->addColumn('askphotos_portfolio', 'behind_id', 'INT DEFAULT NULL');
@@ -62,9 +88,12 @@ class SchemaClass extends Database
                 image VARCHAR(255) DEFAULT NULL,
                 sort_order INT NOT NULL DEFAULT 0,
                 is_active TINYINT(1) NOT NULL DEFAULT 1,
+                on_homepage TINYINT(1) NOT NULL DEFAULT 0,
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB"
         );
+        $this->addColumn('askphotos_now_films', 'on_homepage', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->addColumn('askphotos_now_films', 'created_at', 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP');
         $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_social_links (
                 social_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -184,6 +213,38 @@ class SchemaClass extends Database
         $this->dropColumn('askphotos_customers', 'customer_location');
         $this->dropColumn('askphotos_print_variants', 'frame_price');
         $this->conn->query('DROP TABLE IF EXISTS askphotos_delivery_areas');
+        $this->retireSoftcopy();
+    }
+
+    /** Softcopy digital downloads are fully removed from the product and schema. */
+    private function retireSoftcopy()
+    {
+        if ($this->tableExists('askphotos_print_variants')) {
+            if ($this->tableExists('askphotos_cart')) {
+                $this->conn->query(
+                    "DELETE c FROM askphotos_cart c
+                     INNER JOIN askphotos_print_variants v ON v.variant_id = c.variant_id
+                     WHERE v.medium = 'softcopy'"
+                );
+            }
+            if ($this->tableExists('askphotos_order_items') && $this->columnExists('askphotos_order_items', 'is_softcopy')) {
+                $this->conn->query('DELETE FROM askphotos_order_items WHERE is_softcopy = 1');
+            }
+            $this->conn->query("DELETE FROM askphotos_print_variants WHERE medium = 'softcopy'");
+            $this->conn->query(
+                "ALTER TABLE askphotos_print_variants
+                 MODIFY medium VARCHAR(40) NOT NULL DEFAULT 'luster'"
+            );
+        }
+        if ($this->tableExists('askphotos_print_mediums')) {
+            $this->conn->query("DELETE FROM askphotos_print_mediums WHERE medium_key = 'softcopy'");
+        }
+        foreach (['softcopy_file', 'softcopy_original'] as $column) {
+            $this->dropColumn('askphotos_prints', $column);
+        }
+        foreach (['is_softcopy', 'download_token', 'download_count', 'softcopy_file'] as $column) {
+            $this->dropColumn('askphotos_order_items', $column);
+        }
     }
 
     private function columnExists($table, $column)

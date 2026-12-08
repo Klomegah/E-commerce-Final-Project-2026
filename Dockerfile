@@ -15,7 +15,7 @@ RUN chmod +x /entrypoint.sh
 COPY . /var/www/html
 COPY docker/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
-RUN mkdir -p /var/www/html/uploads /var/www/html/logs /var/www/html/downloads /var/www/html/storage/softcopy \
+RUN mkdir -p /var/www/html/uploads /var/www/html/logs /var/www/html/downloads /var/www/html/storage \
     && chown -R www-data:www-data /var/www/html/uploads /var/www/html/logs /var/www/html/downloads /var/www/html/storage
 
 ENV PORT=10000

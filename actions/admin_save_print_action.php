@@ -10,8 +10,7 @@ $back = BASE_URL . 'views/admin/print_form.php' . ($id ? '?id=' . $id : '');
 [$printId, $error] = (new PrintController())->saveFromForm(
     $id,
     $_POST,
-    $_FILES['image'] ?? null,
-    $_FILES['softcopy_file'] ?? null
+    $_FILES['image'] ?? null
 );
 if (!$printId) {
     ask_form_error($error, [], $back);

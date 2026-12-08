@@ -26,6 +26,7 @@ require __DIR__ . '/layout/header.php';
                         <option value="<?= e($c) ?>" <?= ask_old('country') === $c ? 'selected' : '' ?>><?= e($c) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <span class="hint">Shop prices convert to your country’s currency (naira, pounds, euros, CFA, and so on).</span>
             </label>
         </div>
         <label>Password
@@ -33,6 +34,11 @@ require __DIR__ . '/layout/header.php';
             <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
         </label>
         <label>Confirm password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
+        <label class="check">
+            <input type="checkbox" name="agree_terms" value="1" required <?= ask_old('agree_terms') ? 'checked' : '' ?>>
+            I agree to the <a class="text-link" href="<?= BASE_URL ?>views/terms.php" target="_blank" rel="noopener">terms</a>
+            and <a class="text-link" href="<?= BASE_URL ?>views/privacy.php" target="_blank" rel="noopener">privacy policy</a>
+        </label>
         <label class="check">
             <input type="checkbox" name="marketing_opt_in" value="1" <?= ask_old('marketing_opt_in') ? 'checked' : '' ?>>
             Email me about new prints, webinars, and occasional offers

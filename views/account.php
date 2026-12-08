@@ -8,7 +8,6 @@ require_once __DIR__ . '/../classes/ServiceClass.php';
 require_customer();
 $orderModel = new OrderClass();
 $orders = $orderModel->getForCustomer(get_customer_id());
-$softcopies = $orderModel->softcopyForCustomer(get_customer_id());
 $presetSales = (new PresetClass())->salesForCustomer(get_customer_id());
 $wishlist = (new WishlistClass())->listForCustomer(get_customer_id());
 $bookings = (new ServiceClass())->getForCustomer(get_customer_id());
@@ -55,7 +54,7 @@ require __DIR__ . '/layout/header.php';
                         <?= ask_csrf_field() ?>
                         <input type="hidden" name="op" value="remove">
                         <input type="hidden" name="print_id" value="<?= (int) $p['print_id'] ?>">
-                        <button class="link-btn" type="submit">Remove</button>
+                        <button class="btn btn-danger btn-sm" type="submit">Remove</button>
                     </form>
                 </div>
             <?php endforeach; ?>
@@ -77,8 +76,8 @@ require __DIR__ . '/layout/header.php';
                         <td><?= order_number($o['order_id']) ?></td>
                         <td><?= ask_date($o['created_at']) ?></td>
                         <td><span class="badge badge-outline"><?= e(order_status_label($o['status'])) ?></span></td>
-                        <td><?= money($o['total']) ?></td>
-                        <td><a class="text-link" href="<?= BASE_URL ?>views/order.php?id=<?= (int) $o['order_id'] ?>">View</a></td>
+                        <td><?= money_fmt($o['total'], $o['currency'] ?? ASK_BASE_CURRENCY) ?></td>
+                        <td class="row-actions"><a class="btn btn-outline btn-sm" href="<?= BASE_URL ?>views/order.php?id=<?= (int) $o['order_id'] ?>">View</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -104,7 +103,7 @@ require __DIR__ . '/layout/header.php';
                         <td><?= $when ? ask_datetime($when) : '—' ?></td>
                         <td><span class="badge badge-outline"><?= e(booking_status_label($b['status'], $b['payment_link_sent_at'] ?? null)) ?></span></td>
                         <td><?= $b['amount'] !== null ? money($b['amount']) : '—' ?></td>
-                        <td><a class="text-link" href="<?= BASE_URL ?>views/booking.php?id=<?= (int) $b['booking_id'] ?>">View</a></td>
+                        <td class="row-actions"><a class="btn btn-outline btn-sm" href="<?= BASE_URL ?>views/booking.php?id=<?= (int) $b['booking_id'] ?>">View</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -112,19 +111,6 @@ require __DIR__ . '/layout/header.php';
         </div>
     <?php endif; ?>
 </section>
-<?php if ($softcopies): ?>
-<section class="wrap section-tight">
-    <h2 class="h3">Softcopy downloads</h2>
-    <div class="panel">
-        <?php foreach ($softcopies as $s): ?>
-            <div class="summary-row">
-                <span><?= e($s['print_title']) ?> <span class="muted">· <?= e($s['variant_label']) ?> · <?= ask_datetime($s['paid_at']) ?></span></span>
-                <a class="text-link" href="<?= BASE_URL ?>views/softcopy_download.php?id=<?= (int) $s['item_id'] ?>&amp;token=<?= e($s['download_token']) ?>">Download</a>
-            </div>
-        <?php endforeach; ?>
-    </div>
-</section>
-<?php endif; ?>
 <?php if ($presetSales): ?>
 <section class="wrap section-tight">
     <h2 class="h3">Presets</h2>
@@ -132,7 +118,7 @@ require __DIR__ . '/layout/header.php';
         <?php foreach ($presetSales as $s): ?>
             <div class="summary-row">
                 <span><?= e($s['preset_title']) ?> <span class="muted">· <?= ask_datetime($s['paid_at']) ?></span></span>
-                <a class="text-link" href="<?= BASE_URL ?>views/download.php?id=<?= (int) $s['sale_id'] ?>&amp;token=<?= e($s['access_token']) ?>">Download</a>
+                <a class="btn btn-outline btn-sm" href="<?= BASE_URL ?>views/download.php?id=<?= (int) $s['sale_id'] ?>&amp;token=<?= e($s['access_token']) ?>">Download</a>
             </div>
         <?php endforeach; ?>
     </div>

@@ -19,7 +19,7 @@ require __DIR__ . '/../layout/admin_header.php';
 ?>
 <h1>Images</h1>
 <div class="admin-cols">
-    <section class="card">
+    <section class="card table-scroll">
         <table class="table">
             <thead><tr><th></th><th>Title</th><th>Year</th><th>Home</th><th></th></tr></thead>
             <tbody>
@@ -30,13 +30,15 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td><?= e($i['year_made'] ?: '-') ?></td>
                     <td><?= !empty($i['on_homepage']) ? 'Yes' : '<span class="muted">—</span>' ?></td>
                     <td class="row-actions">
-                        <a href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Delete this work?">
-                            <?= ask_csrf_field() ?>
-                            <input type="hidden" name="op" value="delete_portfolio">
-                            <input type="hidden" name="item_id" value="<?= (int) $i['item_id'] ?>">
-                            <button class="link-btn danger" type="submit">Delete</button>
-                        </form>
+                        <div class="act-pair">
+                            <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
+                            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Delete this work?">
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="delete_portfolio">
+                                <input type="hidden" name="item_id" value="<?= (int) $i['item_id'] ?>">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -96,7 +98,10 @@ require __DIR__ . '/../layout/admin_header.php';
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="delete_portfolio">
                 <input type="hidden" name="item_id" value="<?= (int) $editing['item_id'] ?>">
-                <button class="link-btn danger">Delete</button> · <a href="portfolio.php" class="muted">Cancel</a>
+                <div class="form-actions">
+                    <button class="btn btn-danger btn-sm">Delete</button>
+                    <a class="btn btn-outline btn-sm" href="portfolio.php">Cancel</a>
+                </div>
             </form>
         <?php endif; ?>
     </section>

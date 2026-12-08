@@ -15,6 +15,24 @@ if ($op === 'save_intro') {
     ask_form_success($back, 'Description saved.');
 }
 
+if ($op === 'sort') {
+    $mode = $_POST['now_sort'] ?? 'newest';
+    if (!in_array($mode, ['newest', 'oldest', 'custom'], true)) {
+        $mode = 'newest';
+    }
+    if ($mode === 'custom' && $model->sortMode() !== 'custom') {
+        $model->freezeCurrentOrder();
+    }
+    $site->setSetting('now_sort', $mode);
+    ask_form_success($back, 'Film order updated.');
+}
+
+if ($op === 'move') {
+    $model->move((int) ($_POST['film_id'] ?? 0), (int) ($_POST['dir'] ?? 1));
+    $site->setSetting('now_sort', 'custom');
+    ask_form_success($back, 'Film order updated.');
+}
+
 if ($op === 'delete') {
     $model->delete((int) ($_POST['film_id'] ?? 0));
     ask_form_success($back, 'Film removed.');
@@ -29,7 +47,7 @@ if ($title === '' || $link === '') {
     ask_form_error('A name and a video link are required.', [], $edit);
 }
 if ($href === '') {
-    ask_form_error('Paste a video link.', [], $edit);
+    ask_form_error('Paste a video link (YouTube, TikTok, or any film URL).', [], $edit);
 }
 
 $existing = $id > 0 ? $model->getById($id) : null;
@@ -39,5 +57,6 @@ $model->save($id, [
     'youtube_url' => $href,
     'sort_order' => $existing ? (int) $existing['sort_order'] : 0,
     'is_active' => 1,
+    'on_homepage' => !empty($_POST['on_homepage']),
 ]);
 ask_form_success($back, 'Film saved.');

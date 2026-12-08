@@ -83,15 +83,27 @@ class CreditClass extends Database
 
     public function setImage($id, $filename)
     {
-        return $this->execute(
+        $existing = $this->getById($id);
+        $ok = $this->execute(
             'UPDATE askphotos_credits SET image = ? WHERE credit_id = ?',
             'si', [$filename ?: null, (int) $id]
         );
+        if (!function_exists('ask_drop_previous_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_drop_previous_image(is_array($existing) ? ($existing['image'] ?? '') : '', $filename ?: '');
+        return $ok;
     }
 
     public function delete($id)
     {
-        return $this->execute('DELETE FROM askphotos_credits WHERE credit_id = ?', 'i', [(int) $id]);
+        $existing = $this->getById($id);
+        $ok = $this->execute('DELETE FROM askphotos_credits WHERE credit_id = ?', 'i', [(int) $id]);
+        if (!function_exists('ask_forget_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_forget_image(is_array($existing) ? ($existing['image'] ?? '') : '');
+        return $ok;
     }
 
     /** Seed from settings textareas once, if the table is empty. */

@@ -8,7 +8,7 @@ $askWork = [
     $askLink('behind', 'Behind the image', BASE_URL . 'views/behind.php'),
     $askLink('exhibitions', 'Exhibitions', BASE_URL . 'views/exhibitions.php'),
     $askLink('awards', 'Awards', BASE_URL . 'views/awards.php'),
-    $askLink('now', 'Narrating our waka', BASE_URL . 'views/now.php'),
+    $askLink('now', 'Narrating Our Waka (NOW)', BASE_URL . 'views/now.php'),
 ];
 $askShop = [
     $askLink('prints', 'Prints', BASE_URL . 'views/shop.php'),

@@ -70,14 +70,26 @@ class ExhibitionClass extends Database
 
     public function setImage($id, $filename)
     {
-        return $this->execute(
+        $existing = $this->getById($id);
+        $ok = $this->execute(
             'UPDATE askphotos_exhibitions SET image = ? WHERE exhibition_id = ?',
             'si', [$filename ?: null, (int) $id]
         );
+        if (!function_exists('ask_drop_previous_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_drop_previous_image(is_array($existing) ? ($existing['image'] ?? '') : '', $filename ?: '');
+        return $ok;
     }
 
     public function delete($id)
     {
-        return $this->execute('DELETE FROM askphotos_exhibitions WHERE exhibition_id = ?', 'i', [(int) $id]);
+        $existing = $this->getById($id);
+        $ok = $this->execute('DELETE FROM askphotos_exhibitions WHERE exhibition_id = ?', 'i', [(int) $id]);
+        if (!function_exists('ask_forget_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_forget_image(is_array($existing) ? ($existing['image'] ?? '') : '');
+        return $ok;
     }
 }

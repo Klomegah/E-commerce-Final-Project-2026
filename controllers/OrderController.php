@@ -28,7 +28,10 @@ class OrderController
 
         $this->orders->cancelStalePending(ASK_PENDING_ORDER_HOURS);
 
-        $subtotal = array_sum(array_column($items, 'line_total'));
+        /* Charge in the shop currency the buyer already saw (account / country picker). */
+        $currency = ask_active_currency();
+        $subtotalGhs = array_sum(array_column($items, 'line_total'));
+        $subtotal = ask_convert_from_ghs($subtotalGhs, $currency);
         $this->orders->begin();
         try {
             $orderId = $this->orders->create([
@@ -41,11 +44,12 @@ class OrderController
                 'country' => $details['country'],
                 'subtotal' => $subtotal,
                 'total' => $subtotal,
+                'currency' => $currency,
+                'total_ghs' => $subtotalGhs,
                 'access_token' => bin2hex(random_bytes(32)),
             ]);
             ask_log_activity('Order placed', 'Orders', order_number($orderId));
             foreach ($items as $i) {
-                $isSoft = ($i['medium'] ?? '') === 'softcopy';
                 $this->orders->addItem($orderId, [
                     'print_id' => $i['print_id'],
                     'variant_id' => $i['variant_id'],
@@ -53,11 +57,8 @@ class OrderController
                     'code' => $i['code'],
                     'variant_label' => $i['variant_label'],
                     'frame' => $i['frame'],
-                    'unit_price' => $i['unit_price'],
+                    'unit_price' => ask_convert_from_ghs($i['unit_price'], $currency),
                     'qty' => $i['qty'],
-                    'is_softcopy' => $isSoft,
-                    'download_token' => $isSoft ? bin2hex(random_bytes(32)) : null,
-                    'softcopy_file' => $isSoft ? ($i['softcopy_file'] ?? null) : null,
                 ]);
             }
             $this->orders->commit();
@@ -75,12 +76,14 @@ class OrderController
         $reference = paystack_reference('ASK', $orderId);
         $this->orders->setReference($orderId, $reference);
 
+        $currency = strtoupper((string) ($order['currency'] ?? ask_active_currency()));
         $res = paystack_initialize(
             $order['customer_email'],
-            paystack_amount($order['total']),
+            paystack_amount($order['total'], $currency),
             $reference,
             absolute_url('actions/verify_payment_action.php'),
-            ['order_id' => (int) $orderId, 'type' => 'order']
+            ['order_id' => (int) $orderId, 'type' => 'order', 'currency' => $currency],
+            $currency
         );
         if (empty($res['status']) || empty($res['data']['authorization_url'])) {
             $this->markFailed($reference);
@@ -107,8 +110,9 @@ class OrderController
                 return $order;
             }
 
-            $amountOk = (int) ($paystackData['amount'] ?? 0) === paystack_amount($order['total']);
-            $currencyOk = strtoupper($paystackData['currency'] ?? '') === PAYSTACK_CURRENCY;
+            $currency = strtoupper((string) ($order['currency'] ?? (defined('PAYSTACK_CURRENCY') ? PAYSTACK_CURRENCY : 'GHS')));
+            $amountOk = (int) ($paystackData['amount'] ?? 0) === paystack_amount($order['total'], $currency);
+            $currencyOk = strtoupper($paystackData['currency'] ?? '') === $currency;
             if (($paystackData['status'] ?? '') !== 'success' || !$amountOk || !$currencyOk) {
                 $this->orders->rollback();
                 return false;
@@ -193,65 +197,30 @@ class OrderController
             return 'An order that is "' . order_status_label($order['status']) . '" can\'t be moved to "' . order_status_label($to) . '".';
         }
         $note = trim((string) $note);
-        $physical = $this->hasPhysicalItem($orderId);
-        if ($to === 'shipped' && $physical && $note === '') {
+        if ($to === 'shipped' && $note === '') {
             return 'Add the courier’s name and phone number. It is emailed to the buyer.';
         }
         $this->orders->setStatus($orderId, $order['status'], $to, $note !== '' ? $note : null, $adminId);
 
-        $mailed = ['cancelled', 'refunded'];
-        if ($to === 'shipped' && $physical) {
-            $mailed[] = 'shipped';
-        }
-        if (in_array($to, $mailed, true)) {
+        if (in_array($to, ['cancelled', 'refunded', 'shipped'], true)) {
             $this->sendStatusEmail($this->orders->getById($orderId), $note);
         }
         return '';
     }
 
-    private function hasPhysicalItem($orderId)
-    {
-        foreach ($this->orders->getItems($orderId) as $item) {
-            if (empty($item['is_softcopy'])) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public function softcopyDownloadUrl(array $item)
-    {
-        return absolute_url(
-            'views/softcopy_download.php?id=' . (int) $item['item_id'] . '&token=' . $item['download_token']
-        );
-    }
-
     private function sendReceipt($order)
     {
+        $currency = strtoupper((string) ($order['currency'] ?? ASK_BASE_CURRENCY));
         $items = $this->orders->getItems($order['order_id']);
         $lines = [];
-        $softLines = [];
-        $hasPhysical = false;
         foreach ($items as $i) {
             $lines[] = '- ' . $i['print_title'] . ' (' . $i['variant_label'] . ') x' . $i['qty']
-                . ' — ' . money($i['unit_price'] * $i['qty']);
-            if (!empty($i['is_softcopy']) && !empty($i['download_token'])) {
-                $softLines[] = '- ' . $i['print_title'] . "\n  " . $this->softcopyDownloadUrl($i);
-            } else {
-                $hasPhysical = true;
-            }
+                . ' — ' . money_fmt($i['unit_price'] * $i['qty'], $currency);
         }
         $body = "Hi {$order['customer_name']},\n\nThank you for your order " . order_number($order['order_id']) . ".\n\n"
-            . implode("\n", $lines) . "\n\nTotal paid: " . money($order['total']);
-        if ($softLines) {
-            $body .= "\n\nYour softcopy download" . (count($softLines) > 1 ? 's' : '') . " (keep these links):\n"
-                . implode("\n", $softLines)
-                . "\n\nLicence:\n" . ask_softcopy_license_text();
-        }
-        if ($hasPhysical) {
-            $body .= "\n\nPhysical prints are made to order. When ready we'll call you on {$order['customer_phone']} to arrange a courier (e.g. Yango or Bolt); you pay the courier directly.";
-        }
-        $body .= "\n\nFollow your order here:\n" . $this->trackingUrl($order)
+            . implode("\n", $lines) . "\n\nTotal paid: " . money_fmt($order['total'], $currency)
+            . "\n\nPhysical prints are made to order. When ready we'll call you on {$order['customer_phone']} to arrange a courier (e.g. Yango or Bolt); you pay the courier directly."
+            . "\n\nFollow your order here:\n" . $this->trackingUrl($order)
             . "\n\n" . ASK_SITE_NAME;
         ask_send_mail($order['customer_email'], 'Your order ' . order_number($order['order_id']), $body);
     }

@@ -32,14 +32,18 @@ class CustomerClass extends Database
         return $this->fetchOne('SELECT * FROM askphotos_customers WHERE customer_id = ?', 'i', [(int) $id]);
     }
 
-    public function create($name, $email, $password, $phone = null, $country = null, $marketingOptIn = false, $googleId = null)
+    /**
+     * Creates a customer. Password sign-ups stay inactive until the email link is used.
+     * Pass $activateNow = true for Google (email already verified) or seeded admins.
+     */
+    public function create($name, $email, $password, $phone = null, $country = null, $marketingOptIn = false, $googleId = null, $activateNow = false)
     {
         require_once __DIR__ . '/SchemaClass.php';
         (new SchemaClass())->ensureAll();
         $this->execute(
             'INSERT INTO askphotos_customers
-             (customer_name, customer_email, customer_pass, customer_phone, customer_country, user_role, marketing_opt_in, google_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+             (customer_name, customer_email, customer_pass, customer_phone, customer_country, user_role, marketing_opt_in, google_id, activated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ' . ($activateNow ? 'NOW()' : 'NULL') . ')',
             'sssssiis',
             [
                 trim($name),
@@ -53,6 +57,101 @@ class CustomerClass extends Database
             ]
         );
         return $this->lastId();
+    }
+
+    public function isActivated(array $customer)
+    {
+        return !empty($customer['activated_at']);
+    }
+
+    public function markActivated($id)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        return $this->execute(
+            'UPDATE askphotos_customers SET activated_at = NOW()
+             WHERE customer_id = ? AND activated_at IS NULL',
+            'i',
+            [(int) $id]
+        );
+    }
+
+    /** Creates a one-time activation token. Returns the raw token for the email link. */
+    public function createActivation($customerId, $ttlHours = 48)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $customerId = (int) $customerId;
+        $raw = bin2hex(random_bytes(32));
+        $hash = hash('sha256', $raw);
+        $this->execute(
+            'UPDATE askphotos_account_activations SET used_at = NOW()
+             WHERE customer_id = ? AND used_at IS NULL',
+            'i',
+            [$customerId]
+        );
+        $this->execute(
+            'INSERT INTO askphotos_account_activations (customer_id, token_hash, expires_at)
+             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))',
+            'isi',
+            [$customerId, $hash, max(1, (int) $ttlHours)]
+        );
+        return $raw;
+    }
+
+    /** Valid unused activation row for token, or false. */
+    public function findValidActivation($rawToken)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $rawToken = trim((string) $rawToken);
+        if ($rawToken === '' || strlen($rawToken) < 32) {
+            return false;
+        }
+        $hash = hash('sha256', $rawToken);
+        return $this->fetchOne(
+            'SELECT a.*, c.customer_email, c.customer_name, c.activated_at, c.user_role
+             FROM askphotos_account_activations a
+             INNER JOIN askphotos_customers c ON c.customer_id = a.customer_id
+             WHERE a.token_hash = ? AND a.used_at IS NULL AND a.expires_at > NOW()',
+            's',
+            [$hash]
+        );
+    }
+
+    /** Marks the token used and sets activated_at. Returns true on success. */
+    public function consumeActivation($activationId, $customerId)
+    {
+        $this->begin();
+        try {
+            $ok = $this->execute(
+                'UPDATE askphotos_account_activations SET used_at = NOW()
+                 WHERE activation_id = ? AND customer_id = ? AND used_at IS NULL AND expires_at > NOW()',
+                'ii',
+                [(int) $activationId, (int) $customerId]
+            );
+            if (!$ok) {
+                $this->rollback();
+                return false;
+            }
+            $this->execute(
+                'UPDATE askphotos_customers SET activated_at = NOW()
+                 WHERE customer_id = ? AND activated_at IS NULL',
+                'i',
+                [(int) $customerId]
+            );
+            $this->execute(
+                'UPDATE askphotos_account_activations SET used_at = NOW()
+                 WHERE customer_id = ? AND used_at IS NULL',
+                'i',
+                [(int) $customerId]
+            );
+            $this->commit();
+            return true;
+        } catch (Throwable $e) {
+            $this->rollback();
+            return false;
+        }
     }
 
     /** Links a Google account id to an existing customer row. */

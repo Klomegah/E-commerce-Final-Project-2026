@@ -28,5 +28,5 @@ if ($id > 0) {
     $key = $model->keyFromLabel($label);
 }
 
-$model->save($id, $key, $label, (int) ($_POST['sort_order'] ?? 0), !empty($_POST['is_active']) ? 1 : 0);
+$model->save($id, $key, $label, (int) ($_POST['sort_order'] ?? 0), 1);
 ask_form_success($back, 'Medium saved.');

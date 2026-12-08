@@ -22,7 +22,7 @@ require __DIR__ . '/layout/header.php';
     <div class="panel form-stack">
         <p class="label">Thank you</p>
         <h1 class="h2"><?= e($sale['preset_title']) ?></h1>
-        <p class="muted">Paid <?= money($sale['amount']) ?></p>
+        <p class="muted">Paid <?= money_fmt($sale['amount'], $sale['currency'] ?? ASK_BASE_CURRENCY) ?></p>
         <?php if ($sale['file_name']): ?>
             <a class="btn btn-primary btn-block" href="<?= BASE_URL ?>actions/download_action.php?id=<?= (int) $sale['sale_id'] ?>&amp;token=<?= e($token) ?>">Download <?= e($sale['file_original'] ?: 'file') ?></a>
         <?php endif; ?>

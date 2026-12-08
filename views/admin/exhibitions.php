@@ -19,15 +19,25 @@ require __DIR__ . '/../layout/admin_header.php';
 <div class="admin-cols">
     <section class="card table-scroll">
         <table class="table">
-            <thead><tr><th>Year</th><th>Title</th><th>Venue</th><th></th></tr></thead>
+            <thead><tr><th class="col-tight">Year</th><th>Title</th><th>Venue</th><th></th></tr></thead>
             <tbody>
             <?php if (!$rows): ?><tr><td colspan="4" class="muted">None yet.</td></tr><?php endif; ?>
             <?php foreach ($rows as $r): ?>
-                <tr class="<?= $r['is_active'] ? '' : 'row-muted' ?>">
-                    <td class="mono"><?= e($r['year_label'] ?: '—') ?></td>
+                <tr>
+                    <td class="col-tight mono"><?= e($r['year_label'] ?: '—') ?></td>
                     <td><strong><?= e($r['title']) ?></strong></td>
                     <td><?= e(trim(($r['venue'] ?? '') . ($r['location'] ? ', ' . $r['location'] : ''), ', ')) ?></td>
-                    <td class="row-actions"><a href="?edit=<?= (int) $r['exhibition_id'] ?>">Edit</a></td>
+                    <td class="row-actions">
+                        <div class="act-pair">
+                            <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $r['exhibition_id'] ?>">Edit</a>
+                            <form action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" data-confirm="Delete this exhibition?">
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="delete">
+                                <input type="hidden" name="exhibition_id" value="<?= (int) $r['exhibition_id'] ?>">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -36,7 +46,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
     <section class="card form-stack">
         <h2><?= $editing ? 'Edit' : 'Add exhibition' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" enctype="multipart/form-data">
+        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" enctype="multipart/form-data">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save">
             <input type="hidden" name="exhibition_id" value="<?= (int) ($editing['exhibition_id'] ?? 0) ?>">
@@ -52,18 +62,11 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php endif; ?>
             <img class="hero-preview" data-file-preview hidden alt="">
             <label>Image<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview></label>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $editing ? ($editing['is_active'] ? 'checked' : '') : 'checked' ?>> Visible</label>
-            <button class="btn btn-primary" type="submit">Save</button>
-            <?php if ($editing): ?><a class="muted" href="exhibitions.php">Cancel</a><?php endif; ?>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Save</button>
+                <?php if ($editing): ?><a class="btn btn-outline btn-sm" href="exhibitions.php">Cancel</a><?php endif; ?>
+            </div>
         </form>
-        <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" data-confirm="Delete this exhibition?" style="margin-top:16px">
-                <?= ask_csrf_field() ?>
-                <input type="hidden" name="op" value="delete">
-                <input type="hidden" name="exhibition_id" value="<?= (int) $editing['exhibition_id'] ?>">
-                <button class="link-btn danger" type="submit">Delete</button>
-            </form>
-        <?php endif; ?>
     </section>
 </div>
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

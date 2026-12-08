@@ -58,26 +58,23 @@ $groups = [
         <a class="logo logo-light" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
         <button type="button" class="admin-menu-btn" aria-controls="admin-side" aria-expanded="false" data-admin-toggle>Menu</button>
     </div>
-    <nav class="admin-nav">
-        <?php foreach ($groups as $group => $links): ?>
-            <details <?= isset($links[$adminActive]) || $group === 'Overview' ? 'open' : '' ?>>
-                <summary><?= e($group) ?></summary>
-                <?php foreach ($links as $key => [$href, $label]): ?>
-                    <a href="<?= BASE_URL ?>views/admin/<?= $href ?>" class="<?= $adminActive === $key ? 'active' : '' ?>"><?= e($label) ?></a>
-                <?php endforeach; ?>
-            </details>
-        <?php endforeach; ?>
-    </nav>
-    <div class="admin-side-foot">
-        <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
-        <a href="<?= BASE_URL ?>index.php">View site</a>
-        <a href="<?= BASE_URL ?>logout.php">Sign out</a>
+    <div class="admin-drawer">
+        <nav class="admin-nav">
+            <?php foreach ($groups as $group => $links): ?>
+                <details <?= isset($links[$adminActive]) || $group === 'Overview' ? 'open' : '' ?>>
+                    <summary><?= e($group) ?></summary>
+                    <?php foreach ($links as $key => [$href, $label]): ?>
+                        <a href="<?= BASE_URL ?>views/admin/<?= $href ?>" class="<?= $adminActive === $key ? 'active' : '' ?>"><?= e($label) ?></a>
+                    <?php endforeach; ?>
+                </details>
+            <?php endforeach; ?>
+        </nav>
+        <div class="admin-side-foot">
+            <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
+            <a href="<?= BASE_URL ?>index.php">View site</a>
+            <a href="<?= BASE_URL ?>logout.php">Sign out</a>
+        </div>
     </div>
 </aside>
 <div class="admin-main">
-    <?php foreach (['success', 'error'] as $type): ?>
-        <?php if (!empty($_SESSION[$type])): ?>
-            <div class="flash flash-<?= $type ?>" role="status"><?= e($_SESSION[$type]) ?></div>
-            <?php unset($_SESSION[$type]); ?>
-        <?php endif; ?>
-    <?php endforeach; ?>
+    <?= ask_notice_script() ?>

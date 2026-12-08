@@ -39,7 +39,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td><a href="order_view.php?id=<?= (int) $r['order_id'] ?>"><?= order_number($r['order_id']) ?></a></td>
                     <td><?= e($r['customer_name']) ?></td>
                     <td><span class="status s-<?= e($r['status']) ?>"><?= e(order_status_label($r['status'])) ?></span></td>
-                    <td><?= money($r['total']) ?></td>
+                    <td><?= money_fmt($r['total'], $r['currency'] ?? ASK_BASE_CURRENCY) ?></td>
                 </tr>
             <?php endforeach; ?>
         </table>

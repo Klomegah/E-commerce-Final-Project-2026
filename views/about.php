@@ -2,20 +2,13 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/ServiceClass.php';
-require_once __DIR__ . '/../classes/CreditClass.php';
-
 $settings = (new SiteClass())->getSettings();
 $services = (new ServiceClass())->getActive();
-$creditModel = new CreditClass();
-$creditModel->seedFromSettings($settings);
-$pressRows = $creditModel->getByKind('press', true, true);
-$clientRows = $creditModel->getByKind('client', true, true);
-$trustedLogos = array_map('credit_to_brand_entry', array_merge($pressRows, $clientRows));
-$creditsUrl = BASE_URL . 'views/credits.php';
 $socials = array_filter([
     'Instagram' => $settings['social_instagram'] ?? ASK_INSTAGRAM,
     'TikTok' => $settings['social_tiktok'] ?? '',
     'Pinterest' => $settings['social_pinterest'] ?? '',
+    'YouTube' => $settings['social_youtube'] ?? '',
     'LinkedIn' => $settings['social_linkedin'] ?? '',
 ]);
 foreach (ask_credit_entries($settings['social_extra'] ?? '') as $extra) {
@@ -66,5 +59,4 @@ require __DIR__ . '/layout/header.php';
             · <a class="text-link" href="<?= BASE_URL ?>views/behind.php">Behind The Image</a></p>
     </div>
 </section>
-<?php require __DIR__ . '/partials/trusted_band.php'; ?>
 <?php require __DIR__ . '/layout/footer.php'; ?>

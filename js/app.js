@@ -2,8 +2,25 @@
     'use strict';
 
     var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    var currencyCfg = (function () {
+        try {
+            return JSON.parse((document.querySelector('meta[name="ask-currency"]') || {}).content || '{}') || {};
+        } catch (err) {
+            return {};
+        }
+    })();
     var money = function (n) {
-        return 'GH₵' + Number(n).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        var decimals = currencyCfg.decimals != null ? Number(currencyCfg.decimals) : 2;
+        var locale = currencyCfg.locale || 'en-GH';
+        var symbol = currencyCfg.symbol || 'GH₵';
+        var formatted = Number(n).toLocaleString(locale, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        });
+        if ((currencyCfg.code || '') === 'XOF') {
+            return formatted + ' ' + symbol;
+        }
+        return symbol + formatted;
     };
 
     var swalDark = {
@@ -28,13 +45,28 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', light ? '#F4F1EB' : '#1E1E1E');
     }
+    function applyTheme(next) {
+        var root = document.documentElement;
+        var commit = function () {
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('ask-theme', next); } catch (err) {}
+            syncThemeToggle();
+        };
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        /* The homepage is a still photograph. Fading the header across it looks muddy. */
+        var home = document.body.classList.contains('is-home');
+        if (!reduce && !home) {
+            root.classList.add('theme-swap');
+            void root.offsetWidth;
+            window.setTimeout(function () { root.classList.remove('theme-swap'); }, 520);
+        }
+        commit();
+    }
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-theme-toggle]');
         if (!btn) return;
         var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('ask-theme', next); } catch (err) {}
-        syncThemeToggle();
+        applyTheme(next);
     });
     syncThemeToggle();
 
@@ -95,28 +127,67 @@
         }));
     }
 
-    /* ---------- Toast ---------- */
+    /* ---------- Notices: corner toast, or a short centered note for sign-in ---------- */
     var toastEl = document.querySelector('[data-toast]');
     var toastTimer;
-    function toast(message) {
+    function popup(message) {
         if (!message) return;
-        if (typeof Swal !== 'undefined') {
-            Swal.fire(Object.assign({}, swalDark, {
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                showCancelButton: false,
-                timer: 3200,
-                timerProgressBar: true,
-                title: message
-            }));
-            return;
+        if (typeof Swal !== 'undefined' && typeof Swal.close === 'function') {
+            Swal.close();
         }
-        if (!toastEl) return;
-        toastEl.textContent = message;
-        toastEl.hidden = false;
+        if (toastEl) toastEl.hidden = true;
+        var note = document.querySelector('[data-center-note]');
+        if (!note) {
+            note = document.createElement('div');
+            note.setAttribute('data-center-note', '');
+            note.setAttribute('role', 'status');
+            note.title = 'Click to dismiss';
+            note.addEventListener('click', function () {
+                clearTimeout(toastTimer);
+                note.hidden = true;
+            });
+            document.body.appendChild(note);
+        }
+        note.textContent = message;
+        note.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 3500);
+        // Long enough to read activation / mail.log instructions; short messages still clear sooner.
+        var holdMs = Math.min(14000, Math.max(4500, String(message).length * 75));
+        toastTimer = setTimeout(function () { note.hidden = true; }, holdMs);
+    }
+    function toast(message) {
+        popup(message);
+    }
+    window.askPopup = function (message) {
+        popup(message);
+    };
+    function takeNotices(root) {
+        var list = [];
+        if (!root || !root.querySelectorAll) return list;
+        root.querySelectorAll('.flash, [data-page-notice], script[data-page-notices]').forEach(function (el) {
+            if (el.tagName === 'SCRIPT') {
+                try {
+                    var parsed = JSON.parse(el.textContent || '[]');
+                    if (Array.isArray(parsed)) list = list.concat(parsed);
+                } catch (err) {}
+            } else {
+                var message = (el.textContent || '').trim();
+                var type = el.getAttribute('data-page-notice')
+                    || (el.classList.contains('flash-error') ? 'error' : 'success');
+                if (message) list.push({ type: type, message: message });
+            }
+            el.remove();
+        });
+        return list;
+    }
+    function showPageNotices(root, swallow) {
+        var list = takeNotices(root || document);
+        if (swallow || !list.length) return;
+        var pick = list[0];
+        list.forEach(function (item) {
+            if (item.type === 'error') pick = item;
+        });
+        if (pick && pick.message) popup(pick.message);
     }
 
     /* ---------- SweetAlert confirms for data-confirm forms ---------- */
@@ -301,11 +372,13 @@
         var writerPage = function (url) {
             return String(url).indexOf('behind_write.php') !== -1 || document.body.classList.contains('writer-mode');
         };
-        var loadAdminPage = function (url, push) {
+        var loadAdminPage = function (url, push, opts) {
+            opts = opts || {};
             if (writerPage(url)) {
                 window.location.href = url;
                 return Promise.resolve();
             }
+            var savedY = window.scrollY;
             adminMain.classList.add('is-loading');
             return fetch(url, { credentials: 'same-origin' }).then(function (r) {
                 if (!r.ok || r.url.indexOf('/views/admin/') === -1) throw new Error('reload');
@@ -315,14 +388,32 @@
                 var main = doc.querySelector('.admin-main');
                 var nav = doc.querySelector('.admin-nav');
                 if (!main) throw new Error('reload');
+                var notices = takeNotices(main);
                 adminMain.innerHTML = main.innerHTML;
+                notices = notices.concat(takeNotices(adminMain));
                 if (nav) document.querySelector('.admin-nav').innerHTML = nav.innerHTML;
                 document.title = doc.title;
                 if (push) history.pushState({ admin: true }, '', res[0]);
                 adminMain.classList.remove('is-loading');
                 setAdminMenu(false);
-                window.scrollTo(0, 0);
+                if (opts.keepScroll) {
+                    var pin = function () {
+                        window.scrollTo({ top: savedY, left: 0, behavior: 'auto' });
+                    };
+                    pin();
+                    window.requestAnimationFrame(pin);
+                    window.setTimeout(pin, 60);
+                } else {
+                    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+                }
                 initAdminPage();
+                if (!opts.swallowNotices && notices.length) {
+                    var pick = notices[0];
+                    notices.forEach(function (item) {
+                        if (item.type === 'error') pick = item;
+                    });
+                    if (pick && pick.message) popup(pick.message);
+                }
             }).catch(function () { window.location.href = url; });
         };
 
@@ -349,7 +440,13 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
             }).then(function (r) { return r.json(); }).then(function (res) {
                 if (res.ok) {
-                    loadAdminPage(res.redirect || window.location.href, res.redirect && res.redirect !== window.location.href);
+                    var target = res.redirect || window.location.href;
+                    var same = false;
+                    try {
+                        same = new URL(target, window.location.href).pathname === window.location.pathname;
+                    } catch (err) {}
+                    if (res.message) popup(res.message);
+                    loadAdminPage(target, !!(res.redirect && !same), { keepScroll: same, swallowNotices: true });
                     return;
                 }
                 adminMain.classList.remove('is-loading');
@@ -598,9 +695,6 @@
     var cartForm = document.querySelector('form[data-cart-form]');
     if (cartForm) {
         var buyIntent = 'add';
-        var licenseModal = document.querySelector('[data-license-modal]');
-        var licenseAgreed = cartForm.querySelector('[data-license-agreed]');
-        var pendingSubmit = false;
 
         cartForm.querySelectorAll('[data-buy-now], button[value="buy_now"]').forEach(function (btn) {
             btn.addEventListener('click', function () { buyIntent = 'buy_now'; });
@@ -608,11 +702,6 @@
         cartForm.querySelectorAll('button[value="add"], button[type="submit"]:not([data-buy-now]):not([value="buy_now"])').forEach(function (btn) {
             btn.addEventListener('click', function () { buyIntent = 'add'; });
         });
-
-        function selectedMedium() {
-            var el = cartForm.querySelector('input[name="medium"]:checked');
-            return el ? el.value : '';
-        }
 
         function submitCart() {
             var data = new FormData(cartForm);
@@ -642,51 +731,8 @@
             }).catch(function () { cartForm.submit(); });
         }
 
-        function openLicenseModal() {
-            if (!licenseModal) {
-                submitCart();
-                return;
-            }
-            var body = licenseModal.querySelector('[data-license-body]');
-            var check = licenseModal.querySelector('[data-license-check]');
-            var go = licenseModal.querySelector('[data-license-continue]');
-            if (body) body.textContent = cartForm.getAttribute('data-license-text') || '';
-            if (check) check.checked = false;
-            if (go) go.disabled = true;
-            pendingSubmit = true;
-            if (typeof licenseModal.showModal === 'function') licenseModal.showModal();
-            else licenseModal.removeAttribute('hidden');
-        }
-
-        if (licenseModal) {
-            var check = licenseModal.querySelector('[data-license-check]');
-            var go = licenseModal.querySelector('[data-license-continue]');
-            if (check && go) {
-                check.addEventListener('change', function () { go.disabled = !check.checked; });
-            }
-            if (go) {
-                go.addEventListener('click', function () {
-                    if (!check || !check.checked) return;
-                    if (licenseAgreed) licenseAgreed.value = '1';
-                    pendingSubmit = false;
-                    licenseModal.close();
-                    submitCart();
-                });
-            }
-            licenseModal.querySelectorAll('[data-license-close]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    pendingSubmit = false;
-                    licenseModal.close();
-                });
-            });
-        }
-
         cartForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            if (selectedMedium() === 'softcopy' && (!licenseAgreed || licenseAgreed.value !== '1')) {
-                openLicenseModal();
-                return;
-            }
             submitCart();
         });
         initVariantPicker(cartForm);
@@ -736,9 +782,7 @@
 
         function renderSizes() {
             var medium = checked('medium');
-            var digital = medium === 'softcopy';
-            if (sizeField) sizeField.hidden = digital;
-            if (digital) return;
+            if (sizeField) sizeField.hidden = false;
             var previous = sizeBox.querySelector('input:checked');
             var prevSize = previous ? previous.value : null;
             var list = variants.filter(function (v) { return v.medium === medium; });
@@ -768,10 +812,7 @@
         function update() {
             var medium = checked('medium');
             var size = checked('size');
-            var digital = medium === 'softcopy';
-            var v = digital
-                ? variants.filter(function (x) { return x.medium === 'softcopy'; })[0]
-                : variants.filter(function (x) { return x.medium === medium && x.size === size; })[0];
+            var v = variants.filter(function (x) { return x.medium === medium && x.size === size; })[0];
             var frameEl = form.querySelector('input[name="preview_frame"]:checked');
             var frame = frameEl ? frameEl.value : '';
             if (!v) { priceEl.textContent = '-'; idInput.value = ''; return; }
@@ -781,11 +822,11 @@
             if (noteEl) noteEl.textContent = '';
 
             if (stageFrame) {
-                stageFrame.style.setProperty('--stage-w', (digital ? 58 : sheetWidth(size)) + '%');
+                stageFrame.style.setProperty('--stage-w', sheetWidth(size) + '%');
                 var showFrame = frame === 'black' || frame === 'oak';
                 stageFrame.className = 'stage-frame medium-' + medium + (showFrame ? ' frame-' + frame : '');
                 if (stageWall) stageWall.classList.toggle('is-room', showFrame);
-                if (caption) caption.textContent = digital ? '' : (size || '');
+                if (caption) caption.textContent = size || '';
             }
         }
 
@@ -1751,7 +1792,7 @@
         });
     }
 
-    /* ---------- Admin print form: dynamic size rows + softcopy required ---------- */
+    /* ---------- Admin print form: dynamic size rows ---------- */
     function initPrintForm() {
         var form = document.querySelector('[data-print-form]');
         if (!form || form.dataset.bound === '1') return;
@@ -1760,9 +1801,6 @@
         var defaultMedium = form.getAttribute('data-default-medium') || 'luster';
         var variantList = form.querySelector('[data-variant-list]');
         var addVariantBtn = form.querySelector('[data-add-variant]');
-        var softReq = form.querySelector('[data-softcopy-req]');
-        var softInput = form.querySelector('[data-softcopy-input]');
-        var hasSoftcopy = form.getAttribute('data-has-softcopy') === '1';
         if (!variantList) return;
 
         function reindexVariants() {
@@ -1771,16 +1809,6 @@
                     el.name = el.name.replace(/variants\[\d+]/, 'variants[' + i + ']');
                 });
             });
-        }
-
-        function syncSoftcopyRequired() {
-            var needs = false;
-            variantList.querySelectorAll('[data-variant-medium]').forEach(function (sel) {
-                if (sel.value === 'softcopy') needs = true;
-            });
-            if (softReq) softReq.hidden = !needs;
-            if (softInput) softInput.required = needs && !hasSoftcopy;
-            return needs;
         }
 
         function clearVariantRow(row) {
@@ -1798,12 +1826,10 @@
             var rows = variantList.querySelectorAll('[data-variant-row]');
             if (rows.length <= 1) {
                 clearVariantRow(row);
-                syncSoftcopyRequired();
                 return;
             }
             row.remove();
             reindexVariants();
-            syncSoftcopyRequired();
         }
 
         variantList.addEventListener('click', function (e) {
@@ -1812,9 +1838,6 @@
             e.preventDefault();
             var row = btn.closest('[data-variant-row]');
             if (row) removeVariantRow(row);
-        });
-        variantList.addEventListener('change', function (e) {
-            if (e.target && e.target.matches('[data-variant-medium]')) syncSoftcopyRequired();
         });
 
         if (addVariantBtn) {
@@ -1826,19 +1849,8 @@
                 clearVariantRow(clone);
                 variantList.appendChild(clone);
                 reindexVariants();
-                syncSoftcopyRequired();
             });
         }
-
-        form.addEventListener('submit', function (e) {
-            var needs = syncSoftcopyRequired();
-            if (!needs || hasSoftcopy) return;
-            if (softInput && softInput.files && softInput.files.length) return;
-            e.preventDefault();
-            if (softInput) softInput.focus();
-        });
-
-        syncSoftcopyRequired();
     }
 
     /* ---------- Admin Home & About: socials + homepage slides ---------- */
@@ -1894,27 +1906,60 @@
             });
         }
 
-        function moveRow(row, dir) {
-            if (dir < 0 && row.previousElementSibling) {
-                slides.insertBefore(row, row.previousElementSibling);
-            } else if (dir > 0 && row.nextElementSibling) {
-                slides.insertBefore(row.nextElementSibling, row);
-            }
+        function numberRows() {
+            Array.prototype.forEach.call(slides.querySelectorAll('[data-slide-row]'), function (row, i) {
+                var pos = row.querySelector('[data-slide-pos]');
+                if (pos) pos.value = String(i + 1);
+            });
+        }
+
+        function moveToIndex(row, index) {
+            var rows = Array.prototype.filter.call(slides.querySelectorAll('[data-slide-row]'), function (item) {
+                return item !== row;
+            });
+            var target = Math.max(0, Math.min(rows.length, index));
+            slides.insertBefore(row, rows[target] || null);
+            numberRows();
             reindexReplace();
         }
 
         slides.addEventListener('click', function (e) {
-            var up = e.target.closest('[data-slide-up]');
-            var down = e.target.closest('[data-slide-down]');
-            var row = e.target.closest('[data-slide-row]');
-            if (!row) return;
-            if (up) moveRow(row, -1);
-            if (down) moveRow(row, 1);
+            var remove = e.target.closest('[data-slide-remove]');
+            if (!remove || !slides.contains(remove)) return;
+            e.preventDefault();
+            if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+            var gone = remove.closest('[data-slide-row]');
+            if (gone) gone.remove();
+            numberRows();
+            reindexReplace();
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.submit();
+        });
+
+        var posTimer;
+        function applyPosition(pos) {
+            var row = pos.closest('[data-slide-row]');
+            var next = parseInt(pos.value, 10);
+            if (!row || !next) return;
+            moveToIndex(row, next - 1);
+        }
+        slides.addEventListener('input', function (e) {
+            var pos = e.target.closest('[data-slide-pos]');
+            if (!pos || !slides.contains(pos)) return;
+            clearTimeout(posTimer);
+            posTimer = setTimeout(function () { applyPosition(pos); }, 250);
+        });
+        slides.addEventListener('change', function (e) {
+            var pos = e.target.closest('[data-slide-pos]');
+            if (!pos || !slides.contains(pos)) return;
+            clearTimeout(posTimer);
+            applyPosition(pos);
         });
 
         var dragRow = null;
         slides.addEventListener('dragstart', function (e) {
-            var row = e.target.closest('[data-slide-row]');
+            var handle = e.target.closest('[data-slide-handle]');
+            var row = handle && handle.closest('[data-slide-row]');
             if (!row) return;
             dragRow = row;
             row.classList.add('is-dragging');
@@ -1923,6 +1968,7 @@
         slides.addEventListener('dragend', function () {
             if (dragRow) dragRow.classList.remove('is-dragging');
             dragRow = null;
+            numberRows();
             reindexReplace();
         });
         slides.addEventListener('dragover', function (e) {
@@ -1933,9 +1979,71 @@
             var before = (e.clientY - rect.top) < rect.height / 2;
             slides.insertBefore(dragRow, before ? over : over.nextSibling);
         });
-        slides.querySelectorAll('[data-slide-row]').forEach(function (row) {
-            row.setAttribute('draggable', 'true');
+        slides.querySelectorAll('[data-slide-handle]').forEach(function (handle) {
+            handle.setAttribute('draggable', 'true');
         });
+
+        function bindSlideFrame(row) {
+            var frame = row.querySelector('[data-slide-frame]');
+            var img = row.querySelector('[data-slide-preview]');
+            var xInput = row.querySelector('[data-slide-x]');
+            var yInput = row.querySelector('[data-slide-y]');
+            if (!frame || !img || !xInput || !yInput || frame.dataset.bound === '1') return;
+            frame.dataset.bound = '1';
+
+            function paint() {
+                var x = Math.max(0, Math.min(100, parseFloat(xInput.value) || 0));
+                var y = Math.max(0, Math.min(100, parseFloat(yInput.value) || 0));
+                img.style.objectPosition = x + '% ' + y + '%';
+            }
+            xInput.addEventListener('input', paint);
+            yInput.addEventListener('input', paint);
+
+            var pan = null;
+            frame.addEventListener('pointerdown', function (e) {
+                if (e.button !== undefined && e.button !== 0) return;
+                pan = {
+                    id: e.pointerId,
+                    sx: e.clientX,
+                    sy: e.clientY,
+                    ox: parseFloat(xInput.value) || 50,
+                    oy: parseFloat(yInput.value) || 50,
+                    w: frame.clientWidth || 1,
+                    h: frame.clientHeight || 1
+                };
+                frame.classList.add('is-panning');
+                frame.setPointerCapture(e.pointerId);
+            });
+            frame.addEventListener('pointermove', function (e) {
+                if (!pan || e.pointerId !== pan.id) return;
+                var x = pan.ox - ((e.clientX - pan.sx) / pan.w) * 100;
+                var y = pan.oy - ((e.clientY - pan.sy) / pan.h) * 100;
+                xInput.value = String(Math.round(Math.max(0, Math.min(100, x))));
+                yInput.value = String(Math.round(Math.max(0, Math.min(100, y))));
+                paint();
+            });
+            function endPan(e) {
+                if (!pan || (e && e.pointerId !== pan.id)) return;
+                pan = null;
+                frame.classList.remove('is-panning');
+            }
+            frame.addEventListener('pointerup', endPan);
+            frame.addEventListener('pointercancel', endPan);
+
+            var file = row.querySelector('[data-slide-file]');
+            if (!file) return;
+            file.addEventListener('change', function () {
+                xInput.value = '50';
+                yInput.value = '50';
+                paint();
+                var picked = file.files && file.files[0];
+                if (!picked) return;
+                var reader = new FileReader();
+                reader.onload = function () { img.src = reader.result; };
+                reader.readAsDataURL(picked);
+            });
+        }
+        slides.querySelectorAll('[data-slide-row]').forEach(bindSlideFrame);
     }
 
     function initAdminPage() {
@@ -2181,10 +2289,6 @@
                 }
                 Object.keys(res.days || {}).forEach(function (d) { paintCell(d, res.days[d]); });
                 toast(res.message || 'Saved.');
-                if (flash) {
-                    flash.hidden = false;
-                    flash.textContent = res.message || 'Saved.';
-                }
                 render();
                 if (opField) opField.value = 'save_dates';
             }).catch(function () {
@@ -2340,6 +2444,30 @@
         });
     }
 
+    /* ---------- Country → currency picker ---------- */
+    document.querySelectorAll('[data-currency-form]').forEach(function (form) {
+        var select = form.querySelector('[data-currency-country]');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            var data = new FormData(form);
+            if (!data.has('csrf_token')) data.append('csrf_token', csrf);
+            fetch(form.action, {
+                method: 'POST',
+                body: data,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            }).then(function (r) { return r.json(); }).then(function (out) {
+                if (out.ok) {
+                    window.location.reload();
+                    return;
+                }
+                toast(out.message || 'Could not update currency.');
+            }).catch(function () {
+                form.submit();
+            });
+        });
+    });
+
     /* ---------- Landing home: full-bleed crossfade ---------- */
     (function () {
         var root = document.querySelector('[data-landing]');
@@ -2401,5 +2529,7 @@
             if (e.key === 'Escape') closeMenu();
         });
     });
+
+    showPageNotices(document);
 
 })();

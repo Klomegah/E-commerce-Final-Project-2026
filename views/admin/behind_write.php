@@ -53,22 +53,26 @@ require __DIR__ . '/../layout/admin_header.php';
                         <a href="<?= BASE_URL ?>index.php">Home</a>
                     </nav>
                 </div>
-                <span class="writer-state"><?= $editing && $editing['is_published'] ? 'Published' : 'Draft' ?></span>
+                <span class="writer-state<?= $editing && $editing['is_published'] ? ' is-live' : '' ?>"><?= $editing && $editing['is_published'] ? 'Published' : 'Draft' ?></span>
             </div>
             <div class="writer-top-right">
-                <button class="writer-text-btn" type="submit" name="save_mode" value="draft">Save draft</button>
-                <button class="writer-save" type="submit" name="save_mode" value="publish">Publish</button>
+                <button class="btn writer-save" type="submit" name="save_mode" value="draft">Save draft</button>
+                <button class="btn writer-publish" type="submit" name="save_mode" value="publish">Publish</button>
             </div>
         </header>
 
         <div class="writer-doc">
-            <div class="writer-cover-inline">
+            <div class="writer-cover-inline" data-cover>
                 <?php if ($editing && $editing['cover_image']): ?>
                     <img src="<?= e(print_image_url($editing['cover_image'])) ?>" alt="" data-preview-current>
                 <?php endif; ?>
                 <img class="hero-preview" data-file-preview hidden alt="">
                 <div class="writer-cover-actions">
-                    <label class="writer-text-btn">Cover<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-preview></label>
+                    <label class="writer-cover-pick">
+                        <span class="writer-cover-btn">Choose cover</span>
+                        <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-preview data-cover-input>
+                    </label>
+                    <span class="writer-cover-name" data-cover-name><?= $editing && $editing['cover_image'] ? 'Cover ready' : 'No file chosen' ?></span>
                     <?php if ($editing && $editing['cover_image']): ?>
                         <label class="writer-text-btn"><input type="checkbox" name="remove_cover" value="1"> Remove</label>
                     <?php endif; ?>
@@ -92,7 +96,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
         <?php if ($editing): ?>
         <div class="writer-delete">
-            <button class="writer-text-btn" type="submit" form="delete-story" >Delete story</button>
+            <button class="btn btn-danger btn-sm" type="submit" form="delete-story">Delete story</button>
         </div>
         <?php endif; ?>
     </div>
@@ -156,6 +160,27 @@ function writerUploadImage(file) {
     });
 })();
 
+(function () {
+    var cover = document.querySelector('[data-cover]');
+    if (!cover) return;
+    var input = cover.querySelector('[data-cover-input]');
+    var name = cover.querySelector('[data-cover-name]');
+    var preview = cover.querySelector('[data-file-preview]');
+    var current = cover.querySelector('[data-preview-current]');
+    if (!input) return;
+    input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (name) name.textContent = file ? file.name : 'No file chosen';
+        if (!file || !preview) return;
+        if (current) current.hidden = true;
+        preview.hidden = false;
+        preview.alt = 'Cover preview';
+        var reader = new FileReader();
+        reader.onload = function () { preview.src = reader.result; };
+        reader.readAsDataURL(file);
+    });
+})();
+
 tinymce.init({
     selector: '#behind-body',
     menubar: false,
@@ -165,7 +190,10 @@ tinymce.init({
     relative_urls: false,
     remove_script_host: false,
     automatic_uploads: true,
+    images_reuse_filename: true,
     paste_data_images: true,
+    toolbar_sticky: false,
+    toolbar_mode: 'wrap',
     images_upload_handler: function (blobInfo) {
         var blob = blobInfo.blob();
         var name = blobInfo.filename() || 'story.jpg';
@@ -187,11 +215,11 @@ tinymce.init({
     link_default_target: '_blank',
     link_assume_external_targets: true,
     min_height: 420,
-    placeholder: 'Write…',
+    placeholder: 'Write the story.',
     skin: writerLight ? 'oxide' : 'oxide-dark',
     content_css: writerLight ? 'default' : 'dark',
     content_style: 'html,body{background:' + writerPaper + ';}'
-        + 'body{font-family:Instrument Sans,system-ui,sans-serif;font-size:18px;line-height:1.7;color:' + writerInk + ';margin:0;}'
+        + 'body{font-family:Instrument Sans,system-ui,sans-serif;font-size:18px;line-height:1.7;color:' + writerInk + ';margin:0;padding-top:.35em;}'
         + 'p{margin:0 0 1.1em;} h2{font-size:1.7rem;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:1.3em 0 .35em;}'
         + 'h3{font-size:1.2rem;line-height:1.3;font-weight:600;margin:1.2em 0 .3em;}'
         + 'blockquote{margin:1.2em 0;padding-left:1em;border-left:2px solid ' + writerMuted + ';font-size:1.2rem;line-height:1.45;}'
@@ -222,7 +250,7 @@ tinymce.init({
                     });
                     chain.then(function (urls) {
                         var safe = urls.map(function (url) {
-                            return '<img src="' + url.replace(/"/g, '') + '" alt="">';
+                            return '<img src="' + String(url).replace(/"/g, '') + '" alt="">';
                         });
                         if (safe.length === 1) {
                             editor.insertContent(safe[0]);
@@ -230,11 +258,19 @@ tinymce.init({
                         }
                         editor.insertContent('<div class="story-gallery">' + safe.join('') + '</div><p></p>');
                     }).catch(function (err) {
-                        window.alert(err.message || 'Could not add the image.');
+                        (window.askPopup || window.alert)(err.message || 'Could not add the image.');
                     });
                 });
                 input.click();
             }
+        });
+        editor.on('SetContent', function () {
+            var html = editor.getContent();
+            if (html.indexOf('blob:') === -1 && html.indexOf('data:image') === -1) return;
+            if (!editor.uploadImages) return;
+            editor.uploadImages().then(function () {
+                editor.save();
+            }).catch(function () {});
         });
     }
 });
@@ -258,7 +294,7 @@ tinymce.init({
             editor.save();
             var after = editor.getContent();
             if (after.indexOf('blob:') !== -1 || after.indexOf('data:image') !== -1) {
-                window.alert('The photos could not be saved. Add them again with the image button, then save.');
+                (window.askPopup || window.alert)('The photos could not be saved. Add them again with the image button, then save.');
                 return;
             }
             savingPhotos = true;
@@ -266,7 +302,7 @@ tinymce.init({
             else form.submit();
             savingPhotos = false;
         }).catch(function () {
-            window.alert('The photos could not be saved. Add them again with the image button, then save.');
+            (window.askPopup || window.alert)('The photos could not be saved. Add them again with the image button, then save.');
         });
     }, true);
 })();

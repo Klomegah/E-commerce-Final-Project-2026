@@ -16,8 +16,7 @@ if ($err !== '') {
     ask_form_error($err, ['email' => $err]);
 }
 
-$msg = 'If that email is registered, a reset link is on its way. Check your inbox (and spam).';
-if (ASK_IS_LOCAL) {
-    $msg .= ' On local XAMPP, open logs/mail.log for the link.';
-}
-ask_form_success(BASE_URL . 'views/login.php', $msg);
+ask_form_success(
+    BASE_URL . 'views/login.php',
+    'If that email is registered, a reset link is on its way. Check your inbox (and spam).'
+);

@@ -15,17 +15,26 @@ require __DIR__ . '/../layout/admin_header.php';
 ?>
 <h1>Services</h1>
 <div class="admin-cols">
-    <section class="card">
+    <section class="card table-scroll">
         <table class="table">
-            <thead><tr><th>Service</th><th>Type</th><th>Price</th><th>Live</th><th></th></tr></thead>
+            <thead><tr><th>Service</th><th>Type</th><th>Price</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($services as $row): ?>
-                <tr class="<?= $row['is_active'] ? '' : 'row-muted' ?>">
+                <tr>
                     <td><?= e($row['name']) ?><br><span class="muted"><?= e($row['summary']) ?></span></td>
                     <td><?= $row['price_type'] === 'fixed' ? 'Pay online' : 'Enquiry' ?><?= !empty($row['is_consultation']) ? ' · Consult' : '' ?></td>
                     <td><?= $row['price'] !== null ? money($row['price']) : '-' ?></td>
-                    <td><?= $row['is_active'] ? 'Yes' : 'No' ?></td>
-                    <td><a href="?edit=<?= (int) $row['service_id'] ?>">Edit</a></td>
+                    <td class="row-actions">
+                        <div class="act-pair">
+                            <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $row['service_id'] ?>">Edit</a>
+                            <form action="<?= BASE_URL ?>actions/admin_save_service_action.php" method="post" data-confirm="Delete this service?">
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="delete">
+                                <input type="hidden" name="service_id" value="<?= (int) $row['service_id'] ?>">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -52,9 +61,10 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
             <label class="check"><input type="checkbox" name="is_consultation" value="1" <?= $s('is_consultation') ? 'checked' : '' ?>> AskPhotos / Creative Consultation (first N minutes free)</label>
             <label>Free minutes<input type="number" name="consult_free_minutes" min="0" value="<?= e($s('consult_free_minutes', 20)) ?>"></label>
-            <label class="check"><input type="checkbox" name="is_active" value="1" <?= $s('is_active', 1) ? 'checked' : '' ?>> Show on site</label>
-            <button class="btn btn-primary btn-sm">Save service</button>
-            <?php if ($editing): ?><a href="services.php" class="muted">Cancel</a><?php endif; ?>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-sm">Save service</button>
+                <?php if ($editing): ?><a class="btn btn-outline btn-sm" href="services.php">Cancel</a><?php endif; ?>
+            </div>
         </form>
     </section>
 </div>

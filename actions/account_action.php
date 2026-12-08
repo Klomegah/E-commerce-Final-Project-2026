@@ -23,9 +23,13 @@ if ($op === 'profile') {
     if ($me) {
         $_SESSION['customer_name'] = $me['customer_name'];
         $_SESSION['customer_email'] = $me['customer_email'];
+        if (!empty($me['customer_country'])) {
+            ask_set_currency_from_country($me['customer_country']);
+        }
     }
-    ask_form_success($back, 'Profile saved.');
-}
+    $currencyNote = ' Prices now show in ' . ask_currency_meta()['label'] . '.';
+    ask_form_success($back, 'Profile saved.' . $currencyNote);
+
 
 if ($op === 'password') {
     [$ok, $errors] = $controller->changePassword(

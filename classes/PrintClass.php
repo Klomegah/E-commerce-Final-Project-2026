@@ -12,7 +12,7 @@ class PrintClass extends Database
     }
 
     private const LIST_SELECT = 'SELECT p.*,
-            (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1 AND v.medium <> \'softcopy\') AS from_price
+            (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1) AS from_price
         FROM askphotos_prints p';
 
     /* ---------- Prints ---------- */
@@ -89,38 +89,20 @@ class PrintClass extends Database
         );
     }
 
-    /** Permanent delete. Softcopy files stay if paid orders still reference them. */
+    /** Permanent delete. */
     public function purge($id)
     {
         $print = $this->getById($id);
         if (!$print || empty($print['deleted_at'])) {
             return false;
         }
-        $file = $print['softcopy_file'] ?? null;
+        $image = $print['image'] ?? null;
         $this->execute('DELETE FROM askphotos_prints WHERE print_id = ?', 'i', [(int) $id]);
-        if ($file) {
-            $stillUsed = $this->fetchOne(
-                'SELECT 1 AS n FROM askphotos_order_items WHERE softcopy_file = ? LIMIT 1',
-                's',
-                [$file]
-            );
-            if (!$stillUsed) {
-                $path = ask_softcopy_path($file);
-                if ($path && is_file($path)) {
-                    @unlink($path);
-                }
-            }
+        if (!function_exists('ask_forget_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
         }
+        ask_forget_image($image);
         return true;
-    }
-
-    public function setSoftcopyFile($id, $stored, $original)
-    {
-        return $this->execute(
-            'UPDATE askphotos_prints SET softcopy_file = ?, softcopy_original = ? WHERE print_id = ?',
-            'ssi',
-            [$stored, $original, (int) $id]
-        );
     }
 
     public function save($id, array $d)
@@ -156,10 +138,16 @@ class PrintClass extends Database
 
     public function setImage($id, $filename, $orientation = null)
     {
-        return $this->execute(
+        $existing = $this->fetchOne('SELECT image FROM askphotos_prints WHERE print_id = ?', 'i', [(int) $id]);
+        $ok = $this->execute(
             'UPDATE askphotos_prints SET image = ?, orientation = COALESCE(?, orientation) WHERE print_id = ?',
             'ssi', [$filename, $orientation, (int) $id]
         );
+        if (!function_exists('ask_drop_previous_image')) {
+            require_once __DIR__ . '/../core/helpers.php';
+        }
+        ask_drop_previous_image(is_array($existing) ? ($existing['image'] ?? '') : '', $filename ?: '');
+        return $ok;
     }
 
     /**
@@ -194,7 +182,7 @@ class PrintClass extends Database
     {
         return $this->fetchAll(
             'SELECT * FROM askphotos_print_variants WHERE print_id = ?' . ($activeOnly ? ' AND is_active = 1' : '') .
-            " ORDER BY FIELD(medium, 'luster', 'canvas', 'acrylic', 'softcopy'),
+            " ORDER BY FIELD(medium, 'luster', 'canvas', 'acrylic'),
                       FIELD(size_label, 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'), size_label, price",
             'i', [(int) $printId]
         );
@@ -205,7 +193,7 @@ class PrintClass extends Database
     {
         return $this->fetchOne(
             'SELECT v.*, p.title, p.slug, p.code, p.image, p.edition_type, p.edition_size, p.editions_sold,
-                    p.is_active AS print_active, p.deleted_at, p.softcopy_file, p.softcopy_original
+                    p.is_active AS print_active, p.deleted_at
              FROM askphotos_print_variants v JOIN askphotos_prints p ON p.print_id = v.print_id
              WHERE v.variant_id = ?',
             'i', [(int) $variantId]

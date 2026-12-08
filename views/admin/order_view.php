@@ -10,13 +10,6 @@ if (!$order) {
     ask_not_found();
 }
 $items = $model->getItems($order['order_id']);
-$hasPhysical = false;
-foreach ($items as $i) {
-    if (empty($i['is_softcopy'])) {
-        $hasPhysical = true;
-        break;
-    }
-}
 $log = $model->getLog($order['order_id']);
 $next = array_values(array_diff(ORDER_TRANSITIONS[$order['status']] ?? [], [$order['status']]));
 $suggested = order_next_step($order['status']);
@@ -28,7 +21,7 @@ $noteLabel = 'Note for your records';
 $noteHint = 'The buyer is not emailed for this step.';
 $notePlaceholder = 'Optional. Only saved on this order.';
 $noteRequired = false;
-if ($picked === 'shipped' && $hasPhysical) {
+if ($picked === 'shipped') {
     $noteLabel = 'Courier name and phone';
     $noteHint = 'Emailed to the buyer, so they have the name and number if they miss the call.';
     $notePlaceholder = 'Ama Mensah, 024 000 0000';
@@ -67,13 +60,16 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td><?= e(PRINT_FRAMES[$i['frame']] ?? $i['frame']) ?></td>
                     <td><?= (int) $i['qty'] ?></td>
                     <td><?= e($i['edition_numbers'] ?: '-') ?></td>
-                    <td><?= money($i['unit_price'] * $i['qty']) ?></td>
+                    <td><?= money_fmt($i['unit_price'] * $i['qty'], $order['currency'] ?? ASK_BASE_CURRENCY) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
         <div class="totals">
-            <strong>Total paid <?= money($order['total']) ?></strong>
+            <strong>Total paid <?= money_fmt($order['total'], $order['currency'] ?? ASK_BASE_CURRENCY) ?></strong>
+            <?php if (!empty($order['total_ghs']) && strtoupper((string) ($order['currency'] ?? '')) !== ASK_BASE_CURRENCY): ?>
+                <span class="muted"> · <?= money_base($order['total_ghs']) ?> studio</span>
+            <?php endif; ?>
         </div>
         <h3>Deliver to</h3>
         <p><?= e($order['customer_name']) ?> · <?= e($order['customer_phone']) ?> · <?= e($order['customer_email']) ?><br>
@@ -86,7 +82,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php if (!$next): ?>
                 <p class="muted">No further steps for this order.</p>
             <?php else: ?>
-                <form action="<?= BASE_URL ?>actions/admin_order_action.php" method="post" class="form-stack" data-has-physical="<?= $hasPhysical ? '1' : '0' ?>">
+                <form action="<?= BASE_URL ?>actions/admin_order_action.php" method="post" class="form-stack" data-has-physical="1">
                     <?= ask_csrf_field() ?>
                     <input type="hidden" name="op" value="status">
                     <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">

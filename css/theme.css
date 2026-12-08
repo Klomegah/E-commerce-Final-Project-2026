@@ -52,16 +52,34 @@ html[data-theme="light"] .btn-light {
     color: var(--on-ink);
 }
 html[data-theme="light"] .btn-primary:hover,
-html[data-theme="light"] .btn-light:hover { background: var(--accent-2); color: var(--on-ink); }
+html[data-theme="light"] .btn-light:hover {
+    background: var(--sand-glow);
+    color: var(--on-ink);
+    border-color: var(--sand-glow);
+}
 html[data-theme="light"] .btn-outline,
 html[data-theme="light"] .btn-ghost-light {
     border-color: var(--ink);
     color: var(--ink);
 }
 html[data-theme="light"] .btn-outline:hover,
-html[data-theme="light"] .btn-ghost-light:hover {
-    background: var(--ink);
-    color: var(--on-ink);
+html[data-theme="light"] .btn-ghost-light:hover,
+html[data-theme="light"] .link-btn:hover {
+    background: transparent;
+    color: var(--brass);
+    border-color: var(--brass);
+}
+html[data-theme="light"] .btn-danger,
+html[data-theme="light"] .link-btn.danger {
+    background: transparent;
+    color: var(--error);
+    border-color: var(--error);
+}
+html[data-theme="light"] .btn-danger:hover,
+html[data-theme="light"] .link-btn.danger:hover {
+    background: var(--error);
+    color: #fff;
+    border-color: var(--error);
 }
 html[data-theme="light"] .lightbox .btn-outline,
 html[data-theme="light"] .lightbox .btn-light,
@@ -118,7 +136,8 @@ html[data-theme="light"] .flash-error {
     background: var(--surface);
     color: var(--ink);
 }
-html[data-theme="light"] .toast {
+html[data-theme="light"] .toast,
+html[data-theme="light"] [data-center-note] {
     background: var(--ink);
     color: var(--on-ink);
 }
@@ -150,10 +169,26 @@ html[data-theme="light"] .footer-social:hover {
 }
 html[data-theme="light"] .footer-base { border-top-color: var(--line); }
 
-html[data-theme="light"] .print-frame,
-html[data-theme="light"] .print-card:hover .print-frame {
-    background: transparent;
-    padding: 0;
+@media (prefers-reduced-motion: no-preference) {
+    html.theme-swap,
+    html.theme-swap body,
+    html.theme-swap .site-header,
+    html.theme-swap .site-footer,
+    html.theme-swap .site-main,
+    html.theme-swap .chip,
+    html.theme-swap .btn,
+    html.theme-swap input,
+    html.theme-swap select,
+    html.theme-swap textarea,
+    html.theme-swap .cart-count,
+    html.theme-swap .badge,
+    html.theme-swap .wish-heart {
+        transition:
+            background-color .45s ease,
+            color .45s ease,
+            border-color .45s ease,
+            box-shadow .45s ease;
+    }
 }
 html[data-theme="light"] .archive-open { background: transparent; }
 html[data-theme="light"] .wish-heart,
@@ -256,6 +291,22 @@ html[data-theme="light"] .trust-band-logos .brand-word {
     border-color: var(--line-strong);
 }
 html[data-theme="light"] .trust-band-logos .brand-logo-mono { filter: none; }
+html[data-theme="light"] .home-hero .trust-on-photo {
+    background: transparent;
+    color: #fff;
+    border: 0;
+}
+html[data-theme="light"] .home-hero .trust-on-photo .trust-band-lead {
+    color: rgba(255, 255, 255, .82);
+}
+html[data-theme="light"] .home-hero .trust-on-photo .trust-band-lead strong,
+html[data-theme="light"] .home-hero .trust-on-photo .trust-band-logos .brand-word {
+    color: #fff;
+    border-color: rgba(255, 255, 255, .45);
+}
+html[data-theme="light"] .home-hero .trust-on-photo .brand-logo-mono {
+    filter: brightness(0) invert(1) drop-shadow(0 1px 4px rgba(0, 0, 0, .55));
+}
 html[data-theme="light"] .trust-dash { color: var(--line-strong); }
 
 html[data-theme="light"] .admin-body,
@@ -273,15 +324,45 @@ html[data-theme="light"] .admin-side .logo,
 html[data-theme="light"] .admin-side .logo span,
 html[data-theme="light"] .admin-nav summary { color: var(--muted); }
 html[data-theme="light"] .admin-side nav a { color: var(--ink); }
-html[data-theme="light"] .admin-side nav a:hover {
+html[data-theme="light"] .admin-side nav a:hover,
+html[data-theme="light"] .admin-nav summary:hover {
+    color: var(--ink);
+    background: rgba(22, 21, 19, .08);
+}
+html[data-theme="light"] .admin-side nav a.active,
+html[data-theme="light"] .admin-side nav a.active:hover {
     color: var(--ink);
     background: rgba(22, 21, 19, .06);
+    box-shadow: inset 3px 0 0 var(--ink);
 }
-html[data-theme="light"] .admin-side nav a.active {
-    color: var(--on-ink);
-    background: var(--ink);
+html[data-theme="light"] .btn-edit,
+html[data-theme="light"] .btn-go {
+    color: var(--go);
+    border-color: var(--go);
+}
+html[data-theme="light"] .btn-edit:hover,
+html[data-theme="light"] .btn-go:hover {
+    background: var(--go);
+    color: #F4F1EB;
+    border-color: var(--go);
 }
 html[data-theme="light"] .admin-side-foot { color: var(--muted); }
+html[data-theme="light"] .admin-menu-open .admin-drawer {
+    background: var(--sand);
+    border-bottom-color: var(--line);
+    box-shadow: 0 16px 32px rgba(22, 21, 19, .12);
+}
+html[data-theme="light"] .admin-menu-open .admin-side nav a.active,
+html[data-theme="light"] .admin-menu-open .admin-side nav a.active:hover {
+    color: var(--ink);
+    background: rgba(22, 21, 19, .06);
+    box-shadow: none;
+    border-left-color: var(--ink);
+}
+html[data-theme="light"] .bin-link,
+html[data-theme="light"] .btn-bin { color: var(--muted); }
+html[data-theme="light"] .bin-link:hover,
+html[data-theme="light"] .btn-bin:hover { color: var(--error); background: transparent; }
 html[data-theme="light"] .admin-main .flash,
 html[data-theme="light"] .card,
 html[data-theme="light"] .stat {
@@ -360,12 +441,20 @@ html[data-theme="light"] .book-availability .ask-day.is-custom.is-today .ask-day
     background: #FFFCF7;
     color: #161513;
 }
+html[data-theme="light"] .home-slide-axis input[type="range"] { accent-color: #1E1E1E; }
 html[data-theme="light"] .home-slide-handle,
 html[data-theme="light"] .home-slide-thumb { color: var(--muted); background: var(--sand); }
 html[data-theme="light"] .admin-main .table th { background: var(--sand); color: var(--muted); }
 html[data-theme="light"] .admin-menu-btn {
     border-color: var(--line-strong);
     color: var(--ink);
+    background: transparent;
+}
+html[data-theme="light"] .admin-menu-btn:hover,
+html[data-theme="light"] .admin-menu-btn[aria-expanded="true"] {
+    background: rgba(22, 21, 19, .08);
+    color: var(--ink);
+    border-color: var(--line-strong);
 }
 html[data-theme="light"] .timeline li { border-left-color: var(--line-strong); }
 html[data-theme="light"] .req { color: var(--danger); }

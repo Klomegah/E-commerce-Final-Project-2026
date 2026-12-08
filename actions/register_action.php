@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
-require_once __DIR__ . '/../controllers/CartController.php';
 
 if (!ask_rate_limit('register', 8, 3600)) {
     ask_form_error('Too many accounts created from this network. Please try again later.');
@@ -16,12 +15,15 @@ $controller = new CustomerController();
     'password' => (string) ($_POST['password'] ?? ''),
     'password_confirm' => (string) ($_POST['password_confirm'] ?? ''),
     'marketing_opt_in' => !empty($_POST['marketing_opt_in']),
+    'agree_terms' => !empty($_POST['agree_terms']),
 ]);
 
 if (!$id) {
     ask_form_error('', $errors);
 }
 
-ask_sign_in($controller->getById($id));
-(new CartController())->mergeGuestCart($id);
-ask_form_success(BASE_URL . 'index.php', 'Your account is ready.');
+// Stay signed out until the activation link is opened, then the person signs in.
+ask_form_success(
+    BASE_URL . 'views/login.php',
+    'Account created. Check your email for the activation link, then come back here to sign in.'
+);

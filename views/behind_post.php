@@ -26,7 +26,7 @@ require __DIR__ . '/layout/header.php';
     <header class="dispatch-article-head">
         <h1><?= e($post['title']) ?></h1>
         <?php if (is_admin()): ?>
-            <a class="btn btn-outline btn-sm" href="<?= BASE_URL ?>views/admin/behind_write.php?id=<?= (int) $post['behind_id'] ?>">Edit</a>
+            <a class="btn btn-edit btn-sm" href="<?= BASE_URL ?>views/admin/behind_write.php?id=<?= (int) $post['behind_id'] ?>">Edit</a>
         <?php endif; ?>
     </header>
 

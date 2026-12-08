@@ -60,7 +60,6 @@ class SizeClass extends Database
                 "UPDATE askphotos_print_variants
                  SET is_active = 0
                  WHERE is_active = 1
-                   AND medium <> 'softcopy'
                    AND size_label NOT IN ('A0', 'A1')"
             );
         }

@@ -6,8 +6,14 @@ if (!$trustedLogos) {
 }
 ?>
 <section class="trust-section<?= !empty($trustOnPhoto) ? ' trust-on-photo' : '' ?>"<?= !empty($trustSectionId) ? ' id="' . e($trustSectionId) . '"' : '' ?> aria-label="Trusted and featured">
-    <div class="wrap">
+    <div class="wrap<?= !empty($trustOnPhoto) ? ' trust-band-bar' : '' ?>">
         <p class="trust-band-lead">Trusted &amp; featured by <strong>many</strong></p>
+        <?php if (!empty($trustOnPhoto) && !empty($homeWork)) {
+            echo $homeWork;
+        } ?>
+        <?php if (!empty($trustOnPhoto) && !empty($homeScroll)) {
+            echo $homeScroll;
+        } ?>
     </div>
     <div class="trust-marquee">
         <div class="trust-marquee-track">
