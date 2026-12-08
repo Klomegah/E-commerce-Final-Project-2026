@@ -5,7 +5,7 @@ if (!$trustedLogos) {
     return;
 }
 ?>
-<section class="trust-section<?= !empty($trustOnPhoto) ? ' trust-on-photo' : '' ?>" aria-label="Trusted and featured">
+<section class="trust-section<?= !empty($trustOnPhoto) ? ' trust-on-photo' : '' ?>"<?= !empty($trustSectionId) ? ' id="' . e($trustSectionId) . '"' : '' ?> aria-label="Trusted and featured">
     <div class="wrap">
         <p class="trust-band-lead">Trusted &amp; featured by <strong>many</strong></p>
     </div>

@@ -19,8 +19,8 @@ $portfolioStory = function (array $w) use ($behindModel) {
     return $stories[0] ?? null;
 };
 
-/* Every uploaded work is on the page. */
-$works = array_values($all);
+/* Every uploaded work is on the page, ordered so similar colours sit together. */
+$works = ask_sort_by_color(array_values($all));
 $frameMap = $site->portfolioFrames(array_column($works, 'item_id'));
 
 $pageTitle = 'Images';

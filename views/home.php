@@ -68,11 +68,18 @@ require __DIR__ . '/layout/header.php';
             <a class="btn btn-hero-ghost" href="<?= e($bookHref) ?>">Book a session</a>
         </div>
     </div>
+    <a class="home-scroll" href="#home-next">
+        <span>Scroll</span>
+        <span class="home-scroll-line" aria-hidden="true"></span>
+    </a>
 </section>
 
-<?php require __DIR__ . '/partials/trusted_band.php'; ?>
+<?php
+$trustSectionId = $trustedLogos ? 'home-next' : '';
+require __DIR__ . '/partials/trusted_band.php';
+?>
 
-<section class="home-band" aria-labelledby="shop-heading">
+<section class="home-band"<?= $trustedLogos ? '' : ' id="home-next"' ?> aria-labelledby="shop-heading">
     <div class="wrap">
         <div class="home-band-head">
             <h2 id="shop-heading">Prints</h2>

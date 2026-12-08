@@ -123,41 +123,7 @@
 }
 .main-nav a:hover, .main-nav a.active { border-color: #FFFFFF; }
 .header-icons { display: flex; align-items: center; gap: 14px; }
-body.is-admin-preview { --header-offset: 8.25rem; }
-.admin-preview-bar {
-    background: var(--ink);
-    color: var(--on-ink);
-    font: 600 11px var(--font-mono);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-}
-.admin-preview-bar .wrap {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    min-height: 36px;
-    flex-wrap: wrap;
-    padding-block: 8px;
-}
-.admin-preview-bar a {
-    color: inherit;
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-}
-.admin-return {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 10px;
-    border: 1px solid var(--line-strong);
-    color: var(--ink);
-    text-decoration: none;
-    font: 600 11px var(--font-mono);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-}
-.admin-return:hover { background: var(--ink); color: var(--on-ink); }
+.header-icons .nav-link { padding-inline: 0; }
 .icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 6px; color: var(--ink); }
 .cart-count {
     position: absolute; top: 2px; right: 0;
@@ -1908,14 +1874,15 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
 /* ---------- Homepage ---------- */
 .home-hero {
     position: relative;
-    min-height: calc(100svh - 340px);
+    min-height: calc(100svh - var(--header-offset, 5.75rem));
+    min-height: calc(100dvh - var(--header-offset, 5.75rem));
     background: #1E1E1E;
     overflow: hidden;
 }
 .home-hero .landing-stage { z-index: 0; }
 .home-hero .landing-slide { object-position: center 38%; }
 .home-hero + .trust-section {
-    margin-top: clamp(40px, 6vw, 72px);
+    margin-top: 0;
     margin-bottom: 0;
 }
 /* Dark ground and this band are the same black, so the gap disappears.
@@ -1970,6 +1937,47 @@ html:not([data-theme="light"]) .home-hero + .trust-section {
     color: #fff;
 }
 .btn-hero-ghost:hover { background: #fff; color: #1E1E1E; }
+.home-scroll {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
+}
+.home-scroll:hover { color: #fff; }
+#home-next { scroll-margin-top: 72px; }
+.home-scroll-line {
+    position: relative;
+    width: 1px;
+    height: 42px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .35);
+}
+.home-scroll-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -14px;
+    width: 1px;
+    height: 14px;
+    background: #fff;
+    animation: home-scroll 1.6s ease-in-out infinite;
+}
+@keyframes home-scroll {
+    0% { top: -14px; opacity: 0; }
+    25% { opacity: 1; }
+    100% { top: 42px; opacity: 0; }
+}
 .home-band,
 .home-invite,
 .home-work {
@@ -2095,6 +2103,8 @@ html:not([data-theme="light"]) .home-hero + .trust-section {
     .home-invite-row,
     .home-invite-lead,
     .home-invite-actions { flex-wrap: wrap; }
+    .home-scroll { bottom: 16px; }
+    .home-scroll-line { height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .landing-slide,
@@ -2102,4 +2112,5 @@ html:not([data-theme="light"]) .home-hero + .trust-section {
     .home-scatter img { transition: none; }
     .home-roll-track { animation: none; }
     .home-roll-track span:not(:first-child) { display: none; }
+    .home-scroll-line::after { animation: none; top: 0; height: 100%; opacity: 1; }
 }

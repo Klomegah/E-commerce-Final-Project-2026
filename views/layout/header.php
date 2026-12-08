@@ -34,25 +34,17 @@ $navActive = $navActive ?? '';
         <link rel="stylesheet" href="<?= e($href) ?>">
     <?php endforeach; ?>
 </head>
-<body class="<?= e(trim((!empty($isHome) ? 'is-home' : '') . (!empty($isLanding) ? ' is-landing' : '') . (is_admin() ? ' is-admin-preview' : '') . (!empty($bodyClass) ? ' ' . $bodyClass : ''))) ?>" data-page-label="<?= e($crumbLabel ?? ($pageTitle ?? 'Page')) ?>">
+<body class="<?= e(trim((!empty($isHome) ? 'is-home' : '') . (!empty($isLanding) ? ' is-landing' : '') . (!empty($bodyClass) ? ' ' . $bodyClass : ''))) ?>" data-page-label="<?= e($crumbLabel ?? ($pageTitle ?? 'Page')) ?>">
 <?php if (empty($isLanding)): ?>
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
-    <?php if (is_admin()): ?>
-        <div class="admin-preview-bar">
-            <div class="wrap">
-                <span>Viewing the site as admin</span>
-                <a href="<?= BASE_URL ?>views/admin/index.php">Back to admin</a>
-            </div>
-        </div>
-    <?php endif; ?>
     <div class="wrap header-bar">
         <a class="logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
         <?php require __DIR__ . '/../partials/site_nav.php'; ?>
         <div class="header-icons">
             <?php require __DIR__ . '/../partials/theme_toggle.php'; ?>
             <?php if (is_admin()): ?>
-                <a class="admin-return" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
+                <a class="nav-link" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
             <?php else: ?>
                 <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>" class="icon-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>

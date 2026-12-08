@@ -213,7 +213,11 @@ const PRINT_LINK_TYPES = [
 
 function print_image_url($path)
 {
-    return $path ? BASE_URL . 'uploads/' . rawurlencode(basename($path)) : '';
+    $file = basename((string) $path);
+    if ($file === '') {
+        return '';
+    }
+    return BASE_URL . 'media.php?f=' . rawurlencode($file);
 }
 
 /**
@@ -275,6 +279,9 @@ function ask_store_image($file, $prefix = 'img')
         return [null, null];
     }
     if ($file['error'] !== UPLOAD_ERR_OK) {
+        if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return [null, 'That image is larger than the server allows. Please use a JPG, PNG or WebP under 15 MB.'];
+        }
         return [null, 'The image could not be uploaded. Please try again.'];
     }
     if ($file['size'] > 15 * 1024 * 1024) {
@@ -282,16 +289,25 @@ function ask_store_image($file, $prefix = 'img')
     }
     $info = @getimagesize($file['tmp_name']);
     $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+    $mimes = [IMAGETYPE_JPEG => 'image/jpeg', IMAGETYPE_PNG => 'image/png', IMAGETYPE_WEBP => 'image/webp'];
     if (!$info || !isset($types[$info[2]])) {
         return [null, 'Please upload a JPG, PNG or WebP image.'];
     }
-    $dir = __DIR__ . '/../uploads';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0775, true);
+    $bytes = file_get_contents($file['tmp_name']);
+    if ($bytes === false || $bytes === '') {
+        return [null, 'The image could not be read. Please try again.'];
     }
     $name = $prefix . '_' . bin2hex(random_bytes(8)) . '.' . $types[$info[2]];
-    if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
-        return [null, 'The image could not be saved.'];
+    require_once __DIR__ . '/../classes/MediaClass.php';
+    if (!(new MediaClass())->put($name, $mimes[$info[2]], $bytes)) {
+        return [null, 'The image could not be saved. Please try a smaller file.'];
+    }
+    $dir = __DIR__ . '/../uploads';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    if (is_dir($dir) && is_writable($dir)) {
+        @file_put_contents($dir . '/' . $name, $bytes);
     }
     return [$name, null, image_orientation($info[0], $info[1])];
 }
@@ -417,6 +433,174 @@ function image_orientation($width, $height)
     }
     $ratio = $width / $height;
     return $ratio > 1.05 ? 'landscape' : ($ratio < 0.95 ? 'portrait' : 'square');
+}
+
+/**
+ * Colour of a stored photo, for ordering a set.
+ * Returns hue (0–360), saturation and lightness (0–1), or null when the file
+ * cannot be read. Neutrals (saturation under 0.12) sort as their own group.
+ */
+function ask_image_color($filename)
+{
+    $name = basename((string) $filename);
+    if ($name === '' || !preg_match('/^[A-Za-z0-9._-]+$/', $name)) {
+        return null;
+    }
+    $path = __DIR__ . '/../uploads/' . $name;
+    if (!is_file($path) || !function_exists('imagecreatetruecolor')) {
+        return null;
+    }
+    $mtime = (int) filemtime($path);
+    $cacheFile = __DIR__ . '/../uploads/.color-index.json';
+    static $cache = null;
+    static $dirty = false;
+    if ($cache === null) {
+        $raw = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : [];
+        $cache = is_array($raw) ? $raw : [];
+        register_shutdown_function(static function () use ($cacheFile, &$cache, &$dirty) {
+            if ($dirty) {
+                @file_put_contents($cacheFile, json_encode($cache));
+            }
+        });
+    }
+    if (isset($cache[$name]['h'], $cache[$name]['m']) && (int) $cache[$name]['m'] === $mtime) {
+        return $cache[$name];
+    }
+    $sampled = ask_sample_image_color($path);
+    if (!$sampled) {
+        return null;
+    }
+    $sampled['m'] = $mtime;
+    $cache[$name] = $sampled;
+    $dirty = true;
+    return $sampled;
+}
+
+/** Average of the most saturated pixels, matching the portfolio grade. */
+function ask_sample_image_color($path)
+{
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    $src = null;
+    if ($ext === 'jpg' || $ext === 'jpeg') {
+        $src = @imagecreatefromjpeg($path);
+    } elseif ($ext === 'png' && function_exists('imagecreatefrompng')) {
+        $src = @imagecreatefrompng($path);
+    } elseif ($ext === 'webp' && function_exists('imagecreatefromwebp')) {
+        $src = @imagecreatefromwebp($path);
+    }
+    if (!$src) {
+        return null;
+    }
+    $w = 48;
+    $h = 32;
+    $thumb = imagecreatetruecolor($w, $h);
+    imagecopyresampled($thumb, $src, 0, 0, 0, 0, $w, $h, imagesx($src), imagesy($src));
+    imagedestroy($src);
+
+    $pixels = [];
+    for ($y = 0; $y < $h; $y++) {
+        for ($x = 0; $x < $w; $x++) {
+            $rgb = imagecolorat($thumb, $x, $y);
+            $r = ($rgb >> 16) & 255;
+            $g = ($rgb >> 8) & 255;
+            $b = $rgb & 255;
+            $max = max($r, $g, $b);
+            $min = min($r, $g, $b);
+            $dch = $max - $min;
+            $lum = ($max + $min) / 2;
+            if ($dch < 14 || $lum < 12 || $lum > 247) {
+                continue;
+            }
+            $l = $lum / 255;
+            $den = 1 - abs(2 * $l - 1);
+            $s = $den > 0 ? ($dch / 255) / $den : 0;
+            if ($s < 0.18) {
+                continue;
+            }
+            $dx = ($x + 0.5) / $w - 0.5;
+            $dy = ($y + 0.5) / $h - 0.5;
+            $center = 1 - min(1, sqrt($dx * $dx + $dy * $dy) / 0.75);
+            $pixels[] = [$s * (0.55 + $center), $r, $g, $b];
+        }
+    }
+    imagedestroy($thumb);
+    if (count($pixels) < 8) {
+        return ['h' => 0, 's' => 0, 'l' => 0.5];
+    }
+    usort($pixels, static function ($a, $b) {
+        return $b[0] <=> $a[0];
+    });
+    $take = max(8, (int) round(count($pixels) * 0.16));
+    $r = $g = $b = 0;
+    for ($i = 0; $i < $take; $i++) {
+        $r += $pixels[$i][1];
+        $g += $pixels[$i][2];
+        $b += $pixels[$i][3];
+    }
+    return ask_rgb_to_hsl($r / $take, $g / $take, $b / $take);
+}
+
+function ask_rgb_to_hsl($r, $g, $b)
+{
+    $r /= 255;
+    $g /= 255;
+    $b /= 255;
+    $max = max($r, $g, $b);
+    $min = min($r, $g, $b);
+    $l = ($max + $min) / 2;
+    $d = $max - $min;
+    $h = 0;
+    $s = 0;
+    if ($d > 0.000001) {
+        $s = $d / (1 - abs(2 * $l - 1));
+        if ($max === $r) {
+            $h = fmod(($g - $b) / $d, 6);
+        } elseif ($max === $g) {
+            $h = ($b - $r) / $d + 2;
+        } else {
+            $h = ($r - $g) / $d + 4;
+        }
+        $h *= 60;
+        if ($h < 0) {
+            $h += 360;
+        }
+    }
+    return ['h' => round($h, 2), 's' => round($s, 4), 'l' => round($l, 4)];
+}
+
+/**
+ * Orders works so similar colours sit together: the colour wheel first,
+ * then near-black, grey and white photographs.
+ */
+function ask_sort_by_color(array $rows, $imageKey = 'image')
+{
+    $colored = [];
+    $rest = [];
+    foreach ($rows as $i => $row) {
+        $color = ask_image_color($row[$imageKey] ?? '');
+        if ($color) {
+            $row['_color'] = $color;
+            $row['_order'] = $i;
+            $colored[] = $row;
+        } else {
+            $rest[] = $row;
+        }
+    }
+    usort($colored, static function ($a, $b) {
+        $rank = static function ($color) {
+            if ($color['s'] < 0.12) {
+                return [1, $color['l'], 0];
+            }
+            return [0, $color['h'], $color['l']];
+        };
+        $cmp = $rank($a['_color']) <=> $rank($b['_color']);
+        return $cmp !== 0 ? $cmp : ($a['_order'] <=> $b['_order']);
+    });
+    foreach ($colored as &$row) {
+        unset($row['_color'], $row['_order']);
+    }
+    unset($row);
+    return array_merge($colored, $rest);
 }
 
 /** YouTube video id from a watch, share, shorts, live, or embed link. */
@@ -624,17 +808,31 @@ function print_visual(array $print, $class = '')
         . e($print['title']) . ' (photo coming soon)"><span>' . e($print['code'] ?? '') . '</span></div>';
 }
 
-/** Stroke icon for a known social network. The name stays in the link label. */
+/** Icon for a known social network. The name stays in the link label. */
 function ask_social_icon($label)
 {
     $key = strtolower(preg_replace('/[^a-z]/i', '', (string) $label));
+    if (str_contains($key, 'youtube')) {
+        $key = 'youtube';
+    } elseif (str_contains($key, 'tiktok')) {
+        $key = 'tiktok';
+    } elseif (str_contains($key, 'pinterest') || str_contains($key, 'pintrest')) {
+        $key = 'pinterest';
+    } elseif (str_contains($key, 'linkedin')) {
+        $key = 'linkedin';
+    } elseif (str_contains($key, 'instagram')) {
+        $key = 'instagram';
+    } elseif ($key === 'mail') {
+        $key = 'email';
+    }
     $svg = [
         'instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/>',
-        'tiktok' => '<path d="M9 17.6a2.8 2.8 0 1 0 2.8-2.8V6.2"/><path d="M11.8 6.2c.7 2.3 2.3 3.7 4.6 3.9"/>',
-        'pinterest' => '<circle cx="12" cy="12" r="8"/><path d="M9.4 17.4c.4-1.3.9-2.8 1.1-3.8.1-.5-.1-.9-.4-1.2-.6-.4-1-1-1-1.7 0-1.5 1.2-2.6 2.9-2.6 1.5 0 2.5 1 2.5 2.3 0 1.7-.9 3-2.3 3-.5 0-1-.3-1.2-.7"/>',
-        'linkedin' => '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 10.5V17M8 7.4h.01M12 17v-3.8a2 2 0 0 1 4 0V17"/>',
+        'tiktok' => '<path d="M14 7.2v8.2a3.4 3.4 0 1 1-2.5-3.28"/><path d="M14 7.2c.9 2.5 2.8 4.1 5.2 4.5"/>',
+        'pinterest' => '<circle cx="12" cy="12" r="8.2"/><path d="M10.2 18.2c.35-1.15.8-2.5 1-3.6.15-.5-.15-.9-.45-1.2-.55-.4-.9-1-.9-1.7 0-1.35 1.05-2.4 2.6-2.4 1.35 0 2.25.9 2.25 2.15 0 1.55-.85 2.7-2.05 2.7-.5 0-.95-.25-1.15-.65"/>',
+        'linkedin' => '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 11v6M8 8h.01M12 17v-4.2a2 2 0 0 1 4 0V17"/>',
+        'youtube' => '<rect x="2.5" y="6.5" width="19" height="11" rx="3"/><path d="M10.5 9.6v4.8l4.6-2.4z" fill="currentColor" stroke="none"/>',
         'email' => '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
     ];
     $inner = $svg[$key] ?? '<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9l3 3-3 3"/>';
-    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' . $inner . '</svg>';
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>';
 }
