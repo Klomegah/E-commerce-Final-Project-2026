@@ -127,40 +127,32 @@
         }));
     }
 
-    /* ---------- Notices: corner toast, or a short centered note for sign-in ---------- */
+    /* ---------- Notices: brief auto-dismiss notification ---------- */
     var toastEl = document.querySelector('[data-toast]');
     var toastTimer;
-    function popup(message) {
+    function toast(message) {
         if (!message) return;
         if (typeof Swal !== 'undefined' && typeof Swal.close === 'function') {
-            Swal.close();
+            try { Swal.close(); } catch (err) {}
         }
-        if (toastEl) toastEl.hidden = true;
-        var note = document.querySelector('[data-center-note]');
-        if (!note) {
-            note = document.createElement('div');
-            note.setAttribute('data-center-note', '');
-            note.setAttribute('role', 'status');
-            note.title = 'Click to dismiss';
-            note.addEventListener('click', function () {
-                clearTimeout(toastTimer);
-                note.hidden = true;
-            });
-            document.body.appendChild(note);
+        document.querySelectorAll('[data-center-note], #probe-toast').forEach(function (el) {
+            el.remove();
+        });
+        if (!toastEl || !document.body.contains(toastEl)) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'toast';
+            toastEl.setAttribute('data-toast', '');
+            toastEl.setAttribute('role', 'status');
         }
-        note.textContent = message;
-        note.hidden = false;
+        if (toastEl.parentElement !== document.body) {
+            document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = message;
+        toastEl.hidden = false;
         clearTimeout(toastTimer);
-        // Long enough to read activation / mail.log instructions; short messages still clear sooner.
-        var holdMs = Math.min(14000, Math.max(4500, String(message).length * 75));
-        toastTimer = setTimeout(function () { note.hidden = true; }, holdMs);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2000);
     }
-    function toast(message) {
-        popup(message);
-    }
-    window.askPopup = function (message) {
-        popup(message);
-    };
+    window.askPopup = toast;
     function takeNotices(root) {
         var list = [];
         if (!root || !root.querySelectorAll) return list;
@@ -187,7 +179,7 @@
         list.forEach(function (item) {
             if (item.type === 'error') pick = item;
         });
-        if (pick && pick.message) popup(pick.message);
+        if (pick && pick.message) toast(pick.message);
     }
 
     /* ---------- SweetAlert confirms for data-confirm forms ---------- */
@@ -412,7 +404,7 @@
                     notices.forEach(function (item) {
                         if (item.type === 'error') pick = item;
                     });
-                    if (pick && pick.message) popup(pick.message);
+                    if (pick && pick.message) toast(pick.message);
                 }
             }).catch(function () { window.location.href = url; });
         };
@@ -445,7 +437,7 @@
                     try {
                         same = new URL(target, window.location.href).pathname === window.location.pathname;
                     } catch (err) {}
-                    if (res.message) popup(res.message);
+                    if (res.message) toast(res.message);
                     loadAdminPage(target, !!(res.redirect && !same), { keepScroll: same, swallowNotices: true });
                     return;
                 }

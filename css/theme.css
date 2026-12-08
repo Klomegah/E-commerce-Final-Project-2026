@@ -155,10 +155,9 @@ html[data-theme="light"] .flash-error {
     background: var(--surface);
     color: var(--ink);
 }
-html[data-theme="light"] .toast,
-html[data-theme="light"] [data-center-note] {
-    background: var(--ink);
-    color: var(--on-ink);
+html[data-theme="light"] .toast {
+    background: #1E1E1E;
+    color: #FFFFFF;
 }
 
 html[data-theme="light"] .cart-modal-panel {
