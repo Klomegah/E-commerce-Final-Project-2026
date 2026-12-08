@@ -970,6 +970,14 @@ html[data-theme="light"] .landing-chrome .cart-count {
     border-radius: 0; background: transparent; color: rgba(255,255,255,.72);
     box-shadow: none; font: 400 28px/1 var(--font-display);
 }
+.service-detail-panel { width: min(560px, 100%); }
+.service-detail-prose {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, .88);
+    white-space: pre-wrap;
+}
 .exhibit-list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .exhibit-row {
     display: grid; grid-template-columns: 100px 1fr auto; gap: 16px 24px;

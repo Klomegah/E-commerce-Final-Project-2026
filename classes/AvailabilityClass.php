@@ -74,7 +74,7 @@ class AvailabilityClass extends Database
     public function ensureServiceColumns()
     {
         $cols = [
-            'detail_text' => "ALTER TABLE askphotos_services ADD COLUMN detail_text VARCHAR(700) DEFAULT NULL",
+            'detail_text' => "ALTER TABLE askphotos_services ADD COLUMN detail_text TEXT DEFAULT NULL",
             'related_type' => "ALTER TABLE askphotos_services ADD COLUMN related_type VARCHAR(40) DEFAULT NULL",
             'related_id' => "ALTER TABLE askphotos_services ADD COLUMN related_id INT DEFAULT NULL",
             'related_url' => "ALTER TABLE askphotos_services ADD COLUMN related_url VARCHAR(500) DEFAULT NULL",
@@ -91,6 +91,13 @@ class AvailabilityClass extends Database
             if ($exists && (int) $exists['n'] === 0) {
                 $this->conn->query($sql);
             }
+        }
+        $detailCol = $this->fetchOne(
+            "SELECT DATA_TYPE, CHARACTER_MAXIMUM_LENGTH AS max_len FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'askphotos_services' AND COLUMN_NAME = 'detail_text'"
+        );
+        if ($detailCol && strtolower((string) $detailCol['DATA_TYPE']) === 'varchar') {
+            $this->conn->query('ALTER TABLE askphotos_services MODIFY COLUMN detail_text TEXT DEFAULT NULL');
         }
         $bcols = [
             'slot_id' => "ALTER TABLE askphotos_bookings ADD COLUMN slot_id INT DEFAULT NULL",

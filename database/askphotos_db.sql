@@ -155,7 +155,7 @@ CREATE TABLE askphotos_services (
     slug VARCHAR(140) NOT NULL UNIQUE,
     summary VARCHAR(255) NOT NULL,
     description TEXT,
-    detail_text VARCHAR(700) DEFAULT NULL,
+    detail_text TEXT DEFAULT NULL,
     price_type ENUM('fixed','enquiry') NOT NULL DEFAULT 'enquiry',
     price DECIMAL(10,2) DEFAULT NULL,
     duration VARCHAR(60) DEFAULT NULL,

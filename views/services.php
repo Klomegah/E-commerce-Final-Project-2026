@@ -26,6 +26,26 @@ $relatedHref = function ($s) use ($awardResolver) {
     return $awardResolver->resolveRelatedHref($s['related_type'] ?? '', $s['related_id'] ?? 0) ?: ($s['related_url'] ?? null);
 };
 
+$detailBody = function ($s) {
+    $parts = [];
+    $detail = trim((string) ($s['detail_text'] ?? ''));
+    $desc = trim((string) ($s['description'] ?? ''));
+    $includes = trim((string) ($s['includes'] ?? ''));
+    if ($detail !== '') {
+        $parts[] = $detail;
+    }
+    if ($desc !== '' && $desc !== $detail && strpos($detail, $desc) === false) {
+        $parts[] = $desc;
+    }
+    if ($includes !== '' && strpos($detail, $includes) === false) {
+        $parts[] = $includes;
+    }
+    if (!$parts && !empty($s['summary'])) {
+        $parts[] = trim((string) $s['summary']);
+    }
+    return implode("\n\n", $parts);
+};
+
 $slotsByService = [];
 $scheduleByService = [];
 foreach ($services as $s) {
@@ -62,8 +82,8 @@ require __DIR__ . '/layout/header.php';
                 <div class="service-copy">
                     <h3><?= e($s['name']) ?></h3>
                     <p class="muted"><?= e($s['summary']) ?></p>
-                    <?php if (!empty($s['is_consultation'])): ?>
-                        <p class="hint">First <?= (int) ($s['consult_free_minutes'] ?: 20) ?> minutes free · then <?= money($s['price']) ?></p>
+                    <?php if ((int) ($s['consult_free_minutes'] ?? 0) > 0): ?>
+                        <p class="hint">First <?= (int) $s['consult_free_minutes'] ?> minutes free · then <?= money($s['price']) ?></p>
                     <?php endif; ?>
                 </div>
                 <div class="service-foot">
@@ -73,10 +93,10 @@ require __DIR__ . '/layout/header.php';
                 <div class="cta-pair">
                     <button type="button" class="btn btn-outline btn-sm" data-service-detail
                             data-name="<?= e($s['name']) ?>"
-                            data-detail="<?= e($s['detail_text'] ?: $s['description'] ?: $s['summary']) ?>"
+                            data-detail="<?= e($detailBody($s)) ?>"
                             data-link="<?= e($href ?: '') ?>"
-                            data-consult="<?= !empty($s['is_consultation']) ? '1' : '0' ?>"
-                            data-free="<?= (int) ($s['consult_free_minutes'] ?: 20) ?>"
+                            data-consult="<?= (int) ($s['consult_free_minutes'] ?? 0) > 0 ? '1' : '0' ?>"
+                            data-free="<?= (int) ($s['consult_free_minutes'] ?? 0) ?>"
                             data-price="<?= e(money($s['price'])) ?>">Details</button>
                     <a class="btn btn-primary btn-sm" href="?service=<?= (int) $s['service_id'] ?>#enquire">Book</a>
                 </div>
@@ -97,7 +117,7 @@ require __DIR__ . '/layout/header.php';
                 <div class="ruled-actions">
                     <button type="button" class="btn btn-outline btn-sm" data-service-detail
                             data-name="<?= e($s['name']) ?>"
-                            data-detail="<?= e($s['detail_text'] ?: $s['description'] ?: $s['summary']) ?>"
+                            data-detail="<?= e($detailBody($s)) ?>"
                             data-link="<?= e($href ?: '') ?>">Details</button>
                     <a class="btn btn-outline btn-sm" href="?service=<?= (int) $s['service_id'] ?>#enquire">Enquire</a>
                 </div>
@@ -188,11 +208,11 @@ require __DIR__ . '/layout/header.php';
 </section>
 
 <div class="ask-modal" data-service-modal hidden role="dialog" aria-modal="true" aria-labelledby="service-modal-title">
-    <div class="ask-modal-panel">
+    <div class="ask-modal-panel service-detail-panel">
         <button type="button" class="lightbox-close" data-service-modal-close aria-label="Close">×</button>
         <h2 class="h3" id="service-modal-title" data-service-modal-title></h2>
         <p data-service-modal-consult class="hint" hidden></p>
-        <p data-service-modal-body></p>
+        <div class="service-detail-prose" data-service-modal-body></div>
         <p><a class="text-link" data-service-modal-link hidden target="_blank" rel="noopener">Related work</a></p>
     </div>
 </div>
