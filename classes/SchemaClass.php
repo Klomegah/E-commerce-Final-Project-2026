@@ -135,6 +135,17 @@ class SchemaClass extends Database
             ) ENGINE=InnoDB"
         );
         $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_admin_remember (
+                selector CHAR(32) NOT NULL PRIMARY KEY,
+                token_hash CHAR(64) NOT NULL,
+                customer_id INT NOT NULL,
+                expires_at INT UNSIGNED NOT NULL,
+                KEY idx_admin_remember_customer (customer_id),
+                KEY idx_admin_remember_expires (expires_at)
+            ) ENGINE=InnoDB"
+        );
+        
+        $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_service_hours (
                 hour_id INT AUTO_INCREMENT PRIMARY KEY,
                 service_id INT NOT NULL DEFAULT 0,

@@ -2,8 +2,9 @@
 
 /**
  * MySQL session store.
- * File sessions die on Railway/host restarts (ephemeral disk) and were signing
- * the admin out. Database sessions survive deploys and cold starts.
+ * File sessions die on Railway/host restarts (ephemeral disk). Database sessions
+ * survive deploys. GC always keeps rows for at least ASK_ADMIN_SESSION_TTL so a
+ * host default of 1440s cannot wipe an idle admin.
  */
 class AskSessionHandler implements SessionHandlerInterface
 {
@@ -41,6 +42,16 @@ class AskSessionHandler implements SessionHandlerInterface
                 data MEDIUMBLOB NOT NULL,
                 last_active INT UNSIGNED NOT NULL,
                 KEY idx_sessions_active (last_active)
+            ) ENGINE=InnoDB"
+        );
+        $this->db->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_admin_remember (
+                selector CHAR(32) NOT NULL PRIMARY KEY,
+                token_hash CHAR(64) NOT NULL,
+                customer_id INT NOT NULL,
+                expires_at INT UNSIGNED NOT NULL,
+                KEY idx_admin_remember_customer (customer_id),
+                KEY idx_admin_remember_expires (expires_at)
             ) ENGINE=InnoDB"
         );
         $this->ready = true;
@@ -131,7 +142,14 @@ class AskSessionHandler implements SessionHandlerInterface
     {
         try {
             $db = $this->conn();
-            $cutoff = time() - (int) $max_lifetime;
+            /*
+             * Hosts often ignore ini_set(session.gc_maxlifetime) and pass the
+             * PHP default (1440s) into gc(). That was wiping idle admin sessions.
+             * Always keep rows for at least one year.
+             */
+            $ttl = defined('ASK_ADMIN_SESSION_TTL') ? (int) ASK_ADMIN_SESSION_TTL : 31536000;
+            $ttl = max($ttl, (int) $max_lifetime, 31536000);
+            $cutoff = time() - $ttl;
             $stmt = $db->prepare('DELETE FROM askphotos_sessions WHERE last_active < ?');
             if (!$stmt) {
                 return false;
@@ -140,6 +158,15 @@ class AskSessionHandler implements SessionHandlerInterface
             $stmt->execute();
             $deleted = $stmt->affected_rows;
             $stmt->close();
+
+            $now = time();
+            $clean = $db->prepare('DELETE FROM askphotos_admin_remember WHERE expires_at < ?');
+            if ($clean) {
+                $clean->bind_param('i', $now);
+                $clean->execute();
+                $clean->close();
+            }
+
             return $deleted;
         } catch (Throwable $e) {
             error_log('AskPhotos session gc failed: ' . $e->getMessage());

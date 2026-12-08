@@ -26,7 +26,10 @@ function ask_detect_base_url()
         }
     }
 
-    return '/E-commerce-Final-Project-2026/';
+    /* Local XAMPP folder install vs hosted root (Railway/Render). */
+    $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+    $local = in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+    return $local ? '/E-commerce-Final-Project-2026/' : '/';
 }
 
 define('BASE_URL', ask_detect_base_url());
@@ -90,9 +93,11 @@ if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
     session_name('ASKPHOTOSSESSID');
     ini_set('session.gc_maxlifetime', (string) ASK_ADMIN_SESSION_TTL);
     ini_set('session.cookie_lifetime', (string) ASK_ADMIN_SESSION_TTL);
+    /* Hosted apps sit at domain root; never pin the cookie to the XAMPP folder path. */
+    $askCookiePath = ASK_IS_LOCAL ? BASE_URL : '/';
     session_set_cookie_params([
         'lifetime' => ASK_ADMIN_SESSION_TTL,
-        'path' => BASE_URL,
+        'path' => $askCookiePath,
         'secure' => ASK_IS_HTTPS,
         'httponly' => true,
         'samesite' => 'Lax',
@@ -103,6 +108,12 @@ if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
 
 require_once __DIR__ . '/security.php';
 ask_security_headers();
+
+/** Cookie path used for session + admin remember cookies. */
+function ask_cookie_path()
+{
+    return ASK_IS_LOCAL ? BASE_URL : '/';
+}
 
 /**
  * Clear a signed-in session back to a guest, keeping cart/currency.
@@ -128,6 +139,165 @@ function ask_reset_to_guest_session($errorMessage = '')
         $_SESSION['error'] = $errorMessage;
     }
 }
+
+function ask_admin_remember_cookie_name()
+{
+    return 'ASKPHOTOSADMIN';
+}
+
+/** Long-lived admin cookie so a wiped PHP session does not kick the studio out. */
+function ask_issue_admin_remember($customerId)
+{
+    $customerId = (int) $customerId;
+    if ($customerId < 1) {
+        return;
+    }
+    try {
+        require_once __DIR__ . '/db_class.php';
+        $db = Database::connection();
+        $db->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_admin_remember (
+                selector CHAR(32) NOT NULL PRIMARY KEY,
+                token_hash CHAR(64) NOT NULL,
+                customer_id INT NOT NULL,
+                expires_at INT UNSIGNED NOT NULL,
+                KEY idx_admin_remember_customer (customer_id),
+                KEY idx_admin_remember_expires (expires_at)
+            ) ENGINE=InnoDB"
+        );
+        $selector = bin2hex(random_bytes(16));
+        $validator = bin2hex(random_bytes(32));
+        $hash = hash('sha256', $validator);
+        $expires = time() + ASK_ADMIN_SESSION_TTL;
+        $db->query('DELETE FROM askphotos_admin_remember WHERE customer_id = ' . $customerId);
+        $stmt = $db->prepare(
+            'INSERT INTO askphotos_admin_remember (selector, token_hash, customer_id, expires_at)
+             VALUES (?, ?, ?, ?)'
+        );
+        if (!$stmt) {
+            return;
+        }
+        $stmt->bind_param('ssii', $selector, $hash, $customerId, $expires);
+        $stmt->execute();
+        $stmt->close();
+
+        if (!headers_sent()) {
+            setcookie(ask_admin_remember_cookie_name(), $selector . ':' . $validator, [
+                'expires' => $expires,
+                'path' => ask_cookie_path(),
+                'secure' => ASK_IS_HTTPS,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+    } catch (Throwable $e) {
+        error_log('AskPhotos admin remember issue failed: ' . $e->getMessage());
+    }
+}
+
+function ask_clear_admin_remember()
+{
+    $raw = (string) ($_COOKIE[ask_admin_remember_cookie_name()] ?? '');
+    if ($raw !== '' && strpos($raw, ':') !== false) {
+        [$selector] = explode(':', $raw, 2);
+        $selector = preg_replace('/[^a-f0-9]/i', '', $selector);
+        if ($selector !== '') {
+            try {
+                require_once __DIR__ . '/db_class.php';
+                $db = Database::connection();
+                $stmt = $db->prepare('DELETE FROM askphotos_admin_remember WHERE selector = ?');
+                if ($stmt) {
+                    $stmt->bind_param('s', $selector);
+                    $stmt->execute();
+                    $stmt->close();
+                }
+            } catch (Throwable $e) {
+                error_log('AskPhotos admin remember clear failed: ' . $e->getMessage());
+            }
+        }
+    }
+    if (!headers_sent()) {
+        setcookie(ask_admin_remember_cookie_name(), '', [
+            'expires' => time() - 3600,
+            'path' => ask_cookie_path(),
+            'secure' => ASK_IS_HTTPS,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+}
+
+/** If the PHP session was lost, rebuild admin login from the remember cookie. */
+function ask_try_restore_admin_remember()
+{
+    if (isset($_SESSION['customer_id'])) {
+        return;
+    }
+    $raw = (string) ($_COOKIE[ask_admin_remember_cookie_name()] ?? '');
+    if ($raw === '' || strpos($raw, ':') === false) {
+        return;
+    }
+    [$selector, $validator] = explode(':', $raw, 2);
+    $selector = preg_replace('/[^a-f0-9]/i', '', $selector);
+    $validator = preg_replace('/[^a-f0-9]/i', '', $validator);
+    if ($selector === '' || $validator === '' || strlen($selector) !== 32 || strlen($validator) !== 64) {
+        ask_clear_admin_remember();
+        return;
+    }
+
+    try {
+        require_once __DIR__ . '/db_class.php';
+        require_once __DIR__ . '/../classes/CustomerClass.php';
+        $db = Database::connection();
+        $db->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_admin_remember (
+                selector CHAR(32) NOT NULL PRIMARY KEY,
+                token_hash CHAR(64) NOT NULL,
+                customer_id INT NOT NULL,
+                expires_at INT UNSIGNED NOT NULL,
+                KEY idx_admin_remember_customer (customer_id),
+                KEY idx_admin_remember_expires (expires_at)
+            ) ENGINE=InnoDB"
+        );
+        $stmt = $db->prepare(
+            'SELECT customer_id, token_hash, expires_at FROM askphotos_admin_remember WHERE selector = ? LIMIT 1'
+        );
+        if (!$stmt) {
+            return;
+        }
+        $stmt->bind_param('s', $selector);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row = $result ? $result->fetch_assoc() : null;
+        $stmt->close();
+        if (!$row || (int) $row['expires_at'] < time()) {
+            ask_clear_admin_remember();
+            return;
+        }
+        if (!hash_equals((string) $row['token_hash'], hash('sha256', $validator))) {
+            ask_clear_admin_remember();
+            return;
+        }
+        $customer = (new CustomerClass())->getById((int) $row['customer_id']);
+        if (!$customer || (int) ($customer['user_role'] ?? 0) !== ROLE_ADMIN) {
+            ask_clear_admin_remember();
+            return;
+        }
+
+        $_SESSION['customer_id'] = (int) $customer['customer_id'];
+        $_SESSION['customer_name'] = $customer['customer_name'];
+        $_SESSION['customer_email'] = $customer['customer_email'];
+        $_SESSION['user_role'] = ROLE_ADMIN;
+        $_SESSION['last_active'] = time();
+        /* Rotate the remember token so a stolen cookie is single-use after restore. */
+        ask_issue_admin_remember((int) $customer['customer_id']);
+    } catch (Throwable $e) {
+        error_log('AskPhotos admin remember restore failed: ' . $e->getMessage());
+    }
+}
+
+/* Rebuild admin session before idle/CSRF checks if the DB session row was lost. */
+ask_try_restore_admin_remember();
 
 /* Customers are signed out after 30 minutes without a request. Admin is never auto-signed-out. */
 if (isset($_SESSION['customer_id'])) {
@@ -340,6 +510,12 @@ function ask_sign_in(array $customer)
     if (!empty($customer['customer_country'])) {
         ask_set_currency_from_country($customer['customer_country']);
     }
+    if ((int) $customer['user_role'] === ROLE_ADMIN) {
+        ask_issue_admin_remember((int) $customer['customer_id']);
+    }
+    /* Flush now so a redirect cannot race a failed shutdown write. */
+    session_write_close();
+    session_start();
 }
 
 function ask_home_for_role()

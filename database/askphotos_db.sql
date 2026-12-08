@@ -47,6 +47,15 @@ CREATE TABLE IF NOT EXISTS askphotos_sessions (
     KEY idx_sessions_active (last_active)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS askphotos_admin_remember (
+    selector CHAR(32) NOT NULL PRIMARY KEY,
+    token_hash CHAR(64) NOT NULL,
+    customer_id INT NOT NULL,
+    expires_at INT UNSIGNED NOT NULL,
+    KEY idx_admin_remember_customer (customer_id),
+    KEY idx_admin_remember_expires (expires_at)
+) ENGINE=InnoDB;
+
 CREATE TABLE askphotos_prints (
     print_id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(150) NOT NULL,
