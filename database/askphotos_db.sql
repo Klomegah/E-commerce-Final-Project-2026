@@ -40,6 +40,13 @@ CREATE TABLE askphotos_login_attempts (
     INDEX (email, attempted_at)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS askphotos_sessions (
+    id VARCHAR(128) NOT NULL PRIMARY KEY,
+    data MEDIUMBLOB NOT NULL,
+    last_active INT UNSIGNED NOT NULL,
+    KEY idx_sessions_active (last_active)
+) ENGINE=InnoDB;
+
 CREATE TABLE askphotos_prints (
     print_id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(150) NOT NULL,

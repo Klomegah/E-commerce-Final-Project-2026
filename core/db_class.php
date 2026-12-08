@@ -12,6 +12,12 @@ class Database
 
     public function __construct()
     {
+        $this->conn = self::connection();
+    }
+
+    /** Shared mysqli handle (used by models and the DB session store). */
+    public static function connection(): mysqli
+    {
         if (self::$shared === null) {
             self::loadCredentials();
 
@@ -41,7 +47,7 @@ class Database
             self::$shared->set_charset('utf8mb4');
         }
 
-        $this->conn = self::$shared;
+        return self::$shared;
     }
 
     /** Runs a prepared statement and returns all rows. */

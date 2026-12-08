@@ -80,30 +80,13 @@ set_exception_handler(function ($e) {
 
 if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
     /*
-     * Keep these session files out of the shared PHP temp folder. Other local
-     * apps garbage-collect that folder after 24 minutes, which was signing
-     * the admin out. The web user cannot always write to sys_get_temp_dir(),
-     * so fall back to a subfolder of the configured session path.
+     * Sessions live in MySQL (askphotos_sessions). File sessions on Railway and
+     * similar hosts disappear on restart / cold start, which was signing the
+     * admin out even though admin is exempt from the idle timeout.
      */
-    $askSessionParents = [rtrim((string) sys_get_temp_dir(), '/\\')];
-    $askConfiguredSessions = (string) ini_get('session.save_path');
-    if (strpos($askConfiguredSessions, ';') !== false) {
-        $askConfiguredSessions = substr($askConfiguredSessions, (int) strrpos($askConfiguredSessions, ';') + 1);
-    }
-    $askSessionParents[] = rtrim($askConfiguredSessions, '/\\');
-    foreach (array_unique($askSessionParents) as $askSessionParent) {
-        if ($askSessionParent === '' || !is_dir($askSessionParent) || !is_writable($askSessionParent)) {
-            continue;
-        }
-        $askSessionDir = $askSessionParent . DIRECTORY_SEPARATOR . 'askphotos-sessions';
-        if (!is_dir($askSessionDir)) {
-            @mkdir($askSessionDir, 0700, true);
-        }
-        if (is_dir($askSessionDir) && is_writable($askSessionDir)) {
-            ini_set('session.save_path', $askSessionDir);
-            break;
-        }
-    }
+    require_once __DIR__ . '/session_handler.php';
+    AskSessionHandler::register();
+
     session_name('ASKPHOTOSSESSID');
     ini_set('session.gc_maxlifetime', (string) ASK_ADMIN_SESSION_TTL);
     ini_set('session.cookie_lifetime', (string) ASK_ADMIN_SESSION_TTL);
@@ -121,27 +104,38 @@ if (session_status() === PHP_SESSION_NONE && !defined('ASK_NO_SESSION')) {
 require_once __DIR__ . '/security.php';
 ask_security_headers();
 
-/* Customers are signed out after 30 minutes without a request. Admin is not. */
+/**
+ * Clear a signed-in session back to a guest, keeping cart/currency.
+ * Admin auto-sign-out paths must not call this — only logout.php signs admin out.
+ */
+function ask_reset_to_guest_session($errorMessage = '')
+{
+    $guestCart = $_SESSION['guest_cart'] ?? null;
+    $guestCurrency = $_SESSION['currency'] ?? null;
+    $guestCountry = $_SESSION['display_country'] ?? null;
+    $_SESSION = [];
+    session_regenerate_id(true);
+    if ($guestCart !== null) {
+        $_SESSION['guest_cart'] = $guestCart;
+    }
+    if ($guestCurrency !== null) {
+        $_SESSION['currency'] = $guestCurrency;
+    }
+    if ($guestCountry !== null) {
+        $_SESSION['display_country'] = $guestCountry;
+    }
+    if ($errorMessage !== '') {
+        $_SESSION['error'] = $errorMessage;
+    }
+}
+
+/* Customers are signed out after 30 minutes without a request. Admin is never auto-signed-out. */
 if (isset($_SESSION['customer_id'])) {
     $isAdminSession = isset($_SESSION['user_role']) && (int) $_SESSION['user_role'] === ROLE_ADMIN;
     $lastActive = (int) ($_SESSION['last_active'] ?? time());
 
     if (!$isAdminSession && (time() - $lastActive) > ASK_IDLE_TIMEOUT) {
-        $guestCart = $_SESSION['guest_cart'] ?? null;
-        $guestCurrency = $_SESSION['currency'] ?? null;
-        $guestCountry = $_SESSION['display_country'] ?? null;
-        $_SESSION = [];
-        session_regenerate_id(true);
-        if ($guestCart !== null) {
-            $_SESSION['guest_cart'] = $guestCart;
-        }
-        if ($guestCurrency !== null) {
-            $_SESSION['currency'] = $guestCurrency;
-        }
-        if ($guestCountry !== null) {
-            $_SESSION['display_country'] = $guestCountry;
-        }
-        $_SESSION['error'] = 'You were signed out after 30 minutes without activity. Please sign in again.';
+        ask_reset_to_guest_session('You were signed out after 30 minutes without activity. Please sign in again.');
     } else {
         $_SESSION['last_active'] = time();
     }
@@ -208,9 +202,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !defined('ASK_SKIP_CSRF'
     }
 
     $sentToken = (string) ($_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    $sessionToken = (string) ($_SESSION['csrf_token'] ?? '');
 
-    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $sentToken)) {
-        $message = 'Your session expired. Please try again.';
+    if ($sessionToken === '' || $sentToken === '' || !hash_equals($sessionToken, $sentToken)) {
+        $stillSignedIn = isset($_SESSION['customer_id']);
+        $isAdminSession = isset($_SESSION['user_role']) && (int) $_SESSION['user_role'] === ROLE_ADMIN;
+        /* Admin stays signed in; stale forms just need a fresh page/token. */
+        if ($stillSignedIn) {
+            unset($_SESSION['csrf_token']);
+            ask_csrf_token();
+            $message = $isAdminSession
+                ? 'Please try saving again.'
+                : 'Please try that again.';
+        } else {
+            $message = 'Please sign in again.';
+        }
         if (ask_is_ajax()) {
             ask_json(['ok' => false, 'message' => $message], 419);
         }
@@ -271,26 +277,18 @@ if (!is_file($smtpConfig)) {
 require_once $smtpConfig;
 require_once __DIR__ . '/mailer.php';
 
-/* A signed-in account that no longer exists (deleted, or the database was reinstalled) is signed out. */
+/* A signed-in customer that no longer exists is signed out. Admin is kept signed in. */
 if (isset($_SESSION['customer_id'])) {
     require_once __DIR__ . '/../classes/CustomerClass.php';
+    $isAdminSession = isset($_SESSION['user_role']) && (int) $_SESSION['user_role'] === ROLE_ADMIN;
     $sessionCustomer = (new CustomerClass())->getById((int) $_SESSION['customer_id']);
-    if (!$sessionCustomer || (int) $sessionCustomer['user_role'] !== (int) ($_SESSION['user_role'] ?? 0)) {
-        $guestCart = $_SESSION['guest_cart'] ?? null;
-        $guestCurrency = $_SESSION['currency'] ?? null;
-        $guestCountry = $_SESSION['display_country'] ?? null;
-        $_SESSION = [];
-        session_regenerate_id(true);
-        if ($guestCart !== null) {
-            $_SESSION['guest_cart'] = $guestCart;
+    if (!$sessionCustomer) {
+        if (!$isAdminSession) {
+            ask_reset_to_guest_session('Please sign in again.');
         }
-        if ($guestCurrency !== null) {
-            $_SESSION['currency'] = $guestCurrency;
-        }
-        if ($guestCountry !== null) {
-            $_SESSION['display_country'] = $guestCountry;
-        }
-        $_SESSION['error'] = 'Please sign in again.';
+    } elseif ((int) $sessionCustomer['user_role'] !== (int) ($_SESSION['user_role'] ?? 0)) {
+        /* Role mismatch is a real security issue — clear everyone, including admin. */
+        ask_reset_to_guest_session('Please sign in again.');
     } elseif (!empty($sessionCustomer['customer_country'])
         && (int) ($sessionCustomer['user_role'] ?? 0) === ROLE_CUSTOMER) {
         /* Keep shop currency aligned with the account country. */

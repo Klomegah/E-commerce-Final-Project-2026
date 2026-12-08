@@ -24,9 +24,8 @@ foreach (ask_credit_entries($footSettings['social_extra'] ?? '') as $extra) {
         <a class="logo" href="<?= BASE_URL ?>index.php">Ask<span>Photos</span></a>
         <nav class="footer-links" aria-label="Footer">
             <a href="<?= BASE_URL ?>views/shop.php">Prints</a>
-            <a href="<?= BASE_URL ?>views/presets.php">Presets</a>
-            <a href="<?= BASE_URL ?>views/portfolio.php">Images</a>
             <a href="<?= BASE_URL ?>views/services.php">Services</a>
+            <a href="<?= BASE_URL ?>views/portfolio.php">Images</a>
             <a href="<?= BASE_URL ?>views/about.php">About</a>
             <?php if (is_admin()): ?>
                 <a href="<?= BASE_URL ?>views/admin/index.php">Admin</a>

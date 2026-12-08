@@ -2446,9 +2446,18 @@
 
     /* ---------- Country → currency picker ---------- */
     document.querySelectorAll('[data-currency-form]').forEach(function (form) {
-        var select = form.querySelector('[data-currency-country]');
-        if (!select) return;
-        select.addEventListener('change', function () {
+        var trigger = form.querySelector('[data-currency-trigger]');
+        var menu = form.querySelector('[data-currency-menu]');
+        var countryInput = form.querySelector('[data-currency-country]');
+        if (!trigger || !menu || !countryInput) return;
+
+        var setOpen = function (open) {
+            menu.hidden = !open;
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        var submitCountry = function (country) {
+            countryInput.value = country;
             var data = new FormData(form);
             if (!data.has('csrf_token')) data.append('csrf_token', csrf);
             fetch(form.action, {
@@ -2465,6 +2474,34 @@
             }).catch(function () {
                 form.submit();
             });
+        };
+
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(menu.hidden);
+        });
+
+        menu.querySelectorAll('[data-currency-option]').forEach(function (option) {
+            option.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var country = option.getAttribute('data-country') || '';
+                if (!country || country === countryInput.value) {
+                    setOpen(false);
+                    return;
+                }
+                setOpen(false);
+                submitCountry(country);
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!form.contains(e.target)) setOpen(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setOpen(false);
         });
     });
 

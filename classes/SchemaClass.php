@@ -127,6 +127,14 @@ class SchemaClass extends Database
             ) ENGINE=InnoDB"
         );
         $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_sessions (
+                id VARCHAR(128) NOT NULL PRIMARY KEY,
+                data MEDIUMBLOB NOT NULL,
+                last_active INT UNSIGNED NOT NULL,
+                KEY idx_sessions_active (last_active)
+            ) ENGINE=InnoDB"
+        );
+        $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_service_hours (
                 hour_id INT AUTO_INCREMENT PRIMARY KEY,
                 service_id INT NOT NULL DEFAULT 0,

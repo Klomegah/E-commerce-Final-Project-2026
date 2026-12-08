@@ -47,15 +47,48 @@ $navActive = $navActive ?? '';
             <?php if (is_admin()): ?>
                 <a class="nav-link" href="<?= BASE_URL ?>views/admin/index.php">Admin</a>
             <?php else: ?>
+                <?php
+                $activeCountry = ask_active_country();
+                $activeCurrency = ask_currency_meta()['code'];
+                $countryLabel = $activeCountry === 'Other' ? 'Intl' : $activeCountry;
+                ?>
                 <form class="currency-picker" action="<?= BASE_URL ?>actions/currency_action.php" method="post" data-currency-form>
                     <?= ask_csrf_field() ?>
-                    <label class="visually-hidden" for="ask-currency-country">Country for prices</label>
-                    <select id="ask-currency-country" name="country" data-currency-country aria-label="Country for prices">
+                    <input type="hidden" name="country" value="<?= e($activeCountry) ?>" data-currency-country>
+                    <button
+                        type="button"
+                        class="currency-trigger"
+                        data-currency-trigger
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-controls="ask-currency-menu"
+                        title="Prices for <?= e($activeCountry) ?> (<?= e($activeCurrency) ?>)"
+                    >
+                        <span class="currency-trigger-code"><?= e($activeCurrency) ?></span>
+                        <span class="currency-trigger-place"><?= e($countryLabel) ?></span>
+                        <svg class="currency-trigger-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 7l3-3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                    </button>
+                    <div class="currency-menu" id="ask-currency-menu" data-currency-menu hidden role="listbox" aria-label="Country for prices">
                         <?php foreach (ask_countries() as $c): ?>
-                            <option value="<?= e($c) ?>" <?= ask_active_country() === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+                            <?php
+                            $code = ask_currency_for_country($c);
+                            $isActive = $activeCountry === $c;
+                            $rowLabel = $c === 'Other' ? 'International' : $c;
+                            ?>
+                            <button
+                                type="button"
+                                class="currency-option<?= $isActive ? ' is-active' : '' ?>"
+                                role="option"
+                                aria-selected="<?= $isActive ? 'true' : 'false' ?>"
+                                data-currency-option
+                                data-country="<?= e($c) ?>"
+                                data-currency="<?= e($code) ?>"
+                            >
+                                <span class="currency-option-place"><?= e($rowLabel) ?></span>
+                                <span class="currency-option-code"><?= e($code) ?></span>
+                            </button>
                         <?php endforeach; ?>
-                    </select>
-                    <span class="currency-code" aria-hidden="true"><?= e(ask_currency_meta()['code']) ?></span>
+                    </div>
                 </form>
                 <a href="<?= BASE_URL ?><?= is_logged_in() ? 'views/account.php' : 'views/login.php' ?>" aria-label="<?= is_logged_in() ? 'My account' : 'Sign in' ?>" class="icon-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
