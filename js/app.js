@@ -2505,16 +2505,20 @@
         });
     });
 
-    /* ---------- Landing home: full-bleed crossfade ---------- */
+    /* ---------- Landing home: full-bleed crossfade + soft header/parallax ---------- */
     (function () {
         var root = document.querySelector('[data-landing]');
         if (!root) return;
 
         var slides = root.querySelectorAll('.landing-slide');
+        var stage = root.querySelector('.landing-stage');
+        var keep = root.querySelector('.home-scroll');
+        var header = document.querySelector('.site-header');
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var timer = null;
         var i = 0;
         var INTERVAL = 3200;
+        var ticking = false;
 
         var advance = function () {
             if (slides.length < 2) return;
@@ -2531,10 +2535,90 @@
             window.clearInterval(timer);
             timer = null;
         };
+
+        var syncChrome = function () {
+            var heroBottom = root.getBoundingClientRect().bottom;
+            var solid = heroBottom <= 72;
+            if (header) header.classList.toggle('is-solid', solid);
+            if (keep) {
+                var fade = Math.max(0, Math.min(1, 1 - (window.scrollY / Math.max(180, window.innerHeight * 0.35))));
+                keep.style.opacity = String(fade);
+                keep.style.pointerEvents = fade < 0.12 ? 'none' : '';
+            }
+            if (stage && !reduce) {
+                var shift = Math.min(12, Math.max(0, window.scrollY * 0.08));
+                stage.style.transform = shift ? 'translate3d(0, ' + shift + '%, 0)' : '';
+            }
+            ticking = false;
+        };
+        var onScroll = function () {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(syncChrome);
+        };
+
         start();
+        syncChrome();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) stop();
             else start();
+        });
+    })();
+
+    /* ---------- Header Work / Shop menus (click to open, no parent navigation) ---------- */
+    (function () {
+        var items = Array.prototype.slice.call(document.querySelectorAll('[data-nav-item]'));
+        if (!items.length) return;
+
+        var closeAll = function (except) {
+            items.forEach(function (item) {
+                if (except && item === except) return;
+                var trigger = item.querySelector('[data-nav-trigger]');
+                var panel = item.querySelector('[data-nav-panel]');
+                if (!trigger || !panel) return;
+                panel.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+            });
+        };
+
+        items.forEach(function (item) {
+            var trigger = item.querySelector('[data-nav-trigger]');
+            var panel = item.querySelector('[data-nav-panel]');
+            if (!trigger || !panel) return;
+
+            trigger.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var open = panel.hidden;
+                closeAll();
+                if (open) {
+                    panel.hidden = false;
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+
+            item.addEventListener('mouseenter', function () {
+                if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                    closeAll(item);
+                    panel.hidden = false;
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+            item.addEventListener('mouseleave', function () {
+                if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                    panel.hidden = true;
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('[data-nav-item]')) closeAll();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeAll();
         });
     })();
 

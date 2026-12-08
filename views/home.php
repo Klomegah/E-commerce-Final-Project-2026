@@ -95,12 +95,15 @@ require __DIR__ . '/layout/header.php';
     <?php
     $trustOnPhoto = true;
     $homeWork = '<a class="home-hero-cue" href="' . e($imagesHref) . '">See more of my work</a>';
-    $homeScroll = '<a class="home-scroll" href="#home-next" aria-label="Scroll"><span class="home-scroll-mark" aria-hidden="true">↓</span></a>';
     require __DIR__ . '/partials/trusted_band.php';
     if (!$trustedLogos) {
-        echo '<div class="home-hero-foot"><div class="wrap trust-band-bar"><span></span>' . $homeWork . $homeScroll . '</div></div>';
+        echo '<div class="home-hero-foot"><div class="wrap trust-band-bar"><span></span>' . $homeWork . '</div></div>';
     }
     ?>
+    <a class="home-scroll" href="#home-next">
+        <span class="home-scroll-label">Keep scrolling</span>
+        <svg class="home-scroll-mark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+    </a>
 </section>
 
 <?php if ($aboutLead !== ''): ?>

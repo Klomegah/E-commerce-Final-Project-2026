@@ -9,15 +9,27 @@ $renderDrop = function (array $links) use ($askNavCurrent) {
 };
 ?>
 <nav class="site-nav" aria-label="Main">
-    <div class="nav-item<?= $askGroupCurrent($askWork) ? ' is-here' : '' ?>">
-        <a class="nav-link" href="<?= e($askWork[0]['href']) ?>">Work</a>
-        <div class="nav-panel" role="group" aria-label="Work">
+    <div class="nav-item<?= $askGroupCurrent($askWork) ? ' is-here' : '' ?>" data-nav-item>
+        <button
+            type="button"
+            class="nav-link"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-controls="ask-nav-work"
+        >Work</button>
+        <div class="nav-panel" id="ask-nav-work" data-nav-panel hidden role="group" aria-label="Work">
             <?php $renderDrop($askWork); ?>
         </div>
     </div>
-    <div class="nav-item<?= $askGroupCurrent($askShop) ? ' is-here' : '' ?>">
-        <a class="nav-link" href="<?= e($askShop[0]['href']) ?>">Shop</a>
-        <div class="nav-panel" role="group" aria-label="Shop">
+    <div class="nav-item<?= $askGroupCurrent($askShop) ? ' is-here' : '' ?>" data-nav-item>
+        <button
+            type="button"
+            class="nav-link"
+            data-nav-trigger
+            aria-expanded="false"
+            aria-controls="ask-nav-shop"
+        >Shop</button>
+        <div class="nav-panel" id="ask-nav-shop" data-nav-panel hidden role="group" aria-label="Shop">
             <?php $renderDrop($askShop); ?>
         </div>
     </div>

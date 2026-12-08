@@ -50,7 +50,8 @@ $navActive = $navActive ?? '';
                 <?php
                 $activeCountry = ask_active_country();
                 $activeCurrency = ask_currency_meta()['code'];
-                $countryLabel = $activeCountry === 'Other' ? 'Intl' : $activeCountry;
+                $activeIso = ask_country_iso($activeCountry);
+                $triggerPlace = $activeCountry === 'Other' ? 'INT' : $activeIso;
                 ?>
                 <form class="currency-picker" action="<?= BASE_URL ?>actions/currency_action.php" method="post" data-currency-form>
                     <?= ask_csrf_field() ?>
@@ -64,16 +65,19 @@ $navActive = $navActive ?? '';
                         aria-controls="ask-currency-menu"
                         title="Prices for <?= e($activeCountry) ?> (<?= e($activeCurrency) ?>)"
                     >
+                        <span class="currency-trigger-flag" aria-hidden="true"><?= e(ask_country_flag($activeCountry)) ?></span>
+                        <span class="currency-trigger-place"><?= e($triggerPlace) ?></span>
+                        <span class="currency-trigger-sep" aria-hidden="true">/</span>
                         <span class="currency-trigger-code"><?= e($activeCurrency) ?></span>
-                        <span class="currency-trigger-place"><?= e($countryLabel) ?></span>
                         <svg class="currency-trigger-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 7l3-3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
                     </button>
-                    <div class="currency-menu" id="ask-currency-menu" data-currency-menu hidden role="listbox" aria-label="Country for prices">
+                    <div class="currency-menu" id="ask-currency-menu" data-currency-menu hidden role="listbox" aria-label="Currency for prices">
+                        <p class="currency-menu-label">Shop currency</p>
                         <?php foreach (ask_countries() as $c): ?>
                             <?php
                             $code = ask_currency_for_country($c);
                             $isActive = $activeCountry === $c;
-                            $rowLabel = $c === 'Other' ? 'International' : $c;
+                            $rowName = $c === 'Other' ? 'International' : $c;
                             ?>
                             <button
                                 type="button"
@@ -84,8 +88,10 @@ $navActive = $navActive ?? '';
                                 data-country="<?= e($c) ?>"
                                 data-currency="<?= e($code) ?>"
                             >
-                                <span class="currency-option-place"><?= e($rowLabel) ?></span>
+                                <span class="currency-option-flag" aria-hidden="true"><?= e(ask_country_flag($c)) ?></span>
                                 <span class="currency-option-code"><?= e($code) ?></span>
+                                <span class="currency-option-place"><?= e($rowName) ?></span>
+                                <span class="currency-option-symbol"><?= e(ask_currency_glyph($code)) ?></span>
                             </button>
                         <?php endforeach; ?>
                     </div>

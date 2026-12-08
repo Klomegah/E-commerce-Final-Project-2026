@@ -131,6 +131,85 @@ function ask_active_country()
     return 'Ghana';
 }
 
+/** ISO 3166-1 alpha-2 for shop countries (flags + compact trigger). */
+function ask_country_iso($country = null)
+{
+    $country = trim((string) ($country ?: ask_active_country()));
+    $map = [
+        'Ghana' => 'GH',
+        'Nigeria' => 'NG',
+        'Togo' => 'TG',
+        'Kenya' => 'KE',
+        'South Africa' => 'ZA',
+        'United Kingdom' => 'GB',
+        'United States' => 'US',
+        'Canada' => 'CA',
+        'Germany' => 'DE',
+        'France' => 'FR',
+        'Netherlands' => 'NL',
+        'Belgium' => 'BE',
+        'Italy' => 'IT',
+        'Spain' => 'ES',
+        'Portugal' => 'PT',
+        'Ireland' => 'IE',
+        'Australia' => 'AU',
+        'New Zealand' => 'NZ',
+        'India' => 'IN',
+        'United Arab Emirates' => 'AE',
+        'Brazil' => 'BR',
+        'Mexico' => 'MX',
+        'Other' => 'XX',
+    ];
+    return $map[$country] ?? 'XX';
+}
+
+/** Regional-indicator flag emoji from a country name (Other → 🌐). */
+function ask_country_flag($country = null)
+{
+    $iso = ask_country_iso($country);
+    if ($iso === 'XX') {
+        return '🌐';
+    }
+    $chars = preg_split('//u', strtoupper($iso), -1, PREG_SPLIT_NO_EMPTY);
+    if (!$chars || count($chars) !== 2) {
+        return '🌐';
+    }
+    $out = '';
+    foreach ($chars as $ch) {
+        $ord = ord($ch);
+        if ($ord < 65 || $ord > 90) {
+            return '🌐';
+        }
+        $out .= mb_chr(0x1F1E6 + ($ord - 65), 'UTF-8');
+    }
+    return $out;
+}
+
+/** Compact currency glyph for menus (₵ instead of GH₵ when possible). */
+function ask_currency_glyph($code = null)
+{
+    $meta = ask_currency_meta($code);
+    $symbol = (string) $meta['symbol'];
+    $map = [
+        'GHS' => '₵',
+        'NGN' => '₦',
+        'USD' => '$',
+        'CAD' => 'C$',
+        'AUD' => 'A$',
+        'NZD' => 'NZ$',
+        'GBP' => '£',
+        'EUR' => '€',
+        'KES' => 'KSh',
+        'ZAR' => 'R',
+        'INR' => '₹',
+        'AED' => 'AED',
+        'BRL' => 'R$',
+        'MXN' => 'MX$',
+        'XOF' => 'CFA',
+    ];
+    return $map[$meta['code']] ?? $symbol;
+}
+
 /** Sets session currency from a country (signup, profile, guest picker, checkout). */
 function ask_set_currency_from_country($country)
 {

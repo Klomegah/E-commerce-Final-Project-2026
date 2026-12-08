@@ -7,7 +7,6 @@ class SchemaClass extends Database
 {
     public function ensureAll()
     {
-        $this->dropCategories();
         $this->addColumn('askphotos_customers', 'customer_country', "VARCHAR(80) DEFAULT NULL");
         $this->addColumn('askphotos_customers', 'marketing_opt_in', 'TINYINT(1) NOT NULL DEFAULT 0');
         $this->addColumn('askphotos_customers', 'google_id', 'VARCHAR(64) DEFAULT NULL');
@@ -144,7 +143,6 @@ class SchemaClass extends Database
                 KEY idx_admin_remember_expires (expires_at)
             ) ENGINE=InnoDB"
         );
-        
         $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_service_hours (
                 hour_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -164,106 +162,6 @@ class SchemaClass extends Database
                 UNIQUE KEY uq_block (service_id, block_date)
             ) ENGINE=InnoDB"
         );
-        $this->retireUnused();
-    }
-
-    /** Removes the old category list (also called collections) from an existing database. */
-    public function dropCategories()
-    {
-        static $done = false;
-        if ($done) {
-            return;
-        }
-        $done = true;
-
-        foreach (['askphotos_prints', 'askphotos_portfolio'] as $table) {
-            foreach (['collection_id', 'category_id'] as $column) {
-                $this->dropForeignKeys($table, $column);
-                $this->dropColumn($table, $column);
-            }
-        }
-        $this->conn->query('DROP TABLE IF EXISTS askphotos_collections');
-        $this->conn->query('DROP TABLE IF EXISTS askphotos_categories');
-    }
-
-    private function dropForeignKeys($table, $column)
-    {
-        if (!$this->tableExists($table)) {
-            return;
-        }
-        $rows = $this->fetchAll(
-            "SELECT CONSTRAINT_NAME AS name FROM information_schema.KEY_COLUMN_USAGE
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?
-               AND REFERENCED_TABLE_NAME IS NOT NULL",
-            'ss',
-            [$table, $column]
-        );
-        foreach ($rows as $row) {
-            $name = $row['name'];
-            $this->conn->query("ALTER TABLE `$table` DROP FOREIGN KEY `$name`");
-        }
-    }
-
-    private function tableExists($table)
-    {
-        $exists = $this->fetchOne(
-            "SELECT COUNT(*) AS n FROM information_schema.TABLES
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
-            's',
-            [$table]
-        );
-        return $exists && (int) $exists['n'] > 0;
-    }
-
-    /** Drops the old zone-fee shipping model and other columns the app no longer writes. */
-    private function retireUnused()
-    {
-        if ($this->columnExists('askphotos_orders', 'area_name')) {
-            $this->conn->query(
-                "UPDATE askphotos_orders
-                 SET ship_city = area_name
-                 WHERE (ship_city IS NULL OR ship_city = '')
-                   AND area_name IS NOT NULL AND area_name <> ''"
-            );
-        }
-        foreach (['area_id', 'area_name', 'delivery_fee', 'carrier', 'tracking_number', 'admin_notes'] as $column) {
-            $this->dropColumn('askphotos_orders', $column);
-        }
-        $this->dropColumn('askphotos_customers', 'customer_location');
-        $this->dropColumn('askphotos_print_variants', 'frame_price');
-        $this->conn->query('DROP TABLE IF EXISTS askphotos_delivery_areas');
-        $this->retireSoftcopy();
-    }
-
-    /** Softcopy digital downloads are fully removed from the product and schema. */
-    private function retireSoftcopy()
-    {
-        if ($this->tableExists('askphotos_print_variants')) {
-            if ($this->tableExists('askphotos_cart')) {
-                $this->conn->query(
-                    "DELETE c FROM askphotos_cart c
-                     INNER JOIN askphotos_print_variants v ON v.variant_id = c.variant_id
-                     WHERE v.medium = 'softcopy'"
-                );
-            }
-            if ($this->tableExists('askphotos_order_items') && $this->columnExists('askphotos_order_items', 'is_softcopy')) {
-                $this->conn->query('DELETE FROM askphotos_order_items WHERE is_softcopy = 1');
-            }
-            $this->conn->query("DELETE FROM askphotos_print_variants WHERE medium = 'softcopy'");
-            $this->conn->query(
-                "ALTER TABLE askphotos_print_variants
-                 MODIFY medium VARCHAR(40) NOT NULL DEFAULT 'luster'"
-            );
-        }
-        if ($this->tableExists('askphotos_print_mediums')) {
-            $this->conn->query("DELETE FROM askphotos_print_mediums WHERE medium_key = 'softcopy'");
-        }
-        foreach (['softcopy_file', 'softcopy_original'] as $column) {
-            $this->dropColumn('askphotos_prints', $column);
-        }
-        foreach (['is_softcopy', 'download_token', 'download_count', 'softcopy_file'] as $column) {
-            $this->dropColumn('askphotos_order_items', $column);
-        }
     }
 
     private function columnExists($table, $column)
@@ -275,13 +173,6 @@ class SchemaClass extends Database
             [$table, $column]
         );
         return $exists && (int) $exists['n'] > 0;
-    }
-
-    private function dropColumn($table, $column)
-    {
-        if ($this->columnExists($table, $column)) {
-            $this->conn->query("ALTER TABLE `$table` DROP COLUMN `$column`");
-        }
     }
 
     private function addColumn($table, $column, $definition)
