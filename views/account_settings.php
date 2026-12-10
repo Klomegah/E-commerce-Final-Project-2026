@@ -7,8 +7,6 @@ $me = (new CustomerController())->getById(get_customer_id());
 if (!$me) {
     ask_not_found();
 }
-$marketingOn = !empty($me['marketing_opt_in']);
-
 $pageTitle = 'Account settings';
 $breadcrumbs = [
     ['label' => 'Home', 'url' => BASE_URL . 'index.php'],
@@ -40,10 +38,22 @@ require __DIR__ . '/layout/header.php';
                         <option value="<?= e($c) ?>" <?= ask_old('country', $me['customer_country'] ?? '') === $c ? 'selected' : '' ?>><?= e($c) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <span class="hint">Shop prices follow your country — currently <?= e(ask_currency_meta()['label']) ?> (<?= e(ask_currency_meta()['code']) ?>).</span>
             </label>
         </div>
         <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
+    </form>
+</section>
+
+<section class="wrap section-tight">
+    <h2 class="h3">Email updates</h2>
+    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form>
+        <?= ask_csrf_field() ?>
+        <input type="hidden" name="op" value="marketing">
+        <label class="check">
+            <input type="checkbox" name="marketing_opt_in" value="1" <?= !empty($me['marketing_opt_in']) ? 'checked' : '' ?>>
+            Email me about new prints and occasional offers
+        </label>
+        <div class="form-actions"><button class="btn btn-outline" type="submit">Save preference</button></div>
     </form>
 </section>
 
@@ -59,19 +69,6 @@ require __DIR__ . '/layout/header.php';
         </label>
         <label>Confirm new password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
         <div class="form-actions"><button class="btn btn-outline" type="submit">Update password</button></div>
-    </form>
-</section>
-
-<section class="wrap section-tight">
-    <h2 class="h3">Email updates</h2>
-    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form>
-        <?= ask_csrf_field() ?>
-        <input type="hidden" name="op" value="marketing">
-        <label class="check">
-            <input type="checkbox" name="marketing_opt_in" value="1" <?= $marketingOn ? 'checked' : '' ?>>
-            Send me new prints, webinars, and occasional offers
-        </label>
-        <div class="form-actions"><button class="btn btn-outline" type="submit">Save preference</button></div>
     </form>
 </section>
 

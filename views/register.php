@@ -18,7 +18,7 @@ require __DIR__ . '/layout/header.php';
         <label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name" value="<?= e(ask_old('name')) ?>"></label>
         <label>Email<input type="email" name="email" required maxlength="150" autocomplete="email" value="<?= e(ask_old('email')) ?>"></label>
         <div class="form-2">
-            <label>Phone<input type="tel" name="phone" required placeholder="024 123 4567" autocomplete="tel" value="<?= e(ask_old('phone')) ?>"></label>
+            <label>Phone<input type="tel" name="phone" required autocomplete="tel" value="<?= e(ask_old('phone')) ?>"></label>
             <label>Country
                 <select name="country" required autocomplete="country-name">
                     <option value="">Select country</option>
@@ -26,7 +26,6 @@ require __DIR__ . '/layout/header.php';
                         <option value="<?= e($c) ?>" <?= ask_old('country') === $c ? 'selected' : '' ?>><?= e($c) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <span class="hint">Shop prices convert to your country’s currency (naira, pounds, euros, CFA, and so on).</span>
             </label>
         </div>
         <label>Password
@@ -41,7 +40,7 @@ require __DIR__ . '/layout/header.php';
         </label>
         <label class="check">
             <input type="checkbox" name="marketing_opt_in" value="1" <?= ask_old('marketing_opt_in') ? 'checked' : '' ?>>
-            Email me about new prints, webinars, and occasional offers
+            Email me about new prints and occasional offers
         </label>
         <button class="btn btn-primary btn-block" type="submit">Create account</button>
         <?php require __DIR__ . '/partials/google_auth_button.php'; ?>

@@ -19,6 +19,13 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 [$customer, $error] = (new CustomerController())->login($email, $password);
 if (!$customer) {
+    if ($error === 'Activate your account first. Check your email for the link.') {
+        ask_form_error(
+            'Activate your account first. Check your email, or send a new link below.',
+            [],
+            BASE_URL . 'views/resend_activation.php'
+        );
+    }
     ask_form_error($error);
 }
 

@@ -105,8 +105,8 @@ class CustomerController
         } elseif ($this->customers->getByEmail($d['email'])) {
             $errors['email'] = 'An account with this email already exists. Try signing in.';
         }
-        if (!preg_match('/^\+?[0-9 ]{9,16}$/', $d['phone'])) {
-            $errors['phone'] = 'Please enter a phone number, e.g. 024 123 4567.';
+        if (!preg_match('/^\+?[0-9 ()-]{7,20}$/', $d['phone'])) {
+            $errors['phone'] = 'Please enter a phone number.';
         }
         if (empty($d['country']) || !in_array($d['country'], ask_countries(), true)) {
             $errors['country'] = 'Please select your country.';
@@ -125,14 +125,13 @@ class CustomerController
         if ($errors) {
             return [0, $errors];
         }
-        $optIn = !empty($d['marketing_opt_in']);
         $id = $this->customers->create(
             $d['name'],
             $d['email'],
             $d['password'],
             $d['phone'],
             $d['country'],
-            $optIn,
+            !empty($d['marketing_opt_in']),
             null,
             false
         );
@@ -208,8 +207,8 @@ class CustomerController
         if (!preg_match("/^[\p{L}][\p{L} .'-]{1,99}$/u", $d['name'] ?? '')) {
             $errors['name'] = 'Please enter your name using letters only.';
         }
-        if (!preg_match('/^\+?[0-9 ]{9,16}$/', $d['phone'] ?? '')) {
-            $errors['phone'] = 'Please enter a phone number, e.g. 024 123 4567.';
+        if (!preg_match('/^\+?[0-9 ()-]{7,20}$/', $d['phone'] ?? '')) {
+            $errors['phone'] = 'Please enter a phone number.';
         }
         if (empty($d['country']) || !in_array($d['country'], ask_countries(), true)) {
             $errors['country'] = 'Please select your country.';

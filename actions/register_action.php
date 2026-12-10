@@ -22,8 +22,13 @@ if (!$id) {
     ask_form_error('', $errors);
 }
 
-// Stay signed out until the activation link is opened, then the person signs in.
-ask_form_success(
-    BASE_URL . 'views/login.php',
-    'Account created. Check your email for the activation link, then come back here to sign in.'
-);
+// Stay signed out until activation. Land on the activate page (resend lives there, not on login).
+$email = trim($_POST['email'] ?? '');
+$redirectUrl = BASE_URL . 'views/resend_activation.php';
+$message = 'Account created. Check your email for the activation link.';
+$_SESSION['success'] = $message;
+$_SESSION['old_input'] = ['email' => $email];
+if (ask_is_ajax()) {
+    ask_json(['ok' => true, 'redirect' => $redirectUrl, 'message' => $message]);
+}
+redirect($redirectUrl);

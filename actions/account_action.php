@@ -48,8 +48,8 @@ if ($op === 'marketing') {
     $optIn = !empty($_POST['marketing_opt_in']);
     $controller->setMarketingOptIn($cid, $optIn);
     ask_form_success($back, $optIn
-        ? 'You are on the list for new work, webinars, and offers.'
-        : 'You will no longer get marketing emails.');
+        ? 'You will get emails about new prints and offers.'
+        : 'Marketing emails turned off.');
 }
 
 if ($op === 'delete') {

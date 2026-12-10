@@ -16,7 +16,11 @@ if (!$ok) {
     ask_form_error($err, ['email' => $err]);
 }
 
-ask_form_success(
-    BASE_URL . 'views/login.php',
-    'If that email needs activating, a new link is on its way. Check your inbox (and spam), then sign in here.'
-);
+$redirectUrl = BASE_URL . 'views/resend_activation.php';
+$message = 'Check your inbox for the activation link (and spam). Then sign in.';
+$_SESSION['success'] = $message;
+$_SESSION['old_input'] = ['email' => $email];
+if (ask_is_ajax()) {
+    ask_json(['ok' => true, 'redirect' => $redirectUrl, 'message' => $message]);
+}
+redirect($redirectUrl);

@@ -32,7 +32,6 @@ require __DIR__ . '/layout/header.php';
         <button class="btn btn-primary btn-block" type="submit">Sign in</button>
         <?php require __DIR__ . '/partials/google_auth_button.php'; ?>
         <p class="hint">Don't have an account? <a class="text-link" href="<?= BASE_URL ?>views/register.php">Create an account</a></p>
-        <p class="hint">Need the activation email again? <a class="text-link" href="<?= BASE_URL ?>views/resend_activation.php">Resend activation</a></p>
     </form>
 </section>
 <?php require __DIR__ . '/layout/footer.php'; ?>

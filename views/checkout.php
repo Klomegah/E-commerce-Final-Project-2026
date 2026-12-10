@@ -36,7 +36,7 @@ require __DIR__ . '/layout/header.php';
             <label>Full name<input name="name" required value="<?= e(ask_old('name', $me['customer_name'] ?? '')) ?>"></label>
             <div class="form-2">
                 <label>Email<input type="email" name="email" required value="<?= e(ask_old('email', $me['customer_email'] ?? '')) ?>"></label>
-                <label>Phone<input type="tel" name="phone" required placeholder="024 123 4567" value="<?= e(ask_old('phone', $me['customer_phone'] ?? '')) ?>"></label>
+                <label>Phone<input type="tel" name="phone" required value="<?= e(ask_old('phone', $me['customer_phone'] ?? '')) ?>"></label>
             </div>
             <label>Country
                     <select name="country" required autocomplete="country-name">

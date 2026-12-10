@@ -302,8 +302,8 @@
             if (val && min > 0 && val.length < min) {
                 errors[name] = 'Please enter at least ' + min + ' characters.';
             }
-            if (name === 'phone' && val && !/^\+?[0-9 ]{7,16}$/.test(val)) {
-                errors[name] = 'Please enter a phone number, e.g. 024 123 4567.';
+            if (name === 'phone' && val && !/^\+?[0-9 ()-]{7,20}$/.test(val)) {
+                errors[name] = 'Please enter a phone number.';
             }
             if ((el.hasAttribute('data-password') || name === 'password') && val) {
                 if (val.length < 8 || !/[A-Za-z]/.test(val) || !/[0-9]/.test(val)) {
