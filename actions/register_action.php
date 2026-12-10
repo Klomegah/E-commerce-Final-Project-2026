@@ -25,10 +25,8 @@ if (!$id) {
 // Stay signed out until activation. Land on the activate page (resend lives there, not on login).
 $email = trim($_POST['email'] ?? '');
 $redirectUrl = BASE_URL . 'views/resend_activation.php';
-$message = 'Account created. Check your email for the activation link.';
-$_SESSION['success'] = $message;
 $_SESSION['old_input'] = ['email' => $email];
 if (ask_is_ajax()) {
-    ask_json(['ok' => true, 'redirect' => $redirectUrl, 'message' => $message]);
+    ask_json(['ok' => true, 'redirect' => $redirectUrl, 'message' => '']);
 }
 redirect($redirectUrl);

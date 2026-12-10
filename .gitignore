@@ -8,6 +8,7 @@ core/db_cred.php
 core/paystack_config.php
 core/google_config.php
 core/mail_config.php
+core/smtp_config.php
 .env
 .env.*
 !.env.example
