@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Sends email through Resend (HTTPS — works on Railway Hobby) or SMTP (local).
+ * Sends email through HTTPS APIs (works on Railway Hobby) or SMTP (local).
+ * Prefer Brevo when you have no custom domain; Resend once a domain is verified.
  * Always logs a copy to logs/mail.log for debugging — customers never see that file.
  *
  * Optional $replyTo: only for threads that should be answerable (orders, enquiries).
@@ -26,6 +27,12 @@ function ask_mail_setting($name, $default = '')
     return $default;
 }
 
+function ask_brevo_ready()
+{
+    $key = ask_mail_setting('BREVO_API_KEY');
+    return $key !== '' && strpos($key, 'xkeysib-') === 0;
+}
+
 function ask_resend_ready()
 {
     $key = ask_mail_setting('RESEND_API_KEY');
@@ -41,21 +48,36 @@ function ask_smtp_ready()
         && $pass !== 'your_gmail_app_password';
 }
 
+/** Returns [displayName, email] from "Name <email>" or a bare address. */
+function ask_mail_from_parts()
+{
+    $raw = ask_mail_setting('BREVO_FROM');
+    if ($raw === '') {
+        $raw = ask_mail_setting('RESEND_FROM');
+    }
+    if ($raw === '') {
+        $smtpFrom = ask_mail_setting('SMTP_FROM', ASK_CONTACT_EMAIL);
+        $raw = $smtpFrom !== '' ? $smtpFrom : ASK_CONTACT_EMAIL;
+    }
+
+    $name = ASK_SITE_NAME;
+    $email = ASK_CONTACT_EMAIL;
+    if (preg_match('/^\s*(.*?)\s*<\s*([^>]+)\s*>\s*$/', $raw, $m)) {
+        if (trim($m[1]) !== '') {
+            $name = trim($m[1]);
+        }
+        $email = trim($m[2]);
+    } elseif (filter_var(trim($raw), FILTER_VALIDATE_EMAIL)) {
+        $email = trim($raw);
+    }
+
+    return [$name, $email];
+}
+
 function ask_mail_from()
 {
-    $resendFrom = ask_mail_setting('RESEND_FROM');
-    if ($resendFrom !== '') {
-        return $resendFrom;
-    }
-    $smtpFrom = ask_mail_setting('SMTP_FROM', ASK_CONTACT_EMAIL);
-    if ($smtpFrom !== '') {
-        if (strpos($smtpFrom, '<') !== false) {
-            return $smtpFrom;
-        }
-        return ASK_SITE_NAME . ' <' . $smtpFrom . '>';
-    }
-    /* Resend test sender — works before you verify a custom domain. */
-    return ASK_SITE_NAME . ' <onboarding@resend.dev>';
+    [$name, $email] = ask_mail_from_parts();
+    return $name . ' <' . $email . '>';
 }
 
 function ask_mail_reply_to($replyTo)
@@ -82,9 +104,13 @@ function ask_send_mail($to, $subject, $body, $replyTo = null)
         FILE_APPEND
     );
 
-    /* Railway Hobby blocks SMTP — Resend (HTTPS) is the live path. */
-    if (ask_resend_ready()) {
-        return ask_resend_send($to, $subject, $body, $replyTo);
+    /* Railway Hobby blocks SMTP — use HTTPS APIs. Brevo first (no domain needed). */
+    if (ask_brevo_ready() && ask_brevo_send($to, $subject, $body, $replyTo)) {
+        return true;
+    }
+
+    if (ask_resend_ready() && ask_resend_send($to, $subject, $body, $replyTo)) {
+        return true;
     }
 
     if (ask_smtp_ready()) {
@@ -92,11 +118,11 @@ function ask_send_mail($to, $subject, $body, $replyTo = null)
     }
 
     if (!ASK_IS_LOCAL) {
-        error_log('Mail not configured on live host. Set RESEND_API_KEY (Railway Hobby) or use Pro + SMTP.');
+        error_log('Mail not configured on live host. Set BREVO_API_KEY (no domain) or RESEND_API_KEY + verified domain.');
         return false;
     }
 
-    $headers = 'From: ' . ASK_SITE_NAME . ' <' . ASK_CONTACT_EMAIL . ">\r\n"
+    $headers = 'From: ' . ask_mail_from() . "\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n";
     if ($replyTo !== '') {
         $headers .= 'Reply-To: ' . $replyTo . "\r\n";
@@ -105,7 +131,61 @@ function ask_send_mail($to, $subject, $body, $replyTo = null)
     return @mail($to, $subject, $body, $headers);
 }
 
-/** Sends through Resend HTTPS API (works on Railway Free/Hobby). */
+/** Brevo HTTPS API — verify a Gmail sender; no custom domain required. */
+function ask_brevo_send($to, $subject, $body, $replyTo = '')
+{
+    [$name, $email] = ask_mail_from_parts();
+    $data = [
+        'sender' => [
+            'name' => $name,
+            'email' => $email,
+        ],
+        'to' => [
+            ['email' => (string) $to],
+        ],
+        'subject' => (string) $subject,
+        'textContent' => (string) $body,
+    ];
+    if ($replyTo !== '') {
+        $data['replyTo'] = ['email' => $replyTo];
+    }
+
+    $payload = json_encode($data);
+    if ($payload === false) {
+        error_log('Brevo encode failed');
+        return false;
+    }
+
+    $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'api-key: ' . ask_mail_setting('BREVO_API_KEY'),
+            'Content-Type: application/json',
+            'Accept: application/json',
+        ],
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 30,
+    ]);
+    $response = curl_exec($ch);
+    $curlError = curl_error($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($response === false) {
+        error_log('Brevo cURL error: ' . $curlError);
+        return false;
+    }
+    if ($status < 200 || $status >= 300) {
+        error_log('Brevo send failed (' . $status . '): ' . $response);
+        return false;
+    }
+    return true;
+}
+
+/** Sends through Resend HTTPS API (needs a verified domain for real customers). */
 function ask_resend_send($to, $subject, $body, $replyTo = '')
 {
     $data = [
@@ -152,7 +232,7 @@ function ask_resend_send($to, $subject, $body, $replyTo = '')
     return true;
 }
 
-/** Sends through SMTP (Gmail or any host). Blocked on Railway Hobby — use Resend there. */
+/** Sends through SMTP (Gmail or any host). Blocked on Railway Hobby — use Brevo/Resend there. */
 function ask_smtp_send($to, $subject, $body, $replyTo = '')
 {
     $host = ask_mail_setting('SMTP_HOST', 'smtp.gmail.com');

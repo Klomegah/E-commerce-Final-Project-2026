@@ -1594,27 +1594,33 @@ html:not([data-theme="light"]) .grade-wash-layer {
 .work-sheet-copy {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    margin-top: 22px;
-    max-width: 40rem;
+    align-items: center;
+    gap: 12px;
+    margin: 28px auto 0;
+    max-width: 38rem;
     color: #fff;
+    text-align: center;
 }
 .work-sheet-copy .h3 {
     margin: 0;
     font: 600 clamp(1.7rem, 3vw, 2.4rem) / 1.1 var(--font-display);
     letter-spacing: -.02em;
+    text-align: center;
 }
 .work-sheet-copy .label {
     margin: 0;
     color: rgba(255, 255, 255, .55);
     letter-spacing: .12em;
+    text-align: center;
 }
 .work-sheet-copy .muted {
     margin: 0;
+    max-width: 36rem;
     color: rgba(255, 255, 255, .78);
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.65;
+    text-align: justify;
+    text-wrap: pretty;
 }
 .work-sheet-set {
     display: grid;
@@ -1644,21 +1650,64 @@ html:not([data-theme="light"]) .grade-wash-layer {
 .lightbox-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 14px;
     margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    width: 100%;
+    max-width: 36rem;
 }
 .lightbox-actions[hidden] { display: none !important; }
-.lightbox-actions .btn { text-decoration: none; }
-.lightbox-story {
-    color: #fff;
-    text-decoration: none;
-    font: 500 15px/1.3 var(--font-display);
-    letter-spacing: -0.01em;
-    border-bottom: 1px solid rgba(255, 255, 255, .35);
-    width: fit-content;
-    padding-bottom: 2px;
+.lightbox-actions-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .38);
+    flex: 0 0 auto;
 }
-.lightbox-story:hover { border-bottom-color: #fff; }
+.lightbox-story,
+.lightbox-press {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, .58);
+    font: 500 11px/1.35 var(--font-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: normal;
+    text-align: center;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+.lightbox-story:hover,
+.lightbox-press:hover {
+    color: #fff;
+}
+.lightbox-story:focus-visible,
+.lightbox-press:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+.lightbox-press .ext {
+    font-size: 10px;
+    letter-spacing: 0;
+    opacity: .55;
+    transition: opacity .2s ease, transform .2s ease;
+}
+.lightbox-press:hover .ext {
+    opacity: 1;
+    transform: translate(1px, -1px);
+}
 
 @media (max-width: 700px) {
     .work-sheet-scroll { width: min(100% - 28px, 1080px); padding-top: 68px; }

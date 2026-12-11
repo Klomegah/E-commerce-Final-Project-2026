@@ -30,7 +30,7 @@ class CustomerController
         }
 
         if (!$this->customers->isActivated($customer)) {
-            return [false, 'Activate your account first.'];
+            return [false, 'Activate your account first. Check your email for the link.'];
         }
 
         if (password_needs_rehash($customer['customer_pass'], PASSWORD_DEFAULT)) {
@@ -93,7 +93,7 @@ class CustomerController
         return [$customer, ''];
     }
 
-    /** Returns [customerId, fieldErrors]. Account stays inactive until on-screen captcha activation. */
+    /** Returns [customerId, fieldErrors]. Account stays inactive until the activation email is used. */
     public function register(array $d)
     {
         $errors = [];
@@ -135,38 +135,58 @@ class CustomerController
             null,
             false
         );
+        if ($id) {
+            $this->sendActivationEmail((int) $id);
+        }
         return [$id, []];
     }
 
-    /**
-     * Activates the pending account stored in session after register / inactive login.
-     * Returns [ok, error].
-     */
-    public function activatePendingAccount()
+    /** Sends (or re-sends) the activation link. Returns [ok, error]. */
+    public function requestActivationEmail($email)
     {
-        $id = (int) ($_SESSION['pending_activation_id'] ?? 0);
-        if ($id < 1) {
-            return [false, 'Create an account first, then activate it here.'];
+        $email = strtolower(trim((string) $email));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [false, 'Please enter a valid email address.'];
         }
-        $customer = $this->customers->getById($id);
-        if (!$customer || (int) $customer['user_role'] !== ROLE_CUSTOMER) {
-            unset($_SESSION['pending_activation_id']);
-            return [false, 'Create an account first, then activate it here.'];
-        }
-        if ($this->customers->isActivated($customer)) {
-            unset($_SESSION['pending_activation_id']);
-            return [true, ''];
-        }
-        if (!$this->customers->markActivated($id)) {
-            return [false, 'Could not activate your account. Please try again.'];
+        $customer = $this->customers->getByEmail($email);
+        if ($customer && !$this->customers->isActivated($customer) && (int) $customer['user_role'] === ROLE_CUSTOMER) {
+            $this->sendActivationEmail((int) $customer['customer_id']);
         }
         return [true, ''];
     }
 
-    /** Remembers which inactive account should complete captcha activation. */
-    public function beginPendingActivation($customerId)
+    /** Activates from the email link. Returns [ok, message]. Does not sign the person in. */
+    public function activateWithToken($token)
     {
-        $_SESSION['pending_activation_id'] = (int) $customerId;
+        $row = $this->customers->findValidActivation($token);
+        if (!$row) {
+            return [false, 'This activation link is invalid or has already been used.'];
+        }
+        if ($this->customers->isActivated($row)) {
+            $this->customers->consumeActivation((int) $row['activation_id'], (int) $row['customer_id']);
+            return [true, 'Your account is already active. You can sign in.'];
+        }
+        if (!$this->customers->consumeActivation((int) $row['activation_id'], (int) $row['customer_id'])) {
+            return [false, 'This activation link is invalid or has already been used.'];
+        }
+        return [true, 'Account activated. You can sign in now.'];
+    }
+
+    private function sendActivationEmail($customerId)
+    {
+        $customer = $this->customers->getById($customerId);
+        if (!$customer || $this->customers->isActivated($customer)) {
+            return;
+        }
+        $token = $this->customers->createActivation((int) $customer['customer_id'], 48);
+        $link = absolute_url('views/activate.php?token=' . urlencode($token));
+        $body = "Hi {$customer['customer_name']},\n\n"
+            . "Thanks for creating an AskPhotos account.\n\n"
+            . "Open this link within 48 hours to activate it:\n{$link}\n\n"
+            . "After that, sign in with your email and password.\n\n"
+            . "If you did not create this account, you can ignore this email.\n\n"
+            . ASK_SITE_NAME;
+        ask_send_mail($customer['customer_email'], 'Activate your AskPhotos account', $body);
     }
 
     public function getById($id)

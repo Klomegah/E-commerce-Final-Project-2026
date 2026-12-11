@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
-require_once __DIR__ . '/../classes/CustomerClass.php';
 
 if (!ask_rate_limit('login', 30, 900)) {
     ask_form_error('Too many sign-in attempts from this network. Please wait and try again.');
@@ -18,22 +17,14 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     ask_form_error('Please enter a valid email address.', ['email' => 'Invalid email.']);
 }
 
-$controller = new CustomerController();
-[$customer, $error] = $controller->login($email, $password);
+[$customer, $error] = (new CustomerController())->login($email, $password);
 if (!$customer) {
-    if ($error === 'Activate your account first.') {
-        $pending = (new CustomerClass())->getByEmail($email);
-        if ($pending && empty($pending['activated_at'])) {
-            $controller->beginPendingActivation((int) $pending['customer_id']);
-            $_SESSION['pending_login'] = [
-                'email' => $email,
-                'password' => $password,
-            ];
-        }
+    if ($error === 'Activate your account first. Check your email for the link.') {
+        $_SESSION['old_input'] = ['email' => $email];
         ask_form_error(
-            'Activate your account first. Type the code from the image.',
+            'Activate your account first. Check your email, or send a new link below.',
             [],
-            BASE_URL . 'views/activate.php'
+            BASE_URL . 'views/resend_activation.php'
         );
     }
     ask_form_error($error);

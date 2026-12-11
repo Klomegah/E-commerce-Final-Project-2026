@@ -418,6 +418,13 @@ if (!defined('GOOGLE_CLIENT_ID') && $askEnv('GOOGLE_CLIENT_ID') !== '') {
     define('GOOGLE_CLIENT_SECRET', $askEnv('GOOGLE_CLIENT_SECRET'));
 }
 
+if (!defined('BREVO_API_KEY') && $askEnv('BREVO_API_KEY') !== '') {
+    define('BREVO_API_KEY', $askEnv('BREVO_API_KEY'));
+}
+if (!defined('BREVO_FROM') && $askEnv('BREVO_FROM') !== '') {
+    define('BREVO_FROM', $askEnv('BREVO_FROM'));
+}
+
 if (!defined('RESEND_API_KEY') && $askEnv('RESEND_API_KEY') !== '') {
     define('RESEND_API_KEY', $askEnv('RESEND_API_KEY'));
 }

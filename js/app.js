@@ -1405,20 +1405,35 @@
             var storyLabel = el.getAttribute('data-story-label') || 'Read about this image';
             var pressUrl = el.getAttribute('data-press-url') || '';
             var pressLabel = el.getAttribute('data-press-label') || 'Featured elsewhere';
+            var story = null;
+            var press = null;
             if (storyUrl) {
-                var story = document.createElement('a');
+                story = document.createElement('a');
                 story.className = 'lightbox-story';
                 story.href = storyUrl;
                 story.textContent = storyLabel;
                 boxActions.appendChild(story);
             }
             if (pressUrl) {
-                var press = document.createElement('a');
-                press.className = 'btn btn-outline';
+                press = document.createElement('a');
+                press.className = 'lightbox-press';
                 press.href = pressUrl;
                 press.target = '_blank';
                 press.rel = 'noopener';
-                press.textContent = pressLabel;
+                press.appendChild(document.createTextNode(pressLabel));
+                var ext = document.createElement('span');
+                ext.className = 'ext';
+                ext.setAttribute('aria-hidden', 'true');
+                ext.textContent = '↗';
+                press.appendChild(ext);
+            }
+            if (story && press) {
+                var sep = document.createElement('span');
+                sep.className = 'lightbox-actions-sep';
+                sep.setAttribute('aria-hidden', 'true');
+                boxActions.appendChild(sep);
+            }
+            if (press) {
                 boxActions.appendChild(press);
             }
             boxActions.hidden = !boxActions.childNodes.length;

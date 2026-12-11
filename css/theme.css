@@ -101,8 +101,7 @@ html[data-theme="light"] .link-btn.danger:hover {
     border-color: var(--error);
 }
 html[data-theme="light"] .lightbox .btn-outline,
-html[data-theme="light"] .lightbox .btn-light,
-html[data-theme="light"] .lightbox .lightbox-story {
+html[data-theme="light"] .lightbox .btn-light {
     background: transparent;
     border-color: rgba(255, 255, 255, .55);
     color: #fff;
@@ -111,6 +110,14 @@ html[data-theme="light"] .lightbox .btn-outline:hover,
 html[data-theme="light"] .lightbox .btn-light:hover {
     background: #fff;
     color: #1E1E1E;
+}
+html[data-theme="light"] .lightbox .lightbox-story,
+html[data-theme="light"] .lightbox .lightbox-press {
+    color: rgba(255, 255, 255, .82);
+}
+html[data-theme="light"] .lightbox .lightbox-story:hover,
+html[data-theme="light"] .lightbox .lightbox-press:hover {
+    color: #fff;
 }
 html[data-theme="light"] .auth-google-hint code { color: var(--ink); }
 
