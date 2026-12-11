@@ -27,8 +27,9 @@ require __DIR__ . '/layout/header.php';
                 <article class="behind-blog-card">
                     <a href="<?= e($url) ?>">
                         <div class="behind-blog-media">
-                            <?php if (!empty($r['cover_image'])): ?>
-                                <img src="<?= e(print_image_url($r['cover_image'])) ?>" alt="" loading="lazy" decoding="async">
+                            <?php $cover = ask_story_cover($r); ?>
+                            <?php if ($cover !== ''): ?>
+                                <img src="<?= e(print_image_url($cover)) ?>" alt="" loading="lazy" decoding="async">
                             <?php else: ?>
                                 <div class="behind-blog-fallback" aria-hidden="true"></div>
                             <?php endif; ?>

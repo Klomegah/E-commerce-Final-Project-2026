@@ -23,8 +23,9 @@ require __DIR__ . '/../layout/admin_header.php';
         <?php foreach ($rows as $r): ?>
             <tr class="<?= $r['is_published'] ? '' : 'row-muted' ?>">
                 <td>
-                    <?php if (!empty($r['cover_image'])): ?>
-                        <img class="story-admin-thumb" src="<?= e(print_image_url($r['cover_image'])) ?>" alt="">
+                    <?php $cover = ask_story_cover($r); ?>
+                    <?php if ($cover !== ''): ?>
+                        <img class="story-admin-thumb" src="<?= e(print_image_url($cover)) ?>" alt="">
                     <?php else: ?>
                         <span class="muted">No picture</span>
                     <?php endif; ?>

@@ -364,6 +364,20 @@ function ask_html_images($html)
 }
 
 /**
+ * Cover for a Behind story: explicit cover_image, else the first photo in the body.
+ * Writers often add photos in the story and expect one to show on the grid.
+ */
+function ask_story_cover(array $row)
+{
+    $cover = basename((string) ($row['cover_image'] ?? ''));
+    if ($cover !== '') {
+        return $cover;
+    }
+    $embedded = ask_html_images($row['body_html'] ?? '');
+    return $embedded[0] ?? '';
+}
+
+/**
  * Deletes an uploaded photo from the database and from disk.
  * Leaves it in place when another page still uses the same file.
  */

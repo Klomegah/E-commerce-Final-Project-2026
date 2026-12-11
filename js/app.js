@@ -441,7 +441,9 @@
 
         document.addEventListener('submit', function (e) {
             var form = e.target;
+            /* Writer saves need a normal multipart post so the cover file is kept. */
             if (e.defaultPrevented || form.hasAttribute('data-ajax-form') || form.hasAttribute('data-calendar-save')
+                || form.hasAttribute('data-writer') || form.id === 'delete-story'
                 || (form.hasAttribute('data-confirm') && form.getAttribute('data-confirmed') !== '1')
                 || form.method.toLowerCase() !== 'post' || !form.closest('.admin-main')) return;
             form.removeAttribute('data-confirmed');

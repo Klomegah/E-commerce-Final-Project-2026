@@ -30,7 +30,7 @@ require __DIR__ . '/layout/header.php';
         <?php endif; ?>
     </header>
 
-    <?php if ($post['cover_image']): ?>
+    <?php if (!empty($post['cover_image'])): ?>
         <figure class="dispatch-article-cover">
             <img src="<?= e(print_image_url($post['cover_image'])) ?>" alt="">
         </figure>
