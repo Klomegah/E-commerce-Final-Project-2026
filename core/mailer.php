@@ -104,7 +104,7 @@ function ask_send_mail($to, $subject, $body, $replyTo = null)
         FILE_APPEND
     );
 
-    /* Railway Hobby blocks SMTP — use HTTPS APIs. Brevo first (no domain needed). */
+    /* Railway Hobby blocks SMTP — HTTPS APIs only on live. Brevo first (no domain). */
     if (ask_brevo_ready() && ask_brevo_send($to, $subject, $body, $replyTo)) {
         return true;
     }
@@ -113,12 +113,13 @@ function ask_send_mail($to, $subject, $body, $replyTo = null)
         return true;
     }
 
-    if (ask_smtp_ready()) {
+    /* SMTP only locally — outbound 587/465 is blocked on Railway Hobby. */
+    if (ASK_IS_LOCAL && ask_smtp_ready()) {
         return ask_smtp_send($to, $subject, $body, $replyTo);
     }
 
     if (!ASK_IS_LOCAL) {
-        error_log('Mail not configured on live host. Set BREVO_API_KEY (no domain) or RESEND_API_KEY + verified domain.');
+        error_log('Mail send failed on live host. Check BREVO_API_KEY / authorised IPs in Brevo, or RESEND_API_KEY + verified domain.');
         return false;
     }
 
@@ -129,6 +130,50 @@ function ask_send_mail($to, $subject, $body, $replyTo = null)
     }
 
     return @mail($to, $subject, $body, $headers);
+}
+
+/** POST JSON; returns [ok, statusCode, body]. Prefers curl, falls back to streams. */
+function ask_http_json_post($url, array $headers, $payload)
+{
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+        $response = curl_exec($ch);
+        $curlError = curl_error($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($response === false) {
+            return [false, 0, $curlError];
+        }
+        return [true, $status, (string) $response];
+    }
+
+    $headerLines = implode("\r\n", $headers);
+    $ctx = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => $headerLines . "\r\n",
+            'content' => $payload,
+            'timeout' => 30,
+            'ignore_errors' => true,
+        ],
+    ]);
+    $response = @file_get_contents($url, false, $ctx);
+    $status = 0;
+    if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) {
+        $status = (int) $m[1];
+    }
+    if ($response === false) {
+        return [false, $status, 'HTTP stream request failed'];
+    }
+    return [true, $status, (string) $response];
 }
 
 /** Brevo HTTPS API — verify a Gmail sender; no custom domain required. */
@@ -156,26 +201,18 @@ function ask_brevo_send($to, $subject, $body, $replyTo = '')
         return false;
     }
 
-    $ch = curl_init('https://api.brevo.com/v3/smtp/email');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $payload,
-        CURLOPT_HTTPHEADER => [
+    [$ok, $status, $response] = ask_http_json_post(
+        'https://api.brevo.com/v3/smtp/email',
+        [
             'api-key: ' . ask_mail_setting('BREVO_API_KEY'),
             'Content-Type: application/json',
             'Accept: application/json',
         ],
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 30,
-    ]);
-    $response = curl_exec($ch);
-    $curlError = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+        $payload
+    );
 
-    if ($response === false) {
-        error_log('Brevo cURL error: ' . $curlError);
+    if (!$ok) {
+        error_log('Brevo request failed: ' . $response);
         return false;
     }
     if ($status < 200 || $status >= 300) {
@@ -203,26 +240,18 @@ function ask_resend_send($to, $subject, $body, $replyTo = '')
         return false;
     }
 
-    $ch = curl_init('https://api.resend.com/emails');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $payload,
-        CURLOPT_HTTPHEADER => [
+    [$ok, $status, $response] = ask_http_json_post(
+        'https://api.resend.com/emails',
+        [
             'Authorization: Bearer ' . ask_mail_setting('RESEND_API_KEY'),
             'Content-Type: application/json',
             'Accept: application/json',
         ],
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 30,
-    ]);
-    $response = curl_exec($ch);
-    $curlError = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+        $payload
+    );
 
-    if ($response === false) {
-        error_log('Resend cURL error: ' . $curlError);
+    if (!$ok) {
+        error_log('Resend request failed: ' . $response);
         return false;
     }
     if ($status < 200 || $status >= 300) {
