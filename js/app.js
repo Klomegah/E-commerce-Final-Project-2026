@@ -121,36 +121,60 @@
             return Promise.resolve({ isConfirmed: window.confirm(opts.text || opts.title || 'Continue?') });
         }
         return Swal.fire(Object.assign({}, swalDark, opts, {
+            target: document.body,
             confirmButtonText: opts.confirmButtonText || 'Confirm',
             cancelButtonText: opts.cancelButtonText || 'Cancel',
             showCancelButton: opts.showCancelButton !== false
         }));
     }
 
-    /* ---------- Notices: brief auto-dismiss notification ---------- */
-    var toastEl = document.querySelector('[data-toast]');
-    var toastTimer;
-    function toast(message) {
+    /* ---------- Notices: SweetAlert toast (one system with confirms) ---------- */
+    function toast(message, type) {
         if (!message) return;
-        if (typeof Swal !== 'undefined' && typeof Swal.close === 'function') {
-            try { Swal.close(); } catch (err) {}
-        }
-        document.querySelectorAll('[data-center-note], #probe-toast').forEach(function (el) {
+        document.querySelectorAll('[data-center-note], #probe-toast, .toast[data-toast]').forEach(function (el) {
             el.remove();
         });
-        if (!toastEl || !document.body.contains(toastEl)) {
-            toastEl = document.createElement('div');
-            toastEl.className = 'toast';
-            toastEl.setAttribute('data-toast', '');
-            toastEl.setAttribute('role', 'status');
+        var kind = type === 'error' ? 'error' : 'success';
+        if (typeof Swal === 'undefined') {
+            window.alert(message);
+            return;
         }
-        if (toastEl.parentElement !== document.body) {
-            document.body.appendChild(toastEl);
-        }
-        toastEl.textContent = message;
-        toastEl.hidden = false;
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2000);
+        Swal.fire({
+            toast: true,
+            position: 'top',
+            title: message,
+            icon: kind === 'error' ? 'error' : undefined,
+            showConfirmButton: false,
+            timer: 2800,
+            timerProgressBar: false,
+            heightAuto: false,
+            target: document.body,
+            /* Swal's slide animation parks the toast off-screen / clipped — keep it still. */
+            showClass: { popup: '', backdrop: '', icon: '' },
+            hideClass: { popup: '', backdrop: '', icon: '' },
+            customClass: {
+                container: 'ask-toast-wrap',
+                popup: 'ask-toast'
+            },
+            didOpen: function (popup) {
+                var box = popup && popup.closest ? popup.closest('.swal2-container') : null;
+                if (box) {
+                    box.style.setProperty('top', '20px', 'important');
+                    box.style.setProperty('left', '0', 'important');
+                    box.style.setProperty('right', '0', 'important');
+                    box.style.setProperty('bottom', 'auto', 'important');
+                    box.style.setProperty('transform', 'none', 'important');
+                    box.style.setProperty('display', 'flex', 'important');
+                    box.style.setProperty('justify-content', 'center', 'important');
+                    box.style.setProperty('align-items', 'flex-start', 'important');
+                    box.style.setProperty('overflow', 'visible', 'important');
+                }
+                if (popup) {
+                    popup.style.setProperty('transform', 'none', 'important');
+                    popup.style.setProperty('inset', 'auto', 'important');
+                }
+            }
+        });
     }
     window.askPopup = toast;
     function takeNotices(root) {
@@ -179,7 +203,7 @@
         list.forEach(function (item) {
             if (item.type === 'error') pick = item;
         });
-        if (pick && pick.message) toast(pick.message);
+        if (pick && pick.message) toast(pick.message, pick.type);
     }
 
     /* ---------- SweetAlert confirms for data-confirm forms ---------- */
@@ -293,7 +317,13 @@
 
             var val = String(el.value || '').trim();
             if (el.hasAttribute('required') && !val) {
-                errors[name] = 'Please enter your ' + fieldLabel(el).toLowerCase() + '.';
+                var label = fieldLabel(el);
+                /* Use field name — label "Name" on mediums is not a person's name. */
+                var fname = String(el.name || '').toLowerCase();
+                var personal = /^(name|email|phone|password|current_password|password_confirm)$/.test(fname);
+                errors[name] = personal
+                    ? ('Please enter your ' + label.toLowerCase() + '.')
+                    : (label + ' is required.');
             }
             if (val && (el.type === 'email' || name === 'email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
                 errors[name] = 'Please enter a valid email address.';
@@ -404,7 +434,7 @@
                     notices.forEach(function (item) {
                         if (item.type === 'error') pick = item;
                     });
-                    if (pick && pick.message) toast(pick.message);
+                    if (pick && pick.message) toast(pick.message, pick.type);
                 }
             }).catch(function () { window.location.href = url; });
         };
@@ -420,7 +450,7 @@
             var localErrors = clientValidate(form);
             if (Object.keys(localErrors).length) {
                 showErrors(form, localErrors);
-                toast('Please check the highlighted fields.');
+                toast('Please check the highlighted fields.', 'error');
                 return;
             }
             if (window.tinymce) window.tinymce.triggerSave();
@@ -437,13 +467,13 @@
                     try {
                         same = new URL(target, window.location.href).pathname === window.location.pathname;
                     } catch (err) {}
-                    if (res.message) toast(res.message);
+                    if (res.message) toast(res.message, 'success');
                     loadAdminPage(target, !!(res.redirect && !same), { keepScroll: same, swallowNotices: true });
                     return;
                 }
                 adminMain.classList.remove('is-loading');
                 showErrors(form, res.errors);
-                toast(res.message || 'Please check the highlighted fields.');
+                toast(res.message || 'Please check the highlighted fields.', 'error');
             }).catch(function () {
                 adminMain.classList.remove('is-loading');
                 form.submit();
@@ -491,6 +521,22 @@
         }
     }
 
+    /* ---------- Activation captcha refresh ---------- */
+    document.querySelectorAll('[data-captcha-refresh]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var form = btn.closest('form') || document;
+            var img = form.querySelector('[data-captcha-img]');
+            if (!img) return;
+            var base = img.getAttribute('src').split('?')[0];
+            img.setAttribute('src', base + '?t=' + Date.now());
+            var input = form.querySelector('input[name="captcha"]');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        });
+    });
+
     function applyWishlistHeart(form, on) {
         var op = form.querySelector('[data-wish-op]');
         var btn = form.querySelector('.wish-heart, .wish-heart-inline');
@@ -517,14 +563,14 @@
             var localErrors = clientValidate(form);
             if (Object.keys(localErrors).length) {
                 showErrors(form, localErrors);
-                toast('Please check the highlighted fields.');
+                toast('Please check the highlighted fields.', 'error');
                 if (btn) btn.disabled = false;
                 return;
             }
             post(form).then(function (res) {
                 if (res.ok && form.hasAttribute('data-wishlist-heart')) {
                     applyWishlistHeart(form, !!res.on_wishlist);
-                    toast(res.message || (res.on_wishlist ? 'Saved.' : 'Removed.'));
+                    toast(res.message || (res.on_wishlist ? 'Saved.' : 'Removed.'), 'success');
                     if (btn) btn.disabled = false;
                     return;
                 }
@@ -533,7 +579,7 @@
                     return;
                 }
                 showErrors(form, res.errors);
-                toast(res.message || 'Please check the highlighted fields.');
+                toast(res.message || 'Please check the highlighted fields.', 'error');
                 if (btn) btn.disabled = false;
             }).catch(function () {
                 form.submit();
@@ -553,7 +599,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         showErrors(form, errors);
-        toast('Please check the highlighted fields.');
+        toast('Please check the highlighted fields.', 'error');
     }, true);
 
     /* ---------- Cart confirm modal (reference layout, ASK colours) ---------- */
@@ -711,7 +757,7 @@
                 credentials: 'same-origin'
             }).then(function (r) { return r.json(); }).then(function (res) {
                 if (!res.ok) {
-                    toast(res.message || 'Could not add to cart.');
+                    toast(res.message || 'Could not add to cart.', 'error');
                     return;
                 }
                 updateCartBadge(res.count);
@@ -2258,7 +2304,7 @@
                 return;
             }
             if (!selected.length) {
-                toast('Choose a date.');
+                toast('Choose a date.', 'error');
                 return;
             }
 
@@ -2276,17 +2322,17 @@
                 if (saveBtn) saveBtn.disabled = false;
                 resetButton.disabled = false;
                 if (!res.ok) {
-                    toast(res.message || 'Could not save.');
+                    toast(res.message || 'Could not save.', 'error');
                     return;
                 }
                 Object.keys(res.days || {}).forEach(function (d) { paintCell(d, res.days[d]); });
-                toast(res.message || 'Saved.');
+                toast(res.message || 'Saved.', 'success');
                 render();
                 if (opField) opField.value = 'save_dates';
             }).catch(function () {
                 if (saveBtn) saveBtn.disabled = false;
                 resetButton.disabled = false;
-                toast('Could not save. Try again.');
+                toast('Could not save. Try again.', 'error');
             });
         });
 
@@ -2428,9 +2474,9 @@
                         window.location.href = out.redirect;
                         return;
                     }
-                    toast(out.message || 'Could not delete account.');
+                    toast(out.message || 'Could not delete account.', 'error');
                 }).catch(function () {
-                    toast('Could not delete account.');
+                    toast('Could not delete account.', 'error');
                 });
             });
         });
@@ -2462,7 +2508,7 @@
                     window.location.reload();
                     return;
                 }
-                toast(out.message || 'Could not update currency.');
+                toast(out.message || 'Could not update currency.', 'error');
             }).catch(function () {
                 form.submit();
             });

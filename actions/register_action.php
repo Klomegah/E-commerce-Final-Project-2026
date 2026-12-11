@@ -22,10 +22,13 @@ if (!$id) {
     ask_form_error('', $errors);
 }
 
-// Stay signed out until activation. Land on the activate page (resend lives there, not on login).
-$email = trim($_POST['email'] ?? '');
-$redirectUrl = BASE_URL . 'views/resend_activation.php';
-$_SESSION['old_input'] = ['email' => $email];
+$controller->beginPendingActivation((int) $id);
+/* Keep signup credentials for the sign-in form after activation. */
+$_SESSION['pending_login'] = [
+    'email' => trim($_POST['email'] ?? ''),
+    'password' => (string) ($_POST['password'] ?? ''),
+];
+$redirectUrl = BASE_URL . 'views/activate.php';
 if (ask_is_ajax()) {
     ask_json(['ok' => true, 'redirect' => $redirectUrl, 'message' => '']);
 }

@@ -37,5 +37,4 @@ unset($_SESSION['redirect_after_login']);
 if ($next === '' || strpos($next, BASE_URL) !== 0 || is_admin()) {
     $next = ask_home_for_role();
 }
-$_SESSION['success'] = 'Welcome, ' . $customer['customer_name'] . '.';
 redirect($next);

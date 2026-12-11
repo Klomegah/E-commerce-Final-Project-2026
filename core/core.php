@@ -418,6 +418,13 @@ if (!defined('GOOGLE_CLIENT_ID') && $askEnv('GOOGLE_CLIENT_ID') !== '') {
     define('GOOGLE_CLIENT_SECRET', $askEnv('GOOGLE_CLIENT_SECRET'));
 }
 
+if (!defined('RESEND_API_KEY') && $askEnv('RESEND_API_KEY') !== '') {
+    define('RESEND_API_KEY', $askEnv('RESEND_API_KEY'));
+}
+if (!defined('RESEND_FROM') && $askEnv('RESEND_FROM') !== '') {
+    define('RESEND_FROM', $askEnv('RESEND_FROM'));
+}
+
 if (!defined('SMTP_HOST') && $askEnv('SMTP_HOST') !== '') {
     define('SMTP_HOST', $askEnv('SMTP_HOST'));
     define('SMTP_PORT', (int) ($askEnv('SMTP_PORT') !== '' ? $askEnv('SMTP_PORT') : 587));

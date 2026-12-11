@@ -151,6 +151,19 @@ form.form-stack > .btn:not(.btn-block) {
     font-size: 12px;
     color: #FFFFFF;
 }
+.captcha-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.captcha-image {
+    display: block;
+    width: 230px;
+    height: 72px;
+    border: 1px solid var(--line-strong);
+    background: #252525;
+}
 
 .text-link {
     font: 600 12px var(--font-mono);
@@ -207,7 +220,7 @@ input:focus, select:focus, textarea:focus { outline: 1px solid #FFFFFF; outline-
 .card.form-stack > .form-stack { gap: 28px; }
 .notice { border-left: 2px solid #FFFFFF; background: var(--surface); padding: 12px 14px; font-size: 14px; }
 
-/* SweetAlert2 — scroll inside the dialog so actions are never clipped */
+/* SweetAlert2 — dialogs scroll if needed; toasts stay fully visible top-center */
 .swal2-container {
     position: fixed !important;
     inset: 0 !important;
@@ -230,50 +243,87 @@ input:focus, select:focus, textarea:focus { outline: 1px solid #FFFFFF; outline-
     border-radius: 0 !important;
     width: min(28rem, calc(100vw - 2rem)) !important;
     max-width: calc(100vw - 2rem) !important;
-    max-height: none !important;
+    max-height: min(90vh, 40rem) !important;
     box-sizing: border-box !important;
     padding: 1.75rem 1.5rem 1.25rem !important;
     margin: 0 auto 24px !important;
     background: var(--surface) !important;
     color: var(--ink) !important;
-    overflow: visible !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
     flex: 0 0 auto !important;
 }
-.swal2-popup.swal2-toast {
-    max-height: none !important;
-    overflow: hidden !important;
-}
-.swal2-container.ask-toast-wrap,
-.swal2-container.swal2-top-end {
-    inset: 16px 16px auto auto !important;
-    width: max-content !important;
+body > .swal2-container.ask-toast-wrap,
+.swal2-container.ask-toast-wrap {
+    position: fixed !important;
+    top: 20px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    inset: 20px 0 auto 0 !important;
+    width: 100vw !important;
     height: auto !important;
-    max-width: calc(100vw - 32px) !important;
-    padding: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 16px !important;
+    margin: 0 !important;
     background: transparent !important;
     overflow: visible !important;
+    display: flex !important;
     align-items: flex-start !important;
-    justify-content: flex-end !important;
+    justify-content: center !important;
+    transform: none !important;
     pointer-events: none !important;
+    z-index: 99999 !important;
 }
-.swal2-container.ask-toast-wrap .swal2-popup,
-.swal2-container.swal2-top-end .swal2-popup {
+.swal2-container.ask-toast-wrap .swal2-popup {
     pointer-events: auto !important;
 }
+.swal2-popup.swal2-toast,
 .swal2-popup.swal2-toast.ask-toast {
-    width: max-content !important;
-    max-width: min(22rem, calc(100vw - 32px)) !important;
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-width: min(28rem, calc(100vw - 32px)) !important;
+    min-width: 0 !important;
+    max-height: none !important;
     padding: 14px 18px !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     border-radius: 0 !important;
-    border: 1px solid rgba(255, 255, 255, .18) !important;
+    border: 1px solid var(--line-strong) !important;
+    background: var(--surface) !important;
+    color: var(--ink) !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, .28) !important;
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    transform: none !important;
+    box-sizing: border-box !important;
 }
-.swal2-popup.swal2-toast .swal2-title {
+.swal2-popup.swal2-toast.ask-toast .swal2-title {
+    font-family: var(--font-body) !important;
     font-size: 15px !important;
     font-weight: 500 !important;
     margin: 0 !important;
     padding: 0 !important;
+    color: var(--ink) !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+}
+.swal2-popup.swal2-toast.ask-toast .swal2-icon {
+    margin: 0 10px 0 0 !important;
+    flex-shrink: 0 !important;
+}
+/* Kill Swal toast slide animations that clip off-screen */
+.swal2-container.ask-toast-wrap .swal2-popup.swal2-toast,
+.swal2-container.ask-toast-wrap .swal2-show,
+.swal2-container.ask-toast-wrap .swal2-hide {
+    animation: none !important;
 }
 .swal2-timer-progress-bar,
 .swal2-timer-progress-bar-container {

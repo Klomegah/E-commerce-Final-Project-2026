@@ -7,5 +7,5 @@ if (is_admin()) {
 ask_clear_admin_remember();
 $_SESSION = [];
 session_regenerate_id(true);
-$_SESSION['success'] = 'You have signed out.';
+/* No toast — header state is enough. */
 redirect(BASE_URL . 'index.php');

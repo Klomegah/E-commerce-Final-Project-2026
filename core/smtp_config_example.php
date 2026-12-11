@@ -1,10 +1,19 @@
 <?php
 
-/* Copy to smtp_config.php and add the Gmail app password for Askphotoscompany@gmail.com.
+/* Mail setup
  *
- * On the live host, set the same values as environment variables instead:
- * SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM
+ * LIVE (Railway Hobby/Free): SMTP is blocked. Use Resend instead.
+ *   1. Create an account at https://resend.com
+ *   2. API Keys → Create → copy re_...
+ *   3. Railway Variables:
+ *        RESEND_API_KEY=re_...
+ *        RESEND_FROM=AskPhotos <onboarding@resend.dev>
+ *        ASK_SITE_URL=https://askphotos.up.railway.app
+ *   4. Until you verify your own domain, Resend only delivers to the email
+ *      you signed up with. For real customers, verify a domain in Resend and
+ *      set RESEND_FROM to e.g. AskPhotos <hello@yourdomain.com>
  *
+ * LOCAL: Gmail SMTP still works via smtp_config.php (copy this file).
  * Gmail: Google Account → Security → 2-Step Verification → App passwords.
  */
 

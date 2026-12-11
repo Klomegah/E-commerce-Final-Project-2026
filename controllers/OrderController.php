@@ -222,7 +222,7 @@ class OrderController
             . "\n\nPhysical prints are made to order. When ready we'll call you on {$order['customer_phone']} to arrange a courier (e.g. Yango or Bolt); you pay the courier directly."
             . "\n\nFollow your order here:\n" . $this->trackingUrl($order)
             . "\n\n" . ASK_SITE_NAME;
-        ask_send_mail($order['customer_email'], 'Your order ' . order_number($order['order_id']), $body);
+        ask_send_mail($order['customer_email'], 'Your order ' . order_number($order['order_id']), $body, ASK_CONTACT_EMAIL);
     }
 
     private function sendStatusEmail($order, $note = '')
@@ -237,7 +237,7 @@ class OrderController
                 . "They will call you. You pay the courier directly.\n\n"
                 . "Your order page:\n{$page}\n\n"
                 . ASK_SITE_NAME;
-            ask_send_mail($order['customer_email'], 'Courier for order ' . $number, $body);
+            ask_send_mail($order['customer_email'], 'Courier for order ' . $number, $body, ASK_CONTACT_EMAIL);
             return;
         }
 
@@ -247,6 +247,6 @@ class OrderController
             $body .= "\n{$note}\n";
         }
         $body .= "\nYour order page:\n{$page}\n\n" . ASK_SITE_NAME;
-        ask_send_mail($order['customer_email'], 'Order ' . $number . ' update', $body);
+        ask_send_mail($order['customer_email'], 'Order ' . $number . ' update', $body, ASK_CONTACT_EMAIL);
     }
 }
