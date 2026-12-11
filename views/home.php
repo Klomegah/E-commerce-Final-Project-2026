@@ -16,8 +16,9 @@ $creditsUrl = BASE_URL . 'views/credits.php';
 $slides = ask_home_slide_frames($settings);
 $prints = (new PrintClass())->getShopPrints();
 
+/* Homepage shows up to four prints she marked; skip ones with no photo. */
 $printCards = array_slice(array_values(array_filter($prints, function ($print) {
-    return !empty($print['on_homepage']);
+    return !empty($print['on_homepage']) && !empty($print['image']);
 })), 0, 4);
 $serviceNames = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($settings['home_services'] ?? '')))));
 if (!$serviceNames) {
