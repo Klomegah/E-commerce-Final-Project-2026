@@ -1948,11 +1948,13 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: 16px;
     border-top: 1px solid var(--line);
     margin-top: 22px;
     padding-top: 14px;
 }
+.service-foot .price { min-width: 0; font-size: clamp(24px, 3.2vw, 32px); }
 .service-foot .label { margin: 0; white-space: nowrap; }
 .service-card > .cta-pair { margin-top: 16px; }
 
