@@ -523,22 +523,6 @@
         }
     }
 
-    /* ---------- Activation captcha refresh ---------- */
-    document.querySelectorAll('[data-captcha-refresh]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var form = btn.closest('form') || document;
-            var img = form.querySelector('[data-captcha-img]');
-            if (!img) return;
-            var base = img.getAttribute('src').split('?')[0];
-            img.setAttribute('src', base + '?t=' + Date.now());
-            var input = form.querySelector('input[name="captcha"]');
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
-        });
-    });
-
     function applyWishlistHeart(form, on) {
         var op = form.querySelector('[data-wish-op]');
         var btn = form.querySelector('.wish-heart, .wish-heart-inline');
@@ -2676,35 +2660,6 @@
             if (e.key === 'Escape') closeAll();
         });
     })();
-
-    /* ---------- Corner menu (home and inner pages) ---------- */
-    document.querySelectorAll('[data-menu]').forEach(function (menu) {
-        var openBtn = document.querySelector('[aria-controls="' + menu.id + '"]');
-        var closeBtn = menu.querySelector('[data-menu-close]');
-        if (!openBtn) return;
-
-        var openMenu = function () {
-            menu.hidden = false;
-            openBtn.setAttribute('aria-expanded', 'true');
-            document.body.style.overflow = 'hidden';
-            if (closeBtn) closeBtn.focus();
-        };
-        var closeMenu = function () {
-            if (menu.hidden) return;
-            menu.hidden = true;
-            openBtn.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-            openBtn.focus();
-        };
-        openBtn.addEventListener('click', openMenu);
-        if (closeBtn) closeBtn.addEventListener('click', closeMenu);
-        menu.addEventListener('click', function (e) {
-            if (e.target === menu) closeMenu();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeMenu();
-        });
-    });
 
     showPageNotices(document);
 

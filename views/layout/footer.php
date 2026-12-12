@@ -57,10 +57,6 @@ foreach (ask_credit_entries($footSettings['social_extra'] ?? '') as $extra) {
     </div>
 </footer>
 <?php endif; ?>
-<?php if (!empty($loadMoments)): ?>
-<script type="module" src="<?= asset_url('assets/moments/moments.js') ?>"></script>
-<?php endif; ?>
-
 <script>window.ASK_BASE = <?= json_encode(BASE_URL) ?>;</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <?php foreach (($extraScripts ?? []) as $src): ?>

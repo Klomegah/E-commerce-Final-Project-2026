@@ -151,19 +151,6 @@ form.form-stack > .btn:not(.btn-block) {
     font-size: 12px;
     color: #FFFFFF;
 }
-.captcha-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-}
-.captcha-image {
-    display: block;
-    width: 230px;
-    height: 72px;
-    border: 1px solid var(--line-strong);
-    background: #252525;
-}
 
 .text-link {
     font: 600 12px var(--font-mono);

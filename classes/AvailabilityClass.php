@@ -20,7 +20,11 @@ class AvailabilityClass extends Database
         '14:00', '15:00', '16:00', '17:00', '18:00', '19:00',
     ];
 
+    /** How far ahead customers can pick a booking date on the public site. */
     public const DAYS_AHEAD = 60;
+
+    /** How far ahead the admin calendar can navigate to set open/closed days. */
+    public const ADMIN_CALENDAR_MONTHS = 12;
 
     public function ensureTable()
     {
@@ -445,6 +449,12 @@ class AvailabilityClass extends Database
     public function lastBookableDate()
     {
         return date('Y-m-d', strtotime('+' . self::DAYS_AHEAD . ' days'));
+    }
+
+    /** Last month (Y-m) the admin availability screen may open. */
+    public function lastAdminPlanMonth()
+    {
+        return date('Y-m', strtotime('first day of this month +' . self::ADMIN_CALENDAR_MONTHS . ' months'));
     }
 
     /** Open start times for a calendar date (owner TZ), excluding past/taken. */

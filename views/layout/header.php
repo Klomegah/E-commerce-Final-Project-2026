@@ -18,11 +18,6 @@ $navActive = $navActive ?? '';
     <meta name="base-url" content="<?= e(BASE_URL) ?>">
     <meta name="ask-currency" content="<?= e(json_encode(ask_currency_js_config(), JSON_UNESCAPED_UNICODE)) ?>">
     <title><?= e($docTitle) ?></title>
-    <?php if (!empty($loadMoments)): ?>
-        <meta name="site-kind" content="other">
-        <meta name="page-type" content="service">
-        <script>document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe');},2500)</script>
-    <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

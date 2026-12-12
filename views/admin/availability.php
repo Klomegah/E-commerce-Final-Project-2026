@@ -13,7 +13,7 @@ $serviceId = (int) ($_GET['service'] ?? ($services[0]['service_id'] ?? 0));
 
 $today = date('Y-m-d');
 $thisMonth = date('Y-m');
-$lastMonth = date('Y-m', strtotime('+' . AvailabilityClass::DAYS_AHEAD . ' days'));
+$lastMonth = $avail->lastAdminPlanMonth();
 
 $month = (string) ($_GET['month'] ?? $thisMonth);
 if (!preg_match('/^\d{4}-\d{2}$/', $month) || $month < $thisMonth || $month > $lastMonth) {
