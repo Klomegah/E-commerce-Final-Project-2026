@@ -21,7 +21,7 @@ $heartSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <?php endif; ?>
         </div>
     </a>
-    <?php if (is_customer()): ?>
+    <?php if (!is_admin()): ?>
         <form class="wish-heart-form" action="<?= BASE_URL ?>actions/wishlist_action.php" method="post" data-wishlist-heart data-ajax-form>
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="<?= $onWish ? 'remove' : 'add' ?>" data-wish-op>
@@ -30,9 +30,5 @@ $heartSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                 <?= $heartSvg ?>
             </button>
         </form>
-    <?php elseif (!is_admin()): ?>
-        <a class="wish-heart" href="<?= BASE_URL ?>views/login.php?next=<?= urlencode($_SERVER['REQUEST_URI'] ?? (BASE_URL . 'views/shop.php')) ?>" aria-label="Sign in to save this print" title="Sign in to save">
-            <?= $heartSvg ?>
-        </a>
     <?php endif; ?>
 </article>

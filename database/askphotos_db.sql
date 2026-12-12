@@ -63,14 +63,13 @@ CREATE TABLE askphotos_prints (
     code VARCHAR(30) NOT NULL UNIQUE,
     story TEXT,
     location VARCHAR(120) DEFAULT NULL,
-    year_taken SMALLINT DEFAULT NULL,
     image VARCHAR(255) DEFAULT NULL,
     orientation ENUM('landscape','portrait','square') NOT NULL DEFAULT 'landscape',
     edition_type ENUM('open','limited') NOT NULL DEFAULT 'open',
     edition_size INT DEFAULT NULL,
     editions_sold INT NOT NULL DEFAULT 0,
-    is_featured TINYINT(1) NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
+    on_homepage TINYINT(1) NOT NULL DEFAULT 0,
     deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -203,13 +202,13 @@ CREATE TABLE askphotos_bookings (
 INSERT INTO askphotos_customers (customer_name, customer_email, customer_pass, user_role, activated_at) VALUES
 ('Cianeh (Admin)', 'admin@askphotos.local', '$2y$10$V1dqqWk.oFDpShERd/ZCJe8A5vy5nO/CuwJ9C7qy/AhRJ4v7U1rgO', 1, NOW());
 
-INSERT INTO askphotos_prints (title, slug, code, story, location, year_taken, orientation, edition_type, edition_size, is_featured) VALUES
-('Makola, Midday', 'makola-midday', 'TMP-ACC1', 'Placeholder story. Traders at Makola market at the busiest hour of the day.', 'Makola, Accra', 2025, 'landscape', 'open', NULL, 1),
-('Tro-tro Window', 'tro-tro-window', 'TMP-ACC2', 'Placeholder story. A passenger looking out on the Ring Road.', 'Accra', 2024, 'portrait', 'limited', 25, 1),
-('Jamestown Nets', 'jamestown-nets', 'TMP-COA1', 'Placeholder story. Fishermen mending nets before dawn.', 'Jamestown, Accra', 2025, 'landscape', 'limited', 15, 1),
-('Ada Estuary', 'ada-estuary', 'TMP-COA2', 'Placeholder story. Where the Volta meets the sea.', 'Ada Foah', 2023, 'landscape', 'open', NULL, 0),
-('Auntie Esi', 'auntie-esi', 'TMP-POR1', 'Placeholder story. A kenkey seller in Osu.', 'Osu, Accra', 2024, 'portrait', 'open', NULL, 1),
-('Chalewote Dancer', 'chalewote-dancer', 'TMP-POR2', 'Placeholder story. Chale Wote festival, 2024.', 'Jamestown, Accra', 2024, 'square', 'limited', 10, 0);
+INSERT INTO askphotos_prints (title, slug, code, story, location, orientation, edition_type, edition_size, on_homepage) VALUES
+('Makola, Midday', 'makola-midday', 'TMP-ACC1', 'Placeholder story. Traders at Makola market at the busiest hour of the day.', 'Makola, Accra', 'landscape', 'open', NULL, 1),
+('Tro-tro Window', 'tro-tro-window', 'TMP-ACC2', 'Placeholder story. A passenger looking out on the Ring Road.', 'Accra', 'portrait', 'limited', 25, 1),
+('Jamestown Nets', 'jamestown-nets', 'TMP-COA1', 'Placeholder story. Fishermen mending nets before dawn.', 'Jamestown, Accra', 'landscape', 'limited', 15, 1),
+('Ada Estuary', 'ada-estuary', 'TMP-COA2', 'Placeholder story. Where the Volta meets the sea.', 'Ada Foah', 'landscape', 'open', NULL, 0),
+('Auntie Esi', 'auntie-esi', 'TMP-POR1', 'Placeholder story. A kenkey seller in Osu.', 'Osu, Accra', 'portrait', 'open', NULL, 1),
+('Chalewote Dancer', 'chalewote-dancer', 'TMP-POR2', 'Placeholder story. Chale Wote festival, 2024.', 'Jamestown, Accra', 'square', 'limited', 10, 0);
 
 UPDATE askphotos_prints SET code = CONCAT('P', print_id);
 
@@ -240,8 +239,8 @@ CREATE TABLE askphotos_portfolio (
     press_url VARCHAR(500) DEFAULT NULL,
     orientation ENUM('landscape','portrait','square') NOT NULL DEFAULT 'landscape',
     sort_order INT NOT NULL DEFAULT 0,
-    is_featured TINYINT(1) NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
+    on_homepage TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -258,7 +257,7 @@ CREATE TABLE askphotos_settings (
     setting_value TEXT
 ) ENGINE=InnoDB;
 
-INSERT INTO askphotos_portfolio (title, client, year_made, description, orientation, sort_order, is_featured) VALUES
+INSERT INTO askphotos_portfolio (title, client, year_made, description, orientation, sort_order, on_homepage) VALUES
 ('Salt Women of Ada', 'Personal project', 2025, 'Placeholder. The women who harvest salt on the Songor lagoon.', 'landscape', 1, 1),
 ('Kayayei', 'NGO commission', 2024, 'Placeholder. Head porters in Accra\'s markets.', 'portrait', 2, 0),
 ('Homowo', 'Editorial', 2024, 'Placeholder. The Ga harvest festival in Jamestown.', 'landscape', 3, 1),

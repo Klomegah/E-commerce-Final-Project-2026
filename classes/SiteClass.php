@@ -52,7 +52,6 @@ class SiteClass extends Database
             $d['press_label'] ?: null,
             $d['press_url'] ?: null,
             !empty($d['behind_id']) ? (int) $d['behind_id'] : null,
-            (int) $d['is_featured'],
             (int) $d['is_active'],
             (int) !empty($d['on_homepage']),
         ];
@@ -60,15 +59,15 @@ class SiteClass extends Database
             $params[] = (int) $id;
             $this->execute(
                 'UPDATE askphotos_portfolio SET title = ?, client = ?, year_made = ?, description = ?,
-                    video_url = ?, press_label = ?, press_url = ?, behind_id = ?, is_featured = ?, is_active = ?, on_homepage = ? WHERE item_id = ?',
-                'ssisssssiiii', $params
+                    video_url = ?, press_label = ?, press_url = ?, behind_id = ?, is_active = ?, on_homepage = ? WHERE item_id = ?',
+                'ssisssssiii', $params
             );
             return (int) $id;
         }
         $this->execute(
-            'INSERT INTO askphotos_portfolio (title, client, year_made, description, video_url, press_label, press_url, behind_id, is_featured, is_active, on_homepage)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'ssisssssiii', $params
+            'INSERT INTO askphotos_portfolio (title, client, year_made, description, video_url, press_label, press_url, behind_id, is_active, on_homepage)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'ssisssssii', $params
         );
         return $this->lastId();
     }

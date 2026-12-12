@@ -43,7 +43,6 @@ require __DIR__ . '/../layout/admin_header.php';
     <section class="card form-stack">
         <label>Title<input name="title" required value="<?= e($v('title')) ?>"></label>
         <?php if ($print): ?><p class="label"><?= e($print['code']) ?></p><?php endif; ?>
-        <label>Year<input type="number" name="year_taken" min="1950" max="<?= date('Y') ?>" value="<?= e($v('year_taken')) ?>"></label>
         <label>Location<input name="location" value="<?= e($v('location')) ?>"></label>
         <label>Story<textarea name="story" rows="5"><?= e($v('story')) ?></textarea></label>
 

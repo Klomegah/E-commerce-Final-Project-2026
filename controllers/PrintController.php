@@ -24,10 +24,8 @@ class PrintController
             'title' => trim($post['title'] ?? ''),
             'story' => trim($post['story'] ?? ''),
             'location' => trim($post['location'] ?? ''),
-            'year_taken' => (int) ($post['year_taken'] ?? 0),
             'edition_type' => ($post['edition_type'] ?? '') === 'limited' ? 'limited' : 'open',
             'edition_size' => (int) ($post['edition_size'] ?? 0),
-            'is_featured' => !empty($post['is_featured']),
             'is_active' => 1,
             'on_homepage' => !empty($post['on_homepage']),
         ];

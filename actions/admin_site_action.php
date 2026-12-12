@@ -164,7 +164,6 @@ switch ($_POST['op'] ?? '') {
             'press_label' => trim($_POST['press_label'] ?? ''),
             'press_url' => trim($_POST['press_url'] ?? ''),
             'behind_id' => (int) ($_POST['behind_id'] ?? 0),
-            'is_featured' => 1,
             'is_active' => 1,
             'on_homepage' => !empty($_POST['on_homepage']),
         ];

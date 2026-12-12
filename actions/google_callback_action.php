@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
+require_once __DIR__ . '/../classes/WishlistClass.php';
 
 if (is_logged_in()) {
     redirect(ask_home_for_role());
@@ -30,6 +31,7 @@ if (is_admin()) {
 }
 if (is_customer()) {
     (new CartController())->mergeGuestCart(get_customer_id());
+    (new WishlistClass())->mergeGuestIntoCustomer(get_customer_id());
 }
 
 $next = $_SESSION['redirect_after_login'] ?? '';

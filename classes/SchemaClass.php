@@ -38,6 +38,10 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_bookings', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
         $this->addColumn('askphotos_preset_sales', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
         $this->addColumn('askphotos_prints', 'deleted_at', 'DATETIME DEFAULT NULL');
+        // Drop unused fields the lecturer flagged (homepage uses on_homepage instead).
+        $this->dropColumn('askphotos_prints', 'year_taken');
+        $this->dropColumn('askphotos_prints', 'is_featured');
+        $this->dropColumn('askphotos_portfolio', 'is_featured');
         // Keep live print codes as P1, P2, P3… (no zero padding).
         $this->conn->query(
             "UPDATE askphotos_prints SET code = CONCAT('P', print_id)
@@ -190,6 +194,15 @@ class SchemaClass extends Database
             return false;
         }
         $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+        return true;
+    }
+
+    private function dropColumn($table, $column)
+    {
+        if (!$this->columnExists($table, $column)) {
+            return false;
+        }
+        $this->conn->query("ALTER TABLE `$table` DROP COLUMN `$column`");
         return true;
     }
 

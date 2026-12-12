@@ -8,7 +8,7 @@ $edition = (string) ($_GET['edition'] ?? '');
 $sort = (string) ($_GET['sort'] ?? 'newest');
 $search = trim((string) ($_GET['q'] ?? ''));
 $prints = $model->getShopPrints($edition, $sort, $search);
-$wishIds = is_customer() ? (new WishlistClass())->idsForCustomer(get_customer_id()) : [];
+$wishIds = (new WishlistClass())->idsForViewer();
 
 $pageTitle = $edition === 'limited' ? 'Limited editions' : 'Prints';
 $navActive = 'prints';

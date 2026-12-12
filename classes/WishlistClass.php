@@ -10,6 +10,23 @@ class WishlistClass extends Database
         (new SchemaClass())->ensureAll();
     }
 
+    /** Guest wishlist print IDs held in the session until sign-in. */
+    public function guestIds()
+    {
+        if (!isset($_SESSION['guest_wishlist']) || !is_array($_SESSION['guest_wishlist'])) {
+            $_SESSION['guest_wishlist'] = [];
+        }
+        $ids = [];
+        foreach ($_SESSION['guest_wishlist'] as $id) {
+            $id = (int) $id;
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+        $_SESSION['guest_wishlist'] = array_values($ids);
+        return $_SESSION['guest_wishlist'];
+    }
+
     public function add($customerId, $printId)
     {
         $this->ensureTable();
@@ -47,6 +64,49 @@ class WishlistClass extends Database
         return (bool) $row;
     }
 
+    public function guestAdd($printId)
+    {
+        $printId = (int) $printId;
+        if ($printId < 1) {
+            return false;
+        }
+        $ids = $this->guestIds();
+        if (!in_array($printId, $ids, true)) {
+            $ids[] = $printId;
+        }
+        $_SESSION['guest_wishlist'] = $ids;
+        return true;
+    }
+
+    public function guestRemove($printId)
+    {
+        $printId = (int) $printId;
+        $_SESSION['guest_wishlist'] = array_values(array_filter(
+            $this->guestIds(),
+            static function ($id) use ($printId) {
+                return (int) $id !== $printId;
+            }
+        ));
+        return true;
+    }
+
+    public function guestHas($printId)
+    {
+        return in_array((int) $printId, $this->guestIds(), true);
+    }
+
+    /** Print IDs for whoever is browsing — customer DB list or guest session. */
+    public function idsForViewer()
+    {
+        if (function_exists('is_customer') && is_customer()) {
+            return $this->idsForCustomer(get_customer_id());
+        }
+        if (function_exists('is_admin') && is_admin()) {
+            return [];
+        }
+        return $this->guestIds();
+    }
+
     public function idsForCustomer($customerId)
     {
         $this->ensureTable();
@@ -74,5 +134,57 @@ class WishlistClass extends Database
             'i',
             [(int) $customerId]
         );
+    }
+
+    public function listByIds(array $ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if (!$ids) {
+            return [];
+        }
+        $this->ensureTable();
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $types = str_repeat('i', count($ids));
+        $rows = $this->fetchAll(
+            "SELECT p.print_id, p.title, p.slug, p.code, p.image,
+                    p.edition_type, p.edition_size, p.editions_sold,
+                    (SELECT MIN(v.price) FROM askphotos_print_variants v WHERE v.print_id = p.print_id AND v.is_active = 1) AS from_price
+             FROM askphotos_prints p
+             WHERE p.print_id IN ($placeholders) AND p.deleted_at IS NULL AND p.is_active = 1",
+            $types,
+            $ids
+        );
+        $byId = [];
+        foreach ($rows as $row) {
+            $byId[(int) $row['print_id']] = $row;
+        }
+        $ordered = [];
+        foreach ($ids as $id) {
+            if (isset($byId[$id])) {
+                $ordered[] = $byId[$id];
+            }
+        }
+        return $ordered;
+    }
+
+    /** Moves guest hearts into the signed-in wishlist after login. */
+    public function mergeGuestIntoCustomer($customerId)
+    {
+        $customerId = (int) $customerId;
+        if ($customerId < 1) {
+            return;
+        }
+        foreach ($this->guestIds() as $printId) {
+            $print = $this->fetchOne(
+                'SELECT print_id FROM askphotos_prints
+                 WHERE print_id = ? AND deleted_at IS NULL AND is_active = 1',
+                'i',
+                [(int) $printId]
+            );
+            if ($print) {
+                $this->add($customerId, (int) $printId);
+            }
+        }
+        $_SESSION['guest_wishlist'] = [];
     }
 }

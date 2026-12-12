@@ -111,25 +111,25 @@ class PrintClass extends Database
 
         if ($id > 0) {
             $this->execute(
-                'UPDATE askphotos_prints SET title = ?, story = ?, location = ?, year_taken = ?,
-                    edition_type = ?, edition_size = ?, is_featured = ?, is_active = ?, on_homepage = ?
+                'UPDATE askphotos_prints SET title = ?, story = ?, location = ?,
+                    edition_type = ?, edition_size = ?, is_active = ?, on_homepage = ?
                  WHERE print_id = ?',
-                'sssisiiiii',
-                [$d['title'], $d['story'], $d['location'], $d['year_taken'] ?: null,
-                 $d['edition_type'], $editionSize, (int) $d['is_featured'], (int) $d['is_active'],
+                'ssssiiii',
+                [$d['title'], $d['story'], $d['location'],
+                 $d['edition_type'], $editionSize, (int) $d['is_active'],
                  (int) !empty($d['on_homepage']), (int) $id]
             );
             return (int) $id;
         }
 
         $this->execute(
-            'INSERT INTO askphotos_prints (title, slug, code, story, location, year_taken,
-                edition_type, edition_size, is_featured, is_active, on_homepage)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'sssssisiiii',
+            'INSERT INTO askphotos_prints (title, slug, code, story, location,
+                edition_type, edition_size, is_active, on_homepage)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'ssssssiii',
             [$d['title'], $this->uniqueSlug('askphotos_prints', slugify($d['title'])), 'NEW-' . bin2hex(random_bytes(6)),
-             $d['story'], $d['location'], $d['year_taken'] ?: null, $d['edition_type'], $editionSize,
-             (int) $d['is_featured'], (int) $d['is_active'], (int) !empty($d['on_homepage'])]
+             $d['story'], $d['location'], $d['edition_type'], $editionSize,
+             (int) $d['is_active'], (int) !empty($d['on_homepage'])]
         );
         $id = $this->lastId();
         $this->execute('UPDATE askphotos_prints SET code = ? WHERE print_id = ?', 'si', [print_code($id), $id]);
