@@ -1768,6 +1768,9 @@ a.wish-heart { position: absolute; top: 10px; right: 10px; z-index: 2; text-deco
 .chip.active, .chip:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 .shop-filters { display: flex; gap: 8px; flex-wrap: wrap; }
 .shop-filters input, .shop-filters select { width: auto !important; padding: 8px 10px !important; font-size: 14px !important; }
+[data-shop-results] { transition: opacity .18s ease; }
+[data-shop-results].is-loading { opacity: .45; pointer-events: none; }
+.cart-line.is-saving { opacity: .6; pointer-events: none; }
 .empty { text-align: center; padding: 56px 20px; }
 
 /* ---------- Print page ---------- */

@@ -33,7 +33,7 @@ if ($edition === 'limited') {
 }
 require __DIR__ . '/layout/header.php';
 ?>
-<section class="wrap page-head">
+<section class="wrap page-head" data-shop-head>
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <?php if ($edition === 'limited'): ?>
         <h1>Limited editions</h1>
@@ -47,22 +47,23 @@ require __DIR__ . '/layout/header.php';
 </section>
 
 <section class="wrap shop-bar">
-    <form class="shop-filters" method="get">
-        <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search by title">
-        <select name="edition" onchange="this.form.submit()">
+    <form class="shop-filters" method="get" data-shop-filters>
+        <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search by title" data-shop-search autocomplete="off">
+        <select name="edition" onchange="this.form.requestSubmit()">
             <option value="">All editions</option>
             <option value="open" <?= $edition === 'open' ? 'selected' : '' ?>>Open edition</option>
             <option value="limited" <?= $edition === 'limited' ? 'selected' : '' ?>>Limited edition</option>
         </select>
-        <select name="sort" onchange="this.form.submit()">
+        <select name="sort" onchange="this.form.requestSubmit()">
             <option value="newest">Newest</option>
             <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>Price: low to high</option>
             <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Price: high to low</option>
         </select>
+        <noscript><button class="btn btn-outline btn-sm" type="submit">Apply</button></noscript>
     </form>
 </section>
 
-<section class="wrap section-tight">
+<section class="wrap section-tight" data-shop-results aria-live="polite">
     <?php if (!$prints): ?>
         <div class="empty">
             <p>No prints match that search.</p>

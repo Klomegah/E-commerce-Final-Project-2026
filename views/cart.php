@@ -90,8 +90,8 @@ require __DIR__ . '/layout/header.php';
                                 <button type="button" data-qty-plus aria-label="Increase quantity">+</button>
                             </div>
                         </form>
-                        <span class="cart-price"><?= money($i['line_total']) ?></span>
-                        <form action="<?= BASE_URL ?>actions/cart_action.php" method="post">
+                        <span class="cart-price" data-money-ghs="<?= money_ghs($i['line_total']) ?>" data-line-unit-ghs="<?= money_ghs($i['unit_price']) ?>"><?= money($i['line_total']) ?></span>
+                        <form action="<?= BASE_URL ?>actions/cart_action.php" method="post" data-cart-remove>
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="remove">
                             <input type="hidden" name="variant_id" value="<?= $i['variant_id'] ?>">
@@ -104,7 +104,7 @@ require __DIR__ . '/layout/header.php';
                 <?php endforeach; ?>
             </div>
             <aside class="panel summary">
-                <div class="summary-row total"><span>Subtotal</span><span><?= money($total) ?></span></div>
+                <div class="summary-row total"><span>Subtotal</span><span data-cart-subtotal data-money-ghs="<?= money_ghs($total) ?>"><?= money($total) ?></span></div>
                 <div class="cart-summary-links">
                     <a class="btn btn-primary btn-block" href="<?= BASE_URL ?>views/checkout.php">Check out</a>
                     <a class="btn btn-outline btn-block" href="<?= BASE_URL ?>views/shop.php">Continue shopping</a>

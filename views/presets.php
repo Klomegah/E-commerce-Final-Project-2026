@@ -42,7 +42,7 @@ require __DIR__ . '/layout/header.php';
                     <?= print_visual(['image' => $p['after_image'] ?: $p['image'], 'title' => $p['title'], 'code' => $p['code'], 'print_id' => $p['preset_id'], 'orientation' => $p['orientation'] ?? 'auto']) ?>
                     <div class="preset-meta">
                         <strong><?= e($p['title']) ?></strong>
-                        <span><?= money($p['price']) ?></span>
+                        <span data-money-ghs="<?= money_ghs($p['price']) ?>"><?= money($p['price']) ?></span>
                     </div>
                     <?php if ($p['works_with']): ?><span class="label"><?= e($p['works_with']) ?></span><?php endif; ?>
                 </a>

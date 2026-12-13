@@ -51,7 +51,7 @@ require __DIR__ . '/layout/header.php';
             <?php endif; ?>
         <?php elseif ($booking['status'] === 'awaiting_payment' && $booking['amount'] > 0): ?>
             <?php if ($booking['amount_note']): ?><p><?= e($booking['amount_note']) ?></p><?php endif; ?>
-            <p class="price"><?= money($booking['amount']) ?></p>
+            <p class="price" data-money-ghs="<?= money_ghs($booking['amount']) ?>"><?= money($booking['amount']) ?></p>
             <form action="<?= BASE_URL ?>actions/pay_booking_action.php" method="post">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $booking['booking_id'] ?>">

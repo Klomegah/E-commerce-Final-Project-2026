@@ -59,7 +59,7 @@ require __DIR__ . '/layout/header.php';
                         <option value="<?= e($c) ?>" <?= $checkoutCountry === $c ? 'selected' : '' ?>><?= e($c) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <span class="hint">Delivery country. Shop prices stay in <?= e(ask_currency_meta()['label']) ?> (<?= e(ask_currency_meta()['code']) ?>) from your account country.</span>
+                <span class="hint" data-currency-hint>Delivery country. Shop prices stay in <?= e(ask_currency_meta()['label']) ?> (<?= e(ask_currency_meta()['code']) ?>) from your account country.</span>
             </label>
             <label>City / town<input name="city" required maxlength="100" placeholder="e.g. Accra" value="<?= e(ask_old('city')) ?>"></label>
             <label>Address or landmark<textarea name="address" rows="3" required placeholder="House number, street, area, nearest landmark"><?= e(ask_old('address')) ?></textarea></label>
@@ -71,10 +71,10 @@ require __DIR__ . '/layout/header.php';
                 <div class="summary-item">
                     <div class="summary-thumb"><?= print_visual(['image' => $i['image'], 'title' => $i['title'], 'code' => '', 'print_id' => $i['print_id'], 'orientation' => 'square']) ?></div>
                     <div><strong><?= e($i['title']) ?></strong> × <?= $i['qty'] ?><br><span class="muted"><?= e($i['variant_label']) ?> · <?= e($i['frame_label']) ?></span></div>
-                    <span><?= money($i['line_total']) ?></span>
+                    <span data-money-ghs="<?= money_ghs($i['line_total']) ?>"><?= money($i['line_total']) ?></span>
                 </div>
             <?php endforeach; ?>
-            <div class="summary-row total"><span>Total</span><span><?= money($subtotal) ?></span></div>
+            <div class="summary-row total"><span>Total</span><span data-money-ghs="<?= money_ghs($subtotal) ?>"><?= money($subtotal) ?></span></div>
             <button class="btn btn-primary btn-block" type="submit">Pay with Paystack</button>
         </aside>
     </form>

@@ -591,6 +591,12 @@ label.has-error { color: var(--error); }
 .qty-stepper .qty-input {
     width: 100% !important; border: 0 !important; text-align: center;
     background: transparent !important; outline: none !important; color: var(--ink);
+    appearance: textfield; -moz-appearance: textfield;
+}
+.qty-stepper .qty-input::-webkit-outer-spin-button,
+.qty-stepper .qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .summary-row .btn { flex: 0 0 auto; }

@@ -45,7 +45,7 @@ require __DIR__ . '/layout/header.php';
         <p class="label"><?= e($preset['code']) ?></p>
         <h1 class="h2"><?= e($preset['title']) ?></h1>
         <?php if ($preset['summary']): ?><p class="muted"><?= e($preset['summary']) ?></p><?php endif; ?>
-        <p class="price"><?= money($preset['price']) ?></p>
+        <p class="price" data-money-ghs="<?= money_ghs($preset['price']) ?>"><?= money($preset['price']) ?></p>
         <?php if ($preset['works_with']): ?><p><span class="badge badge-outline"><?= e($preset['works_with']) ?></span></p><?php endif; ?>
 
         <?php if (!$preset['file_name'] || is_admin()): ?>

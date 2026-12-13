@@ -52,7 +52,7 @@ require __DIR__ . '/layout/header.php';
             <p><span class="label">Scheduled</span> <?= ask_datetime($when) ?></p>
         <?php endif; ?>
         <?php if ($b['amount'] !== null): ?>
-            <p><span class="label">Amount</span> <?= money($b['amount']) ?><?= $b['amount_note'] ? ' · ' . e($b['amount_note']) : '' ?></p>
+            <p><span class="label">Amount</span> <span data-money-ghs="<?= money_ghs($b['amount']) ?>"><?= money($b['amount']) ?></span><?= $b['amount_note'] ? ' · ' . e($b['amount_note']) : '' ?></p>
         <?php endif; ?>
         <?php if ($b['paid_at']): ?>
             <p class="muted">Paid <?= ask_datetime($b['paid_at']) ?></p>

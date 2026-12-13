@@ -24,19 +24,77 @@
             return {};
         }
     })();
-    var money = function (n) {
-        var decimals = currencyCfg.decimals != null ? Number(currencyCfg.decimals) : 2;
-        var locale = currencyCfg.locale || 'en-GH';
-        var symbol = currencyCfg.symbol || 'GH₵';
-        var formatted = Number(n).toLocaleString(locale, {
-            minimumFractionDigits: decimals,
-            maximumFractionDigits: decimals
-        });
-        if ((currencyCfg.code || '') === 'XOF') {
+    var roundAmount = function (n, decimals) {
+        var factor = Math.pow(10, decimals);
+        return Math.round((Number(n) + Number.EPSILON) * factor) / factor;
+    };
+    /* Match money_fmt() in core/currency.php: comma groups, symbol in front,
+       except XOF and AED where the code follows the amount. */
+    var formatMoney = function (value, cfg) {
+        cfg = cfg || currencyCfg;
+        var decimals = cfg.decimals != null ? Number(cfg.decimals) : 2;
+        var number = roundAmount(value, decimals);
+        if (!isFinite(number)) return '';
+        var fixed = Math.abs(number).toFixed(decimals);
+        var parts = fixed.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        var formatted = parts.join('.');
+        if (number < 0) formatted = '-' + formatted;
+        var symbol = cfg.symbol || 'GH₵';
+        if ((cfg.code || '') === 'XOF' || (cfg.code || '') === 'AED') {
             return formatted + ' ' + symbol;
         }
         return symbol + formatted;
     };
+    var convertGhs = function (value, cfg) {
+        cfg = cfg || currencyCfg;
+        var rate = Number(cfg.rate);
+        if (!isFinite(rate) || rate <= 0) rate = 1;
+        var decimals = cfg.decimals != null ? Number(cfg.decimals) : 2;
+        return roundAmount(Number(value) * rate, decimals);
+    };
+    /* Re-price everything the server rendered from a GHS catalog amount. */
+    function repricePage(cfg) {
+        currencyCfg = cfg || currencyCfg;
+        var meta = document.querySelector('meta[name="ask-currency"]');
+        if (meta) meta.setAttribute('content', JSON.stringify(currencyCfg));
+
+        document.querySelectorAll('[data-money-ghs]').forEach(function (el) {
+            var ghs = parseFloat(el.getAttribute('data-money-ghs'));
+            if (!isFinite(ghs)) return;
+            el.textContent = formatMoney(convertGhs(ghs, currencyCfg), currencyCfg);
+        });
+        document.querySelectorAll('[data-price-ghs]').forEach(function (el) {
+            var ghs = parseFloat(el.getAttribute('data-price-ghs'));
+            if (!isFinite(ghs)) {
+                el.removeAttribute('data-price');
+                return;
+            }
+            el.setAttribute('data-price', formatMoney(convertGhs(ghs, currencyCfg), currencyCfg));
+        });
+
+        var serviceSelect = document.querySelector('[data-service-select]');
+        var serviceSubmit = document.querySelector('[data-booking-submit]');
+        if (serviceSelect && serviceSubmit) {
+            var opt = serviceSelect.selectedOptions[0];
+            if (opt) {
+                serviceSubmit.textContent = opt.getAttribute('data-fixed') === '1'
+                    ? 'Book and pay ' + (opt.getAttribute('data-price') || '')
+                    : 'Send enquiry';
+            }
+        }
+
+        var hint = document.querySelector('[data-currency-hint]');
+        if (hint) {
+            hint.textContent = 'Delivery country. Shop prices stay in '
+                + (currencyCfg.label || currencyCfg.code) + ' (' + currencyCfg.code + ') from your account country.';
+        }
+
+        /* The print page recalculates its selected size/medium price. */
+        document.querySelectorAll('form[data-cart-form]').forEach(function (form) {
+            form.dispatchEvent(new CustomEvent('ask:currency'));
+        });
+    }
 
     var swalDark = {
         heightAuto: false,
@@ -688,38 +746,43 @@
     }
 
     /* ---------- Forms sent without reloading ---------- */
-    document.querySelectorAll('form[data-ajax-form]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var btn = form.querySelector('[type="submit"]');
-            if (btn) btn.disabled = true;
-            clearErrors(form);
-            var localErrors = clientValidate(form);
-            if (Object.keys(localErrors).length) {
-                showErrors(form, localErrors);
-                toast('Please check the highlighted fields.', 'error');
-                if (btn) btn.disabled = false;
-                return;
-            }
-            post(form).then(function (res) {
-                if (res.ok && form.hasAttribute('data-wishlist-heart')) {
-                    applyWishlistHeart(form, !!res.on_wishlist);
-                    toast(res.message || (res.on_wishlist ? 'Saved.' : 'Removed.'), 'success');
+    function bindAjaxForms(root) {
+        (root || document).querySelectorAll('form[data-ajax-form]').forEach(function (form) {
+            if (form.getAttribute('data-ajax-bound') === '1') return;
+            form.setAttribute('data-ajax-bound', '1');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var btn = form.querySelector('[type="submit"]');
+                if (btn) btn.disabled = true;
+                clearErrors(form);
+                var localErrors = clientValidate(form);
+                if (Object.keys(localErrors).length) {
+                    showErrors(form, localErrors);
+                    toast('Please check the highlighted fields.', 'error');
                     if (btn) btn.disabled = false;
                     return;
                 }
-                if (res.ok && res.redirect) {
-                    window.location.href = res.redirect;
-                    return;
-                }
-                showErrors(form, res.errors);
-                toast(res.message || 'Please check the highlighted fields.', 'error');
-                if (btn) btn.disabled = false;
-            }).catch(function () {
-                form.submit();
+                post(form).then(function (res) {
+                    if (res.ok && form.hasAttribute('data-wishlist-heart')) {
+                        applyWishlistHeart(form, !!res.on_wishlist);
+                        toast(res.message || (res.on_wishlist ? 'Saved.' : 'Removed.'), 'success');
+                        if (btn) btn.disabled = false;
+                        return;
+                    }
+                    if (res.ok && res.redirect) {
+                        window.location.href = res.redirect;
+                        return;
+                    }
+                    showErrors(form, res.errors);
+                    toast(res.message || 'Please check the highlighted fields.', 'error');
+                    if (btn) btn.disabled = false;
+                }).catch(function () {
+                    form.submit();
+                });
             });
         });
-    });
+    }
+    bindAjaxForms(document);
 
     /* Non-ajax storefront forms: same JS validation (HTML required is fallback only). */
     document.addEventListener('submit', function (e) {
@@ -851,16 +914,112 @@
             if (isNaN(v)) v = min;
             input.value = Math.min(max, Math.max(min, v));
         }
+        var line = form ? form.closest('.cart-line') : null;
+        var linePrice = line ? line.querySelector('.cart-price') : null;
+        var subtotalEl = document.querySelector('[data-cart-subtotal]');
+        var saving = false;
+        var pending = false;
+
+        function paintLine() {
+            if (!linePrice) return;
+            var unit = parseFloat(linePrice.getAttribute('data-line-unit-ghs'));
+            if (!isFinite(unit)) return;
+            var lineGhs = unit * parseInt(input.value || '1', 10);
+            linePrice.setAttribute('data-money-ghs', lineGhs);
+            linePrice.textContent = formatMoney(convertGhs(lineGhs, currencyCfg), currencyCfg);
+        }
+
+        function saveQty() {
+            if (!form) {
+                paintLine();
+                return;
+            }
+            if (saving) {
+                pending = true;
+                return;
+            }
+            saving = true;
+            if (line) line.classList.add('is-saving');
+            post(form).then(function (res) {
+                if (!res.ok) {
+                    toast(res.message || 'Could not update the quantity.', 'error');
+                    return;
+                }
+                paintLine();
+                updateCartBadge(res.count);
+                if (subtotalEl && res.total) {
+                    subtotalEl.textContent = res.total;
+                    var sum = 0;
+                    document.querySelectorAll('.cart-price[data-money-ghs]').forEach(function (el) {
+                        var value = parseFloat(el.getAttribute('data-money-ghs'));
+                        if (isFinite(value)) sum += value;
+                    });
+                    subtotalEl.setAttribute('data-money-ghs', sum);
+                }
+            }).catch(function () {
+                pending = false;
+                toast('Could not update the quantity.', 'error');
+            }).then(function () {
+                saving = false;
+                if (line) line.classList.remove('is-saving');
+                if (pending) {
+                    pending = false;
+                    saveQty();
+                }
+            });
+        }
+
         function bump(delta) {
             input.value = parseInt(input.value || '1', 10) + delta;
             clamp();
-            if (form) form.submit();
+            saveQty();
         }
         if (minus) minus.addEventListener('click', function () { bump(-1); });
         if (plus) plus.addEventListener('click', function () { bump(1); });
         if (form) {
-            input.addEventListener('change', function () { clamp(); form.submit(); });
+            input.addEventListener('change', function () { clamp(); saveQty(); });
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                clamp();
+                saveQty();
+            });
         }
+    });
+
+    /* ---------- Cart: remove a line without reloading ---------- */
+    document.querySelectorAll('form[data-cart-remove]').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var line = form.closest('.cart-line');
+            var btn = form.querySelector('button');
+            if (btn) btn.disabled = true;
+            post(form).then(function (res) {
+                if (!res.ok) {
+                    toast(res.message || 'Could not remove that print.', 'error');
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+                if (line) line.remove();
+                updateCartBadge(res.count);
+                if (res.count < 1) {
+                    window.location.reload();
+                    return;
+                }
+                var subtotalEl = document.querySelector('[data-cart-subtotal]');
+                if (subtotalEl) {
+                    if (res.total) subtotalEl.textContent = res.total;
+                    var sum = 0;
+                    document.querySelectorAll('.cart-price[data-money-ghs]').forEach(function (el) {
+                        var value = parseFloat(el.getAttribute('data-money-ghs'));
+                        if (isFinite(value)) sum += value;
+                    });
+                    subtotalEl.setAttribute('data-money-ghs', sum);
+                }
+            }).catch(function () {
+                toast('Could not remove that print.', 'error');
+                if (btn) btn.disabled = false;
+            });
+        });
     });
 
     /* ---------- Add to cart / Buy it now ---------- */
@@ -990,7 +1149,10 @@
             if (!v) { priceEl.textContent = '-'; idInput.value = ''; return; }
 
             idInput.value = v.id;
-            priceEl.textContent = money(v.price);
+            priceEl.textContent = formatMoney(
+                v.price_ghs != null ? convertGhs(v.price_ghs, currencyCfg) : v.price,
+                currencyCfg
+            );
             if (noteEl) noteEl.textContent = '';
 
             if (stageFrame) {
@@ -1006,6 +1168,7 @@
         if (firstMedium) firstMedium.checked = true;
         renderSizes();
         update();
+        form.addEventListener('ask:currency', update);
 
         form.addEventListener('change', function (e) {
             if (e.target.name === 'medium') renderSizes();
@@ -2664,8 +2827,12 @@
             menu.hidden = !open;
             trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
         };
+        var currencyBusy = false;
 
-        var submitCountry = function (country) {
+        var submitCountry = function (country, option) {
+            if (currencyBusy) return;
+            currencyBusy = true;
+            trigger.disabled = true;
             countryInput.value = country;
             var data = new FormData(form);
             if (!data.has('csrf_token')) data.append('csrf_token', csrf);
@@ -2675,12 +2842,38 @@
                 credentials: 'same-origin',
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
             }).then(function (r) { return r.json(); }).then(function (out) {
-                if (out.ok) {
+                if (!out.ok) {
+                    currencyBusy = false;
+                    trigger.disabled = false;
+                    toast(out.message || 'Could not update currency.', 'error');
+                    return;
+                }
+                if (!out.currency) {
                     window.location.reload();
                     return;
                 }
-                toast(out.message || 'Could not update currency.', 'error');
+                if (option) {
+                    menu.querySelectorAll('[data-currency-option]').forEach(function (el) {
+                        var active = el === option;
+                        el.classList.toggle('is-active', active);
+                        el.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+                    var chosenFlag = option.querySelector('.currency-option-flag');
+                    var triggerFlag = trigger.querySelector('.currency-trigger-flag');
+                    if (chosenFlag && triggerFlag) triggerFlag.textContent = chosenFlag.textContent;
+                    var triggerPlace = trigger.querySelector('.currency-trigger-place');
+                    if (triggerPlace) triggerPlace.textContent = option.getAttribute('data-place') || '';
+                    var triggerCode = trigger.querySelector('.currency-trigger-code');
+                    if (triggerCode) triggerCode.textContent = option.getAttribute('data-currency') || '';
+                    trigger.setAttribute('title', 'Prices for ' + country + ' (' + (option.getAttribute('data-currency') || '') + ')');
+                }
+                repricePage(out.currency);
+                toast(out.message || 'Prices updated.', 'success');
+                currencyBusy = false;
+                trigger.disabled = false;
             }).catch(function () {
+                currencyBusy = false;
+                trigger.disabled = false;
                 form.submit();
             });
         };
@@ -2701,7 +2894,7 @@
                     return;
                 }
                 setOpen(false);
-                submitCountry(country);
+                submitCountry(country, option);
             });
         });
 
@@ -2712,6 +2905,65 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') setOpen(false);
         });
+    });
+
+    /* ---------- Shop filters: swap the grid without reloading ---------- */
+    document.querySelectorAll('[data-shop-filters]').forEach(function (form) {
+        var results = document.querySelector('[data-shop-results]');
+        if (!results) return;
+        var search = form.querySelector('[data-shop-search]');
+        var timer = null;
+        var controller = null;
+        var seq = 0;
+
+        var load = function () {
+            var mine = ++seq;
+            var clean = new URLSearchParams();
+            new FormData(form).forEach(function (value, key) {
+                if (String(value).trim() !== '') clean.append(key, value);
+            });
+            var url = new URL(form.action || window.location.href, window.location.href);
+            url.search = clean.toString();
+
+            if (controller) controller.abort();
+            controller = new AbortController();
+            results.classList.add('is-loading');
+            fetch(url.href, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: controller.signal
+            }).then(function (r) { return r.text(); }).then(function (html) {
+                if (mine !== seq) return;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var fresh = doc.querySelector('[data-shop-results]');
+                if (!fresh) {
+                    window.location.href = url.href;
+                    return;
+                }
+                var head = document.querySelector('[data-shop-head]');
+                var freshHead = doc.querySelector('[data-shop-head]');
+                if (head && freshHead) head.innerHTML = freshHead.innerHTML;
+                results.innerHTML = fresh.innerHTML;
+                bindAjaxForms(results);
+                if (doc.title) document.title = doc.title;
+                window.history.replaceState({}, '', url.href);
+            }).catch(function (err) {
+                if (mine === seq && (!err || err.name !== 'AbortError')) window.location.href = url.href;
+            }).then(function () {
+                if (mine === seq) results.classList.remove('is-loading');
+            });
+        };
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            load();
+        });
+        if (search) {
+            search.addEventListener('input', function () {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(load, 260);
+            });
+        }
     });
 
     /* ---------- Landing home: full-bleed crossfade + soft header/parallax ---------- */

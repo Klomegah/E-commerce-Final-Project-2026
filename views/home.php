@@ -145,7 +145,11 @@ require __DIR__ . '/layout/header.php';
                         <span class="home-card-frame"><?= print_visual($p) ?></span>
                         <span class="home-card-meta">
                             <strong><?= e($p['title']) ?></strong>
-                            <span><?= $p['from_price'] !== null && $p['from_price'] !== '' ? 'from ' . e(money($p['from_price'])) : 'Price on request' ?></span>
+                            <?php if ($p['from_price'] !== null && $p['from_price'] !== ''): ?>
+                                <span>from <span data-money-ghs="<?= money_ghs($p['from_price']) ?>"><?= money($p['from_price']) ?></span></span>
+                            <?php else: ?>
+                                <span>Price on request</span>
+                            <?php endif; ?>
                         </span>
                     </a>
                 <?php endforeach; ?>

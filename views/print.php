@@ -34,6 +34,7 @@ $variantData = array_map(static function ($v) {
         'size' => $v['size_label'],
         'medium' => $v['medium'],
         'price' => ask_convert_from_ghs((float) $v['price']),
+        'price_ghs' => (float) $v['price'],
     ];
 }, $variants);
 

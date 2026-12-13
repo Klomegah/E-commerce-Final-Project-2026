@@ -21,7 +21,7 @@ $heartSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
         <div class="print-frame"><?= print_visual($p) ?></div>
         <div class="print-meta">
             <span class="print-title"><?= e($p['title']) ?></span>
-            <span class="print-price">from <?= money($p['from_price']) ?></span>
+            <span class="print-price">from <span data-money-ghs="<?= money_ghs($p['from_price']) ?>"><?= money($p['from_price']) ?></span></span>
         </div>
         <div class="print-sub">
             <span class="label"><?= e($p['code']) ?></span>

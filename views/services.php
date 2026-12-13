@@ -96,11 +96,11 @@ require __DIR__ . '/layout/header.php';
                     <h3><?= e($s['name']) ?></h3>
                     <p class="muted"><?= e($s['summary']) ?></p>
                     <?php if ((int) ($s['consult_free_minutes'] ?? 0) > 0): ?>
-                        <p class="hint">First <?= (int) $s['consult_free_minutes'] ?> minutes free · then <?= money($s['price']) ?></p>
+                        <p class="hint">First <?= (int) $s['consult_free_minutes'] ?> minutes free · then <span data-money-ghs="<?= money_ghs($s['price']) ?>"><?= money($s['price']) ?></span></p>
                     <?php endif; ?>
                 </div>
                 <div class="service-foot">
-                    <span class="price"><?= money($s['price']) ?></span>
+                    <span class="price" data-money-ghs="<?= money_ghs($s['price']) ?>"><?= money($s['price']) ?></span>
                     <span class="label"><?= e($s['duration']) ?></span>
                 </div>
                 <div class="cta-pair">
@@ -110,6 +110,7 @@ require __DIR__ . '/layout/header.php';
                             data-link="<?= e($href ?: '') ?>"
                             data-consult="<?= (int) ($s['consult_free_minutes'] ?? 0) > 0 ? '1' : '0' ?>"
                             data-free="<?= (int) ($s['consult_free_minutes'] ?? 0) ?>"
+                            data-price-ghs="<?= money_ghs($s['price']) ?>"
                             data-price="<?= e(money($s['price'])) ?>">Details</button>
                     <a class="btn btn-primary btn-sm" href="?service=<?= (int) $s['service_id'] ?>#enquire">Book</a>
                 </div>
@@ -158,6 +159,7 @@ require __DIR__ . '/layout/header.php';
                     <?php foreach ($services as $s): ?>
                         <?php $sid = (int) $s['service_id']; ?>
                         <option value="<?= $sid ?>" data-fixed="<?= $s['price_type'] === 'fixed' ? '1' : '0' ?>"
+                                data-price-ghs="<?= $s['price_type'] === 'fixed' ? money_ghs($s['price']) : '' ?>"
                                 data-price="<?= $s['price_type'] === 'fixed' ? e(money($s['price'])) : '' ?>"
                                 data-has-slots="<?= !empty($slotsByService[$sid]) ? '1' : '0' ?>"
                                 data-has-schedule="<?= !empty($scheduleByService[$sid]) ? '1' : '0' ?>"

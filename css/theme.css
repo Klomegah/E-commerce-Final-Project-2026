@@ -308,11 +308,22 @@ html[data-theme="light"] .progress li.done::after {
     border-color: var(--ink);
 }
 html[data-theme="light"] .qty-stepper {
-    border-color: var(--ink);
-    background: var(--field-bg);
+    border-color: var(--line-strong);
+    background: var(--surface);
 }
-html[data-theme="light"] .qty-stepper button,
-html[data-theme="light"] .qty-stepper .qty-input { color: var(--ink); }
+html[data-theme="light"] .qty-stepper button {
+    background: var(--surface);
+    color: var(--ink);
+}
+html[data-theme="light"] .qty-stepper button:hover,
+html[data-theme="light"] .qty-stepper button:focus-visible {
+    background: var(--brass-soft);
+    color: var(--ink);
+}
+html[data-theme="light"] .qty-stepper .qty-input {
+    background: var(--surface) !important;
+    color: var(--ink);
+}
 html[data-theme="light"] .account-settings-link { color: var(--ink); }
 html[data-theme="light"] .account-settings-link:hover {
     background: var(--ink);

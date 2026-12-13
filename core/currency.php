@@ -289,6 +289,16 @@ function money_base($amount)
     return money_fmt((float) $amount, ASK_BASE_CURRENCY);
 }
 
+/**
+ * Machine-readable GHS amount for elements that change currency in the
+ * browser. The visible text is still rendered by money(); this attribute
+ * lets app.js re-price it without reloading the page.
+ */
+function money_ghs($amountGhs)
+{
+    return number_format((float) $amountGhs, 4, '.', '');
+}
+
 /** JSON blob for the front-end money() helper. */
 function ask_currency_js_config()
 {
@@ -296,9 +306,11 @@ function ask_currency_js_config()
     return [
         'code' => $meta['code'],
         'symbol' => $meta['symbol'],
+        'label' => $meta['label'],
         'locale' => $meta['locale'],
         'decimals' => (int) $meta['decimals'],
         'rate' => (float) (ask_fx_from_ghs()[$meta['code']] ?? 1),
+        'rates' => ask_fx_from_ghs(),
         'country' => ask_active_country(),
     ];
 }

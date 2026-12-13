@@ -60,7 +60,7 @@ require __DIR__ . '/layout/header.php';
                 <div class="summary-row wishlist-row">
                     <span>
                         <a class="text-link" href="<?= BASE_URL ?>views/print.php?slug=<?= urlencode($p['slug']) ?>"><?= e($p['title']) ?></a>
-                        <span class="muted"> · from <?= money($p['from_price'] ?? 0) ?></span>
+                        <span class="muted"> · from <span data-money-ghs="<?= money_ghs($p['from_price'] ?? 0) ?>"><?= money($p['from_price'] ?? 0) ?></span></span>
                     </span>
                     <form action="<?= BASE_URL ?>actions/wishlist_action.php" method="post" data-ajax-form>
                         <?= ask_csrf_field() ?>
@@ -114,7 +114,7 @@ require __DIR__ . '/layout/header.php';
                         <td><?= e($b['service_name']) ?></td>
                         <td><?= $when ? ask_datetime($when) : '—' ?></td>
                         <td><span class="badge badge-outline"><?= e(booking_status_label($b['status'], $b['payment_link_sent_at'] ?? null)) ?></span></td>
-                        <td><?= $b['amount'] !== null ? money($b['amount']) : '—' ?></td>
+                        <td><?php if ($b['amount'] !== null): ?><span data-money-ghs="<?= money_ghs($b['amount']) ?>"><?= money($b['amount']) ?></span><?php else: ?>—<?php endif; ?></td>
                         <td class="row-actions"><a class="btn btn-outline btn-sm" href="<?= BASE_URL ?>views/booking.php?id=<?= (int) $b['booking_id'] ?>">View</a></td>
                     </tr>
                 <?php endforeach; ?>

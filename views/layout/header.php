@@ -95,6 +95,7 @@ $navActive = $navActive ?? '';
                                 data-currency-option
                                 data-country="<?= e($c) ?>"
                                 data-currency="<?= e($code) ?>"
+                                data-place="<?= e($c === 'Other' ? 'INT' : ask_country_iso($c)) ?>"
                             >
                                 <span class="currency-option-flag" aria-hidden="true"><?= e(ask_country_flag($c)) ?></span>
                                 <span class="currency-option-code"><?= e($code) ?></span>
