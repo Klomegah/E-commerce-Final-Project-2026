@@ -45,7 +45,7 @@ require __DIR__ . '/../layout/admin_header.php';
 ?>
 <link rel="stylesheet" href="<?= asset_url('css/behind_writer.css') ?>">
 
-<form class="writer-flow" action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" enctype="multipart/form-data" data-writer>
+<form class="writer-flow" action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" novalidate enctype="multipart/form-data" data-writer>
     <?= ask_csrf_field() ?>
     <input type="hidden" name="op" value="save">
     <input type="hidden" name="behind_id" value="<?= (int) ($editing['behind_id'] ?? 0) ?>">
@@ -114,7 +114,7 @@ require __DIR__ . '/../layout/admin_header.php';
 </form>
 
 <?php if ($editing): ?>
-<form id="delete-story" action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" data-confirm="Delete this story?">
+<form id="delete-story" action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" novalidate data-confirm="Delete this story?">
     <?= ask_csrf_field() ?>
     <input type="hidden" name="op" value="delete">
     <input type="hidden" name="behind_id" value="<?= (int) $editing['behind_id'] ?>">

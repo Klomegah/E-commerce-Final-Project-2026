@@ -34,7 +34,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td class="row-actions">
                         <div class="act-pair">
                             <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $r['medium_id'] ?>">Edit</a>
-                            <form action="<?= BASE_URL ?>actions/admin_medium_action.php" method="post"
+                            <form action="<?= BASE_URL ?>actions/admin_medium_action.php" method="post" novalidate
                                   data-confirm="Remove medium “<?= e($r['label']) ?>”?">
                                 <?= ask_csrf_field() ?>
                                 <input type="hidden" name="op" value="delete">
@@ -50,10 +50,10 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
     <section class="card">
         <h2><?= $editing ? 'Edit' : 'Add medium' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_medium_action.php" method="post" class="form-stack">
+        <form action="<?= BASE_URL ?>actions/admin_medium_action.php" method="post" novalidate class="form-stack">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="medium_id" value="<?= (int) ($editing['medium_id'] ?? 0) ?>">
-            <label>Name<input name="label" required maxlength="120" placeholder="Canvas" value="<?= e($editing['label'] ?? '') ?>"></label>
+            <label>Name<input name="label" required maxlength="120" placeholder="Canvas" value="<?= e(ask_old('label', $editing['label'] ?? '')) ?>"></label>
             <input type="hidden" name="sort_order" value="<?= (int) ($editing['sort_order'] ?? (count($rows) + 1)) ?>">
             <div class="form-actions">
                 <button class="btn btn-primary btn-sm"><?= $editing ? 'Save' : 'Add medium' ?></button>

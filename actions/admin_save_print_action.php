@@ -19,13 +19,13 @@ require_admin();
 $id = (int) ($_POST['print_id'] ?? 0);
 $back = BASE_URL . 'views/admin/print_form.php' . ($id ? '?id=' . $id : '');
 
-[$printId, $error] = (new PrintController())->saveFromForm(
+[$printId, $error, $errors] = array_pad((new PrintController())->saveFromForm(
     $id,
     $_POST,
     $_FILES['image'] ?? null
-);
+), 3, []);
 if (!$printId) {
-    ask_form_error($error, [], $back);
+    ask_form_error($error, is_array($errors) ? $errors : [], $back);
 }
 ask_form_success(
     BASE_URL . 'views/admin/prints.php',

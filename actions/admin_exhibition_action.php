@@ -25,18 +25,24 @@ if ($op === 'delete') {
 }
 
 $id = (int) ($_POST['exhibition_id'] ?? 0);
-$title = trim($_POST['title'] ?? '');
-if ($title === '') {
-    ask_form_error('Title is required.', ['title' => 'Required'], $back . ($id ? '?edit=' . $id : ''));
-}
+$editBack = $back . ($id ? '?edit=' . $id : '');
+[$in, $errors] = ask_validate([
+    'title' => ['required' => true, 'label' => 'Title', 'max' => 200],
+    'venue' => ['label' => 'Venue', 'max' => 200],
+    'location' => ['label' => 'Location', 'max' => 150],
+    'year_label' => ['label' => 'Year / dates', 'max' => 40],
+    'url' => ['label' => 'Link', 'type' => 'url', 'max' => 500],
+    'note' => ['label' => 'Note', 'max' => 2000],
+]);
+ask_reject($errors, $editBack);
 
 $id = $model->save($id, [
-    'title' => $title,
-    'venue' => trim($_POST['venue'] ?? ''),
-    'location' => trim($_POST['location'] ?? ''),
-    'year_label' => trim($_POST['year_label'] ?? ''),
-    'url' => trim($_POST['url'] ?? ''),
-    'note' => trim($_POST['note'] ?? ''),
+    'title' => $in['title'],
+    'venue' => $in['venue'],
+    'location' => $in['location'],
+    'year_label' => $in['year_label'],
+    'url' => $in['url'],
+    'note' => $in['note'],
     'is_active' => 1,
 ]);
 

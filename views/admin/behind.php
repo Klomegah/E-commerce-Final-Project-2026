@@ -47,7 +47,7 @@ require __DIR__ . '/../layout/admin_header.php';
                 <td class="row-actions">
                     <div class="act-pair">
                         <a class="btn btn-edit btn-sm" href="behind_write.php?id=<?= (int) $r['behind_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" data-confirm="Delete this story?">
+                        <form action="<?= BASE_URL ?>actions/admin_behind_action.php" method="post" novalidate data-confirm="Delete this story?">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="delete">
                             <input type="hidden" name="behind_id" value="<?= (int) $r['behind_id'] ?>">

@@ -25,25 +25,29 @@ if ($op === 'delete') {
 }
 
 $id = (int) ($_POST['award_id'] ?? 0);
-$title = trim($_POST['title'] ?? '');
-$body = trim($_POST['body'] ?? '');
-if ($title === '' || $body === '') {
-    ask_form_error('Title and awarding body are required.', [], $back . ($id ? '?edit=' . $id : ''));
-}
-
+$editBack = $back . ($id ? '?edit=' . $id : '');
+[$in, $errors] = ask_validate([
+    'title' => ['required' => true, 'label' => 'Title', 'max' => 200],
+    'body' => ['required' => true, 'label' => 'Awarding body', 'max' => 200],
+    'year_label' => ['label' => 'Year', 'max' => 40],
+    'url' => ['label' => 'Link', 'type' => 'url', 'max' => 500],
+]);
 $relatedType = trim($_POST['related_type'] ?? '');
-if (!in_array($relatedType, ['portfolio', 'behind'], true)) {
-    $relatedType = '';
+if ($relatedType !== '' && !in_array($relatedType, ['portfolio', 'behind'], true)) {
+    $errors['related_type'] = 'Choose portfolio, Behind The Image, or none.';
 }
+ask_reject($errors, $editBack);
+$title = $in['title'];
+$body = $in['body'];
 [$image, $imageError] = ask_store_image($_FILES['image'] ?? null, 'award');
 if ($imageError) {
-    ask_form_error($imageError, [], $back . ($id ? '?edit=' . $id : ''));
+    ask_form_error($imageError, ['image' => $imageError], $editBack);
 }
 $savedId = $model->save($id, [
     'title' => $title,
     'body' => $body,
-    'year_label' => trim($_POST['year_label'] ?? ''),
-    'url' => trim($_POST['url'] ?? ''),
+    'year_label' => $in['year_label'],
+    'url' => $in['url'],
     'related_type' => $relatedType ?: null,
     'related_id' => (int) ($_POST['related_id'] ?? 0),
     'is_active' => 1,

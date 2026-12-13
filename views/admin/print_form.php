@@ -48,7 +48,7 @@ require __DIR__ . '/../layout/admin_header.php';
 <a href="prints.php" class="muted">← Prints</a>
 <h1><?= e($pageTitle) ?></h1>
 
-<form action="<?= BASE_URL ?>actions/admin_save_print_action.php" method="post" enctype="multipart/form-data" class="admin-cols" data-print-form data-default-medium="<?= e($defaultMedium) ?>">
+<form action="<?= BASE_URL ?>actions/admin_save_print_action.php" method="post" novalidate enctype="multipart/form-data" class="admin-cols" data-print-form data-default-medium="<?= e($defaultMedium) ?>">
     <?= ask_csrf_field() ?>
     <input type="hidden" name="print_id" value="<?= $id ?>">
 

@@ -93,7 +93,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php if (!$next): ?>
                 <p class="muted">No further steps for this order.</p>
             <?php else: ?>
-                <form action="<?= BASE_URL ?>actions/admin_order_action.php" method="post" class="form-stack" data-has-physical="1">
+                <form action="<?= BASE_URL ?>actions/admin_order_action.php" method="post" novalidate class="form-stack" data-has-physical="1">
                     <?= ask_csrf_field() ?>
                     <input type="hidden" name="op" value="status">
                     <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">

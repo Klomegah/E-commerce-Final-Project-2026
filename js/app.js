@@ -565,12 +565,8 @@
             form.removeAttribute('data-confirmed');
             e.preventDefault();
             clearErrors(form);
-            var localErrors = clientValidate(form);
-            if (Object.keys(localErrors).length) {
-                showErrors(form, localErrors);
-                toast('Please check the highlighted fields.', 'error');
-                return;
-            }
+            /* Admin checks run in PHP. HTML required must not block the post. */
+            form.setAttribute('novalidate', 'novalidate');
             if (window.tinymce) window.tinymce.triggerSave();
             var data = new FormData(form, e.submitter || undefined);
             if (!data.has('csrf_token')) data.append('csrf_token', csrf);
@@ -2204,11 +2200,28 @@
         slides.querySelectorAll('[data-slide-row]').forEach(bindSlideFrame);
     }
 
+    function paintServerErrors(root) {
+        var node = (root || document).querySelector('script[data-server-errors]');
+        if (!node) return;
+        var errors = {};
+        try { errors = JSON.parse(node.textContent || '{}'); } catch (err) { errors = {}; }
+        node.remove();
+        var names = Object.keys(errors || {});
+        if (!names.length) return;
+        var input = document.querySelector('[name="' + names[0] + '"]');
+        var form = input && input.form;
+        if (form) showErrors(form, errors);
+    }
+
     function initAdminPage() {
+        document.querySelectorAll('.admin-main form').forEach(function (form) {
+            form.setAttribute('novalidate', 'novalidate');
+        });
         initAvailabilityCalendar();
         initPrintForm();
         initSiteForm();
         initOrderNote();
+        paintServerErrors(document);
     }
 
     /* Courier name and phone are required only when the order goes out for delivery. */

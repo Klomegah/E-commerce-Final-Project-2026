@@ -44,7 +44,7 @@ require __DIR__ . '/../layout/admin_header.php';
                         <td class="row-actions">
                             <div class="act-pair">
                                 <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $p['preset_id'] ?>">Edit</a>
-                                <form action="<?= BASE_URL ?>actions/admin_preset_action.php" method="post" data-confirm="Delete this preset?">
+                                <form action="<?= BASE_URL ?>actions/admin_preset_action.php" method="post" novalidate data-confirm="Delete this preset?">
                                     <?= ask_csrf_field() ?>
                                     <input type="hidden" name="op" value="delete">
                                     <input type="hidden" name="preset_id" value="<?= (int) $p['preset_id'] ?>">
@@ -82,7 +82,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
     <section class="card">
         <h2><?= $editing ? 'Edit ' . e($editing['code']) : 'New preset' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_preset_action.php" method="post" enctype="multipart/form-data" class="form-stack">
+        <form action="<?= BASE_URL ?>actions/admin_preset_action.php" method="post" novalidate enctype="multipart/form-data" class="form-stack">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="preset_id" value="<?= (int) ($editing['preset_id'] ?? 0) ?>">
             <label>Title<input name="title" required maxlength="150" placeholder="e.g. Harmattan Warm pack" value="<?= e($v('title')) ?>"></label>

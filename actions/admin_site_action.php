@@ -50,25 +50,57 @@ switch ($_POST['op'] ?? '') {
         foreach ($known as $settingKey) {
             $site->setSetting($settingKey, '');
         }
+        [$pageIn, $pageErrors] = ask_validate([
+            'about_title' => ['label' => 'Heading', 'max' => 200],
+            'about_body' => ['label' => 'Bio', 'max' => 8000],
+            'about_clients' => ['label' => 'Clients', 'max' => 2000],
+            'press_names' => ['label' => 'Press', 'max' => 2000],
+            'home_services' => ['label' => 'Services on the homepage', 'max' => 2000],
+            'owner_timezone' => ['label' => 'Timezone', 'max' => 64],
+        ]);
+        $tz = $pageIn['owner_timezone'] ?? '';
+        if ($tz !== '' && !in_array($tz, timezone_identifiers_list(), true)) {
+            $pageErrors['owner_timezone'] = 'Timezone must be a valid zone, for example Africa/Accra.';
+        }
         $extraLines = [];
+        $socialKnown = [];
         foreach ((array) ($_POST['social_rows'] ?? []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
             $label = trim($row['label'] ?? '');
             $url = trim($row['url'] ?? '');
+            if ($label === '' && $url === '') {
+                continue;
+            }
             if ($label === '' || $url === '') {
+                $pageErrors['social_rows'] = 'Each social needs both a name and a URL.';
+                continue;
+            }
+            if (mb_strlen($label) > 40) {
+                $pageErrors['social_rows'] = 'Social names must be 40 characters or fewer.';
+            }
+            $url = ask_http_url($url);
+            if ($url === '') {
+                $pageErrors['social_rows'] = 'Social URLs must be valid web addresses.';
                 continue;
             }
             $key = strtolower($label);
             if (isset($known[$key])) {
-                $site->setSetting($known[$key], $url);
+                $socialKnown[$known[$key]] = $url;
             } else {
                 $extraLines[] = $label . ' | ' . $url;
             }
+        }
+        ask_reject($pageErrors, $back);
+        foreach ($socialKnown as $settingKey => $url) {
+            $site->setSetting($settingKey, $url);
         }
         $site->setSetting('social_extra', implode("\n", $extraLines));
 
         foreach (['about_title', 'about_body', 'about_clients', 'press_names',
                   'owner_timezone', 'home_services'] as $key) {
-            $site->setSetting($key, trim($_POST[$key] ?? ''));
+            $site->setSetting($key, $pageIn[$key] ?? '');
         }
 
         /* Homepage crossfade slides: keep posted order, apply removes/replaces, append new. */
@@ -167,27 +199,34 @@ switch ($_POST['op'] ?? '') {
     case 'portfolio':
         $id = (int) ($_POST['item_id'] ?? 0);
         $back = BASE_URL . 'views/admin/portfolio.php' . ($id ? '?edit=' . $id : '');
+        [$in, $errors] = ask_validate([
+            'title' => ['required' => true, 'label' => 'Title', 'max' => 200],
+            'client' => ['label' => 'Client / context', 'max' => 200],
+            'description' => ['label' => 'Description', 'max' => 5000],
+            'video_url' => ['label' => 'Film link', 'max' => 500],
+            'press_label' => ['label' => 'Publication', 'max' => 200],
+            'press_url' => ['label' => 'Publication link', 'type' => 'url', 'max' => 500],
+            'year_made' => ['label' => 'Year', 'type' => 'int', 'min' => 0, 'maxnum' => (int) date('Y')],
+        ]);
+        if (($in['year_made'] ?? 0) > 0 && (int) $in['year_made'] < 1950) {
+            $errors['year_made'] = 'Year must be 1950 or later.';
+        }
+        if (($in['video_url'] ?? '') !== '' && video_embed_url($in['video_url']) === '') {
+            $errors['video_url'] = 'That film link isn\'t a YouTube or Vimeo video address.';
+        }
+        ask_reject($errors, $back);
         $d = [
-            'title' => trim($_POST['title'] ?? ''),
-            'client' => trim($_POST['client'] ?? ''),
-            'year_made' => (int) ($_POST['year_made'] ?? 0),
-            'description' => trim($_POST['description'] ?? ''),
-            'video_url' => trim($_POST['video_url'] ?? ''),
-            'press_label' => trim($_POST['press_label'] ?? ''),
-            'press_url' => trim($_POST['press_url'] ?? ''),
+            'title' => $in['title'],
+            'client' => $in['client'],
+            'year_made' => (int) $in['year_made'],
+            'description' => $in['description'],
+            'video_url' => $in['video_url'],
+            'press_label' => $in['press_label'],
+            'press_url' => $in['press_url'],
             'behind_id' => (int) ($_POST['behind_id'] ?? 0),
             'is_active' => 1,
             'on_homepage' => !empty($_POST['on_homepage']),
         ];
-        if ($d['title'] === '') {
-            ask_form_error('Please give the work a title.', [], $back);
-        }
-        if ($d['video_url'] !== '' && video_embed_url($d['video_url']) === '') {
-            ask_form_error('That film link isn\'t a YouTube or Vimeo video address.', [], $back);
-        }
-        if ($d['press_url'] !== '' && !filter_var($d['press_url'], FILTER_VALIDATE_URL)) {
-            ask_form_error('That publication link doesn\'t look like a valid URL.', [], $back);
-        }
         if ($d['press_url'] !== '' && $d['press_label'] === '') {
             $d['press_label'] = 'Featured elsewhere';
         }

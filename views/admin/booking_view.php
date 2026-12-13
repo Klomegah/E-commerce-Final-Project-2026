@@ -48,7 +48,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <?php if (!$paid): ?>
         <section class="card">
             <h2>Send payment link</h2>
-            <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" class="form-stack"
+            <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" novalidate class="form-stack"
                   data-confirm="Email the payment link to <?= e($b['email']) ?>?">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="send_link">
@@ -66,7 +66,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
         <section class="card">
             <h2>Status</h2>
-            <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" class="form-stack">
+            <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" novalidate class="form-stack">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="status">
                 <input type="hidden" name="booking_id" value="<?= (int) $b['booking_id'] ?>">
@@ -81,7 +81,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
         <section class="card">
             <h2>Internal notes</h2>
-            <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" class="form-stack">
+            <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" novalidate class="form-stack">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="notes">
                 <input type="hidden" name="booking_id" value="<?= (int) $b['booking_id'] ?>">

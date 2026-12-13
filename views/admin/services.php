@@ -58,7 +58,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td class="row-actions">
                         <div class="act-pair">
                             <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $row['service_id'] ?>">Edit</a>
-                            <form action="<?= BASE_URL ?>actions/admin_save_service_action.php" method="post" data-confirm="Delete this service?">
+                            <form action="<?= BASE_URL ?>actions/admin_save_service_action.php" method="post" novalidate data-confirm="Delete this service?">
                                 <?= ask_csrf_field() ?>
                                 <input type="hidden" name="op" value="delete">
                                 <input type="hidden" name="service_id" value="<?= (int) $row['service_id'] ?>">
@@ -73,7 +73,7 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
     <section class="card">
         <h2><?= $editing ? 'Edit ' . e($editing['name']) : 'New service' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_save_service_action.php" method="post" class="form-stack">
+        <form action="<?= BASE_URL ?>actions/admin_save_service_action.php" method="post" novalidate class="form-stack">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="service_id" value="<?= (int) ($editing['service_id'] ?? 0) ?>">
             <label>Name<input name="name" required value="<?= e($s('name')) ?>"></label>

@@ -43,7 +43,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td class="row-actions">
                         <div class="act-pair">
                             <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
-                            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Delete this work?">
+                            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate data-confirm="Delete this work?">
                                 <?= ask_csrf_field() ?>
                                 <input type="hidden" name="op" value="delete_portfolio">
                                 <input type="hidden" name="item_id" value="<?= (int) $i['item_id'] ?>">
@@ -58,7 +58,7 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
     <section class="card">
         <h2><?= $editing ? 'Edit ' . e($editing['title']) : 'Add work' ?></h2>
-        <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" enctype="multipart/form-data" class="form-stack">
+        <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate enctype="multipart/form-data" class="form-stack">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="portfolio">
             <input type="hidden" name="item_id" value="<?= (int) ($editing['item_id'] ?? 0) ?>">
@@ -105,7 +105,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <button class="btn btn-primary btn-sm">Save</button>
         </form>
         <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" data-confirm="Remove this work from the portfolio?">
+            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate data-confirm="Remove this work from the portfolio?">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="delete_portfolio">
                 <input type="hidden" name="item_id" value="<?= (int) $editing['item_id'] ?>">

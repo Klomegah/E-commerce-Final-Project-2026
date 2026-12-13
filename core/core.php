@@ -612,12 +612,110 @@ function e($value)
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Server-side checks for posted fields. HTML required is not enough.
+ * Each rule may set: required, label, max, minlen, type (text|email|url|number|int|enum),
+ * min, maxnum, options.
+ * Returns [clean values, field => message].
+ */
+function ask_validate(array $rules, array $source = null)
+{
+    $source = $source ?? $_POST;
+    $values = [];
+    $errors = [];
+    foreach ($rules as $name => $rule) {
+        $raw = $source[$name] ?? '';
+        $value = is_string($raw) ? trim($raw) : (is_numeric($raw) ? trim((string) $raw) : '');
+        $label = $rule['label'] ?? 'This field';
+        $type = $rule['type'] ?? 'text';
+        $max = (int) ($rule['max'] ?? 0);
+        $minLen = (int) ($rule['minlen'] ?? 0);
+
+        if (!empty($rule['required']) && $value === '') {
+            $errors[$name] = $label . ' is required.';
+            $values[$name] = $type === 'int' || $type === 'number' ? 0 : '';
+            continue;
+        }
+        if ($value === '') {
+            $values[$name] = $type === 'int' || $type === 'number' ? 0 : '';
+            continue;
+        }
+        if ($max > 0 && mb_strlen($value) > $max) {
+            $errors[$name] = $label . ' must be ' . $max . ' characters or fewer.';
+        } elseif ($minLen > 0 && mb_strlen($value) < $minLen) {
+            $errors[$name] = $label . ' must be at least ' . $minLen . ' characters.';
+        } elseif ($type === 'url') {
+            $url = ask_http_url($value);
+            if ($url === '') {
+                $errors[$name] = $label . ' must be a valid web address.';
+            } else {
+                $value = $url;
+            }
+        } elseif ($type === 'email' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+            $errors[$name] = $label . ' must be a valid email address.';
+        } elseif ($type === 'number' || $type === 'int') {
+            if (!is_numeric($value)) {
+                $errors[$name] = $label . ' must be a number.';
+            } else {
+                $num = $type === 'int' ? (int) $value : round((float) $value, 2);
+                if (isset($rule['min']) && $num < $rule['min']) {
+                    $errors[$name] = $label . ' must be at least ' . $rule['min'] . '.';
+                } elseif (isset($rule['maxnum']) && $num > $rule['maxnum']) {
+                    $errors[$name] = $label . ' must be ' . $rule['maxnum'] . ' or less.';
+                } else {
+                    $value = $num;
+                }
+            }
+        } elseif ($type === 'enum') {
+            $options = $rule['options'] ?? [];
+            if (!in_array($value, $options, true)) {
+                $errors[$name] = 'Choose a valid ' . strtolower($label) . '.';
+            }
+        }
+        $values[$name] = $value;
+    }
+    return [$values, $errors];
+}
+
+/** Stops the request when server-side checks failed. */
+function ask_reject(array $errors, $backUrl = null)
+{
+    if (!$errors) {
+        return;
+    }
+    ask_form_error((string) reset($errors), $errors, $backUrl);
+}
+
+/** Courier line emailed to the buyer: a name and a callable number. */
+function ask_courier_note_issue($note)
+{
+    $note = trim((string) $note);
+    if ($note === '') {
+        return 'Add the courier’s name and phone number. It is emailed to the buyer.';
+    }
+    if (mb_strlen($note) > 500) {
+        return 'Keep the courier note under 500 characters.';
+    }
+    if (!preg_match('/\p{L}/u', $note)) {
+        return 'Include the courier’s name as well as their phone number.';
+    }
+    $digits = preg_replace('/\D+/', '', $note);
+    if (strlen($digits) < 9 || strlen($digits) > 15) {
+        return 'Include a phone number the buyer can call, for example 024 000 0000.';
+    }
+    return '';
+}
+
 function ask_form_error($message, array $fieldErrors = [], $backUrl = null)
 {
+    if ($message === '' && $fieldErrors) {
+        $message = (string) reset($fieldErrors);
+    }
     if (ask_is_ajax()) {
         ask_json(['ok' => false, 'message' => $message, 'errors' => $fieldErrors], 422);
     }
 
+    $_SESSION['field_errors'] = $fieldErrors;
     $old = $_POST;
     foreach (array_keys($old) as $key) {
         if (stripos($key, 'pass') !== false || $key === 'csrf_token') {
@@ -705,7 +803,7 @@ function ask_form_success($redirectUrl, $message = '')
     if ($message !== '') {
         $_SESSION['success'] = $message;
     }
-    unset($_SESSION['old_input']);
+    unset($_SESSION['old_input'], $_SESSION['field_errors']);
 
     if (ask_is_ajax()) {
         ask_json(['ok' => true, 'redirect' => $redirectUrl, 'message' => $message]);
@@ -716,6 +814,13 @@ function ask_form_success($redirectUrl, $message = '')
 function ask_old($key, $default = '')
 {
     return $_SESSION['old_input'][$key] ?? $default;
+}
+
+function ask_take_field_errors()
+{
+    $errors = $_SESSION['field_errors'] ?? [];
+    unset($_SESSION['field_errors']);
+    return is_array($errors) ? $errors : [];
 }
 
 function ask_forget_old()

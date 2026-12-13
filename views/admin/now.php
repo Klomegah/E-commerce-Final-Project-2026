@@ -29,7 +29,7 @@ require __DIR__ . '/../layout/admin_header.php';
 ?>
 <div class="page-title-row">
     <h1>Narrating Our Waka (NOW)</h1>
-    <form class="film-sort" action="<?= BASE_URL ?>actions/admin_now_action.php" method="post">
+    <form class="film-sort" action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" novalidate>
         <?= ask_csrf_field() ?>
         <input type="hidden" name="op" value="sort">
         <label>Order
@@ -66,14 +66,14 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td class="row-actions">
                         <div class="act-pair">
                         <?php if ($sort === 'custom'): ?>
-                            <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post">
+                            <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" novalidate>
                                 <?= ask_csrf_field() ?>
                                 <input type="hidden" name="op" value="move">
                                 <input type="hidden" name="film_id" value="<?= (int) $r['film_id'] ?>">
                                 <input type="hidden" name="dir" value="-1">
                                 <button class="btn btn-outline btn-sm" type="submit">Up</button>
                             </form>
-                            <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post">
+                            <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" novalidate>
                                 <?= ask_csrf_field() ?>
                                 <input type="hidden" name="op" value="move">
                                 <input type="hidden" name="film_id" value="<?= (int) $r['film_id'] ?>">
@@ -82,7 +82,7 @@ require __DIR__ . '/../layout/admin_header.php';
                             </form>
                         <?php endif; ?>
                         <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $r['film_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" data-confirm="Remove this film from Narrating Our Waka (NOW)?">
+                        <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" novalidate data-confirm="Remove this film from Narrating Our Waka (NOW)?">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="delete">
                             <input type="hidden" name="film_id" value="<?= (int) $r['film_id'] ?>">
@@ -97,7 +97,7 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
     <section class="card form-stack">
         <h2><?= $editing ? 'Edit film' : 'Add film' ?></h2>
-        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_now_action.php" method="post">
+        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" novalidate>
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save">
             <input type="hidden" name="film_id" value="<?= (int) ($editing['film_id'] ?? 0) ?>">
@@ -111,7 +111,7 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
         </form>
         <?php if ($editing): ?>
-            <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" data-confirm="Remove this film from Narrating Our Waka (NOW)?" style="margin-top:16px">
+            <form action="<?= BASE_URL ?>actions/admin_now_action.php" method="post" novalidate data-confirm="Remove this film from Narrating Our Waka (NOW)?" style="margin-top:16px">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="op" value="delete">
                 <input type="hidden" name="film_id" value="<?= (int) $editing['film_id'] ?>">

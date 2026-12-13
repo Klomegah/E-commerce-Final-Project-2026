@@ -41,7 +41,7 @@ require __DIR__ . '/../layout/admin_header.php';
                     <td class="row-actions">
                         <div class="act-pair">
                             <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $r['exhibition_id'] ?>">Edit</a>
-                            <form action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" data-confirm="Delete this exhibition?">
+                            <form action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" novalidate data-confirm="Delete this exhibition?">
                                 <?= ask_csrf_field() ?>
                                 <input type="hidden" name="op" value="delete">
                                 <input type="hidden" name="exhibition_id" value="<?= (int) $r['exhibition_id'] ?>">
@@ -57,7 +57,7 @@ require __DIR__ . '/../layout/admin_header.php';
 
     <section class="card form-stack">
         <h2><?= $editing ? 'Edit' : 'Add exhibition' ?></h2>
-        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" enctype="multipart/form-data">
+        <form class="form-stack" action="<?= BASE_URL ?>actions/admin_exhibition_action.php" method="post" novalidate enctype="multipart/form-data">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save">
             <input type="hidden" name="exhibition_id" value="<?= (int) ($editing['exhibition_id'] ?? 0) ?>">

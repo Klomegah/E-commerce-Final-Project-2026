@@ -44,7 +44,7 @@ $adminActive = 'site';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
 <h1>Home &amp; About</h1>
-<form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" enctype="multipart/form-data" data-site-form>
+<form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate enctype="multipart/form-data" data-site-form>
     <?= ask_csrf_field() ?>
     <input type="hidden" name="op" value="pages">
 

@@ -61,14 +61,14 @@ require __DIR__ . '/../layout/admin_header.php';
                 <td class="row-actions">
                     <div class="act-pair">
                     <?php if ($trashed): ?>
-                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post">
+                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" novalidate>
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="restore">
                             <input type="hidden" name="print_id" value="<?= (int) $p['print_id'] ?>">
                             <input type="hidden" name="trashed" value="1">
                             <button class="btn btn-outline btn-sm" type="submit">Restore</button>
                         </form>
-                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" data-confirm="Permanently delete this print? This cannot be undone.">
+                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" novalidate data-confirm="Permanently delete this print? This cannot be undone.">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="purge">
                             <input type="hidden" name="print_id" value="<?= (int) $p['print_id'] ?>">
@@ -77,7 +77,7 @@ require __DIR__ . '/../layout/admin_header.php';
                         </form>
                     <?php else: ?>
                         <a class="btn btn-edit btn-sm" href="print_form.php?id=<?= (int) $p['print_id'] ?>">Edit</a>
-                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" data-confirm="Delete this print from the shop? You can restore it from the bin.">
+                        <form action="<?= BASE_URL ?>actions/admin_print_action.php" method="post" novalidate data-confirm="Delete this print from the shop? You can restore it from the bin.">
                             <?= ask_csrf_field() ?>
                             <input type="hidden" name="op" value="trash">
                             <input type="hidden" name="print_id" value="<?= (int) $p['print_id'] ?>">

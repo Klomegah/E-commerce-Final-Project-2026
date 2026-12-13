@@ -26,16 +26,19 @@ if ($op === 'delete') {
 }
 
 $id = (int) ($_POST['credit_id'] ?? 0);
-$name = trim($_POST['name'] ?? '');
-if ($name === '') {
-    ask_form_error('Name is required.', ['name' => 'Required'], $back . ($id ? '?edit=' . $id : ''));
-}
+$editBack = $back . ($id ? '?edit=' . $id : '');
+[$in, $errors] = ask_validate([
+    'name' => ['required' => true, 'label' => 'Name', 'max' => 150],
+    'url' => ['label' => 'Link', 'type' => 'url', 'max' => 500],
+    'kind' => ['required' => true, 'label' => 'Shown as', 'type' => 'enum', 'options' => ['press', 'client']],
+]);
+ask_reject($errors, $editBack);
 
 $existing = $id > 0 ? $model->getById($id) : null;
 $id = $model->save($id, [
-    'name' => $name,
-    'url' => trim($_POST['url'] ?? ''),
-    'kind' => $_POST['kind'] ?? 'client',
+    'name' => $in['name'],
+    'url' => $in['url'],
+    'kind' => $in['kind'],
     'show_marquee' => 1,
     'is_active' => 1,
     'sort_order' => $existing ? (int) $existing['sort_order'] : 0,

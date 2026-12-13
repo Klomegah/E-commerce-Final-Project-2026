@@ -21,11 +21,16 @@ $services = new ServiceClass();
 
 switch ($_POST['op'] ?? '') {
     case 'send_link':
-        $amount = (float) ($_POST['amount'] ?? 0);
-        if ($amount <= 0) {
-            ask_form_error('Enter the agreed amount before sending the payment link.', [], $back);
+        [$in, $errors] = ask_validate([
+            'amount' => ['required' => true, 'label' => 'Amount (GH₵)', 'type' => 'number', 'min' => 1, 'maxnum' => 1000000],
+            'amount_note' => ['label' => 'Note', 'max' => 500],
+        ]);
+        if ($id < 1) {
+            $errors['booking_id'] = 'Booking not found.';
         }
-        [$sent, $error] = (new BookingController())->sendPaymentLink($id, $amount, trim($_POST['amount_note'] ?? ''));
+        ask_reject($errors, $back);
+        $amount = (float) $in['amount'];
+        [$sent, $error] = (new BookingController())->sendPaymentLink($id, $amount, $in['amount_note']);
         if ($error) {
             ask_form_error($error, [], $back);
         }
@@ -36,13 +41,17 @@ switch ($_POST['op'] ?? '') {
     case 'status':
         $status = (string) ($_POST['status'] ?? '');
         if (!isset(BOOKING_STATUSES[$status]) || in_array($status, ['paid', 'awaiting_payment'], true)) {
-            ask_form_error('Choose a valid status.', [], $back);
+            ask_form_error('Choose a valid status.', ['status' => 'Choose a valid status.'], $back);
         }
         $services->setStatus($id, $status);
         ask_form_success($back, 'Status updated.');
         break;
     case 'notes':
-        $services->setNotes($id, trim($_POST['admin_notes'] ?? ''));
+        [$in, $errors] = ask_validate([
+            'admin_notes' => ['label' => 'Internal notes', 'max' => 5000],
+        ]);
+        ask_reject($errors, $back);
+        $services->setNotes($id, $in['admin_notes']);
         ask_form_success($back, 'Notes saved.');
         break;
 }

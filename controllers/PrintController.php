@@ -42,16 +42,31 @@ class PrintController
             'on_homepage' => !empty($post['on_homepage']),
         ];
 
+        $errors = [];
         if ($d['title'] === '') {
-            return [0, 'Please give the print a title.'];
+            $errors['title'] = 'Title is required.';
+        } elseif (mb_strlen($d['title']) > 200) {
+            $errors['title'] = 'Title must be 200 characters or fewer.';
         }
-        if ($d['edition_type'] === 'limited' && $d['edition_size'] < 1) {
-            return [0, 'Enter how many prints are in the limited edition.'];
+        if (mb_strlen($d['location']) > 150) {
+            $errors['location'] = 'Location must be 150 characters or fewer.';
+        }
+        if (mb_strlen($d['story']) > 8000) {
+            $errors['story'] = 'Story must be 8000 characters or fewer.';
+        }
+        if (!in_array($d['edition_type'], ['open', 'limited'], true)) {
+            $errors['edition_type'] = 'Choose open or limited.';
+        }
+        if ($d['edition_type'] === 'limited' && ($d['edition_size'] < 1 || $d['edition_size'] > 10000)) {
+            $errors['edition_size'] = 'Enter how many prints are in the limited edition (1–10000).';
+        }
+        if ($errors) {
+            return [0, (string) reset($errors), $errors];
         }
 
         $allowedSizes = array_column((new SizeClass())->getAll(true), 'label');
         if (!$allowedSizes) {
-            return [0, 'Add at least one print size under Admin → Sizes.'];
+            return [0, 'Add at least one print size under Admin → Sizes.', []];
         }
 
         $variants = [];
@@ -63,11 +78,11 @@ class PrintController
                 continue;
             }
             $mediums = ask_print_mediums();
-            if ($size === '' || $price <= 0 || !isset($mediums[$medium])) {
-                return [0, 'Each row needs a size, a medium and a price above zero.'];
+            if ($size === '' || $price <= 0 || $price > 1000000 || !isset($mediums[$medium])) {
+                return [0, 'Each row needs a size, a medium and a price above zero.', []];
             }
             if (!in_array($size, $allowedSizes, true)) {
-                return [0, '“' . $size . '” is not in your size list. Add it under Admin → Sizes, or pick A0 / A1.'];
+                return [0, '“' . $size . '” is not in your size list. Add it under Admin → Sizes, or pick A0 / A1.', []];
             }
             $variants[] = [
                 'variant_id' => (int) ($row['variant_id'] ?? 0),
@@ -77,12 +92,12 @@ class PrintController
             ];
         }
         if (!$variants) {
-            return [0, 'Add at least one size and price.'];
+            return [0, 'Add at least one size and price.', []];
         }
 
         [$filename, $error, $orientation] = array_pad(ask_store_image($file, 'print'), 3, null);
         if ($error) {
-            return [0, $error];
+            return [0, $error, ['image' => $error]];
         }
 
         $this->prints->begin();
@@ -99,6 +114,6 @@ class PrintController
             throw $e;
         }
 
-        return [$printId, ''];
+        return [$printId, '', []];
     }
 }

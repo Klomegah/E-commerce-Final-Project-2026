@@ -191,7 +191,7 @@ require __DIR__ . '/../layout/admin_header.php';
     </section>
 
     <section class="card ask-day-panel">
-        <form class="form-stack" method="post" action="<?= BASE_URL ?>actions/admin_availability_action.php" data-date-form data-calendar-save>
+        <form class="form-stack" method="post" novalidate action="<?= BASE_URL ?>actions/admin_availability_action.php" data-date-form data-calendar-save>
             <?= ask_csrf_field() ?>
             <input type="hidden" name="op" value="save_dates" data-op-field>
             <input type="hidden" name="service_id" value="<?= $serviceId ?>">

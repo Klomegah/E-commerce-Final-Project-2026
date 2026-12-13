@@ -24,20 +24,22 @@ if (($_POST['op'] ?? '') === 'delete') {
     ask_form_success(BASE_URL . 'views/admin/presets.php', 'Preset deleted.');
 }
 
+[$in, $errors] = ask_validate([
+    'title' => ['required' => true, 'label' => 'Title', 'minlen' => 2, 'max' => 150],
+    'summary' => ['label' => 'Short line', 'max' => 255],
+    'description' => ['label' => 'Description', 'max' => 5000],
+    'works_with' => ['label' => 'Works with', 'max' => 150],
+    'price' => ['required' => true, 'label' => 'Price (GH₵)', 'type' => 'number', 'min' => 1, 'maxnum' => 1000000],
+]);
+ask_reject($errors, $back);
 $d = [
-    'title' => trim($_POST['title'] ?? ''),
-    'summary' => trim($_POST['summary'] ?? ''),
-    'description' => trim($_POST['description'] ?? ''),
-    'works_with' => trim($_POST['works_with'] ?? ''),
-    'price' => round((float) ($_POST['price'] ?? 0), 2),
+    'title' => $in['title'],
+    'summary' => $in['summary'],
+    'description' => $in['description'],
+    'works_with' => $in['works_with'],
+    'price' => $in['price'],
     'is_active' => 1,
 ];
-if (mb_strlen($d['title']) < 2) {
-    ask_form_error('Please enter a title.', [], $back);
-}
-if ($d['price'] < 1) {
-    ask_form_error('Please enter a price of at least GH₵1.', [], $back);
-}
 if ($id && !$model->getById($id)) {
     ask_form_error('Preset not found.', [], BASE_URL . 'views/admin/presets.php');
 }

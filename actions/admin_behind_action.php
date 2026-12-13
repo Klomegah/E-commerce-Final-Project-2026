@@ -28,11 +28,14 @@ if ($op === 'delete') {
 
 $id = (int) ($_POST['behind_id'] ?? 0);
 $existing = $id > 0 ? $model->getById($id) : null;
-$title = trim($_POST['title'] ?? '');
 $writerBack = BASE_URL . 'views/admin/behind_write.php' . ($id ? '?id=' . $id : '');
-if ($title === '') {
-    ask_form_error('Give the story a title.', [], $fromWriter ? $writerBack : ($back . ($id ? '?edit=' . $id : '')));
-}
+$formBack = $fromWriter ? $writerBack : ($back . ($id ? '?edit=' . $id : ''));
+[$in, $errors] = ask_validate([
+    'title' => ['required' => true, 'label' => 'Title', 'max' => 200],
+    'excerpt' => ['label' => 'Subtitle', 'max' => 400],
+]);
+ask_reject($errors, $formBack);
+$title = $in['title'];
 
 $body = (string) ($_POST['body_html'] ?? '');
 /* Allow basic rich text from the editor; strip scripts and unsaved blob images. */
@@ -40,15 +43,32 @@ $body = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $body);
 $body = ask_story_body_html($body);
 
 $links = [];
-foreach ((array) ($_POST['links'] ?? []) as $row) {
-    $label = trim($row['label'] ?? '');
-    if ($label === '' && trim($row['url'] ?? '') === '' && (int) ($row['ref_id'] ?? 0) < 1) {
+foreach ((array) ($_POST['links'] ?? []) as $i => $row) {
+    if (!is_array($row)) {
         continue;
     }
+    $label = trim($row['label'] ?? '');
+    $url = trim($row['url'] ?? '');
+    if ($label === '' && $url === '' && (int) ($row['ref_id'] ?? 0) < 1) {
+        continue;
+    }
+    $type = $row['link_type'] ?? 'url';
+    if (!in_array($type, ['url', 'portfolio', 'behind', 'print', 'preset'], true)) {
+        $type = 'url';
+    }
+    if ($type === 'url' && $url !== '' && ask_http_url($url) === '') {
+        ask_form_error('Link ' . ((int) $i + 1) . ' must be a valid web address.', [], $formBack);
+    }
+    if ($url !== '') {
+        $url = ask_http_url($url) ?: $url;
+    }
+    if (mb_strlen($label) > 200) {
+        ask_form_error('Link labels must be 200 characters or fewer.', [], $formBack);
+    }
     $links[] = [
-        'link_type' => $row['link_type'] ?? 'url',
+        'link_type' => $type,
         'label' => $label,
-        'url' => trim($row['url'] ?? ''),
+        'url' => $url,
         'ref_id' => (int) ($row['ref_id'] ?? 0),
     ];
 }
@@ -56,7 +76,7 @@ foreach ((array) ($_POST['links'] ?? []) as $row) {
 $publish = ($_POST['save_mode'] ?? '') === 'publish' || !empty($_POST['is_published']);
 $id = $model->save($id, [
     'title' => $title,
-    'excerpt' => trim($_POST['excerpt'] ?? ''),
+    'excerpt' => $in['excerpt'],
     'body_html' => $body,
     'theme' => $_POST['theme'] ?? 'plaster',
     'is_published' => $publish,

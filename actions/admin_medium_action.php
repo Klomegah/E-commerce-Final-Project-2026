@@ -25,10 +25,13 @@ if ($op === 'delete') {
 }
 
 $id = (int) ($_POST['medium_id'] ?? 0);
-$label = trim($_POST['label'] ?? '');
-if ($label === '') {
-    ask_form_error('Name is required.', [], $back . ($id ? '?edit=' . $id : ''));
-}
+$editBack = $back . ($id ? '?edit=' . $id : '');
+[$in, $errors] = ask_validate([
+    'label' => ['required' => true, 'label' => 'Name', 'max' => 120],
+    'sort_order' => ['label' => 'Order', 'type' => 'int', 'min' => 0, 'maxnum' => 9999],
+]);
+ask_reject($errors, $editBack);
+$label = $in['label'];
 if ($id > 0) {
     $existing = $model->getById($id);
     if (!$existing) {
@@ -39,5 +42,5 @@ if ($id > 0) {
     $key = $model->keyFromLabel($label);
 }
 
-$model->save($id, $key, $label, (int) ($_POST['sort_order'] ?? 0), 1);
+$model->save($id, $key, $label, (int) $in['sort_order'], 1);
 ask_form_success($back, 'Medium saved.');

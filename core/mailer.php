@@ -176,8 +176,8 @@ function ask_email_card(array $card)
     if (is_array($button) && !empty($button[0]) && !empty($button[1])) {
         $url = ask_mail_e($button[1]);
         $buttonHtml = '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;"><tr>'
-            . '<td style="border-radius:999px;background:#1E1E1E;">'
-            . '<a href="' . $url . '" style="display:inline-block;padding:14px 26px;font-family:Georgia,\'Iowan Old Style\',serif;font-size:15px;color:#F4F1EB;text-decoration:none;border-radius:999px;">'
+            . '<td style="background:#161513;border:1px solid #161513;">'
+            . '<a href="' . $url . '" style="display:inline-block;padding:16px 18px;font-family:\'Instrument Sans\',system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1;color:#F4F1EB;text-decoration:none;">'
             . ask_mail_e($button[0]) . '</a></td></tr></table>'
             . '<p style="margin:0 0 4px;font-size:12px;line-height:1.5;color:#8d867c;word-break:break-all;">Or paste this link<br>'
             . '<a href="' . $url . '" style="color:#8a6a32;text-decoration:underline;">' . $url . '</a></p>';
@@ -196,17 +196,12 @@ function ask_email_card(array $card)
         . '<tr><td align="center" style="padding:28px 14px;">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffdf8;border:1px solid #e6dccb;border-radius:20px;">'
         . '<tr><td style="background:#1E1E1E;padding:26px 28px 22px;text-align:center;border-radius:20px 20px 0 0;">'
-        . '<div style="font-family:Georgia,serif;font-size:18px;line-height:1;color:#C6A66A;">&#9678;</div>'
-        . '<div style="margin-top:10px;font-family:Georgia,serif;font-size:13px;letter-spacing:3.5px;color:#F4F1EB;">' . ask_mail_e(strtoupper(ASK_SITE_NAME)) . '</div>'
-        . '<div style="margin-top:8px;font-family:Georgia,serif;font-size:12px;color:#E8D9B8;">prints &amp; sittings · ' . ask_mail_e(ASK_LOCATION) . '</div>'
+        . '<div style="font-family:\'Instrument Sans\',system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F4F1EB;">' . ask_mail_e(ASK_SITE_NAME) . '</div>'
         . '</td></tr>'
-        . '<tr><td style="padding:30px 28px 8px;font-family:Georgia,\'Iowan Old Style\',serif;color:#161513;">'
+        . '<tr><td style="padding:30px 28px 28px;font-family:Georgia,\'Iowan Old Style\',serif;color:#161513;">'
         . ($eyebrow !== '' ? '<p style="margin:0 0 8px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#A8894A;">' . $eyebrow . '</p>' : '')
         . ($title !== '' ? '<h1 style="margin:0 0 16px;font-size:28px;line-height:1.15;font-weight:normal;color:#161513;">' . $title . '</h1>' : '')
         . $paras . $rowHtml . $noteHtml . $buttonHtml . $footHtml
-        . '</td></tr>'
-        . '<tr><td style="padding:8px 28px 26px;text-align:center;font-family:Georgia,serif;font-size:12px;line-height:1.5;color:#a39b90;">'
-        . ask_mail_e(ASK_OWNER_NAME) . ' · ' . ask_mail_e(ASK_SITE_NAME)
         . '</td></tr></table></td></tr></table></body></html>';
 
     return [trim(implode("\n", $plain)), $html];

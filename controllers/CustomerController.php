@@ -193,7 +193,6 @@ class CustomerController
         $token = $this->customers->createActivation((int) $customer['customer_id'], 48);
         $link = absolute_url('views/activate.php?token=' . urlencode($token));
         ask_send_card($customer['customer_email'], 'Activate your AskPhotos account', [
-            'eyebrow' => 'One little step',
             'title' => 'Hi ' . $customer['customer_name'] . ',',
             'preheader' => 'Open this to activate your AskPhotos account. The link lasts 48 hours.',
             'paragraphs' => [

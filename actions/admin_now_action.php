@@ -23,7 +23,11 @@ $back = BASE_URL . 'views/admin/now.php';
 $op = $_POST['op'] ?? 'save';
 
 if ($op === 'save_intro') {
-    $site->setSetting('now_body', trim($_POST['now_body'] ?? ''));
+    [$in, $errors] = ask_validate([
+        'now_body' => ['label' => 'Description', 'max' => 4000],
+    ]);
+    ask_reject($errors, $back);
+    $site->setSetting('now_body', $in['now_body']);
     ask_form_success($back, 'Description saved.');
 }
 
@@ -52,20 +56,23 @@ if ($op === 'delete') {
 
 $id = (int) ($_POST['film_id'] ?? 0);
 $edit = $back . ($id ? '?edit=' . $id : '');
-$title = trim($_POST['title'] ?? '');
-$link = trim($_POST['link_url'] ?? ($_POST['youtube_url'] ?? ''));
-$href = now_film_href(now_expand_link($link));
-if ($title === '' || $link === '') {
-    ask_form_error('A name and a video link are required.', [], $edit);
+[$in, $errors] = ask_validate([
+    'title' => ['required' => true, 'label' => 'Name', 'max' => 160],
+    'description' => ['label' => 'Short description', 'max' => 2000],
+    'youtube_url' => ['required' => true, 'label' => 'Video link', 'max' => 500],
+]);
+$link = $in['youtube_url'] ?? '';
+$href = $link === '' ? '' : now_film_href(now_expand_link($link));
+if ($link !== '' && $href === '') {
+    $errors['youtube_url'] = 'Paste a video link (YouTube, TikTok, or any film URL).';
 }
-if ($href === '') {
-    ask_form_error('Paste a video link (YouTube, TikTok, or any film URL).', [], $edit);
-}
+ask_reject($errors, $edit);
+$title = $in['title'];
 
 $existing = $id > 0 ? $model->getById($id) : null;
 $model->save($id, [
     'title' => $title,
-    'description' => trim($_POST['description'] ?? ''),
+    'description' => $in['description'],
     'youtube_url' => $href,
     'sort_order' => $existing ? (int) $existing['sort_order'] : 0,
     'is_active' => 1,

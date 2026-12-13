@@ -210,8 +210,14 @@ class OrderController
             return 'An order that is "' . order_status_label($order['status']) . '" can\'t be moved to "' . order_status_label($to) . '".';
         }
         $note = trim((string) $note);
-        if ($to === 'shipped' && $note === '') {
-            return 'Add the courier’s name and phone number. It is emailed to the buyer.';
+        if (mb_strlen($note) > 500) {
+            return 'Keep this note under 500 characters.';
+        }
+        if ($to === 'shipped') {
+            $issue = ask_courier_note_issue($note);
+            if ($issue !== '') {
+                return $issue;
+            }
         }
         $this->orders->setStatus($orderId, $order['status'], $to, $note !== '' ? $note : null, $adminId);
 

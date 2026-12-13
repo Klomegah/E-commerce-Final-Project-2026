@@ -20,10 +20,29 @@ $back = BASE_URL . 'views/admin/order_view.php?id=' . $orderId;
 
 switch ($_POST['op'] ?? '') {
     case 'status':
-        $to = (string) ($_POST['status'] ?? '');
-        $error = (new OrderController())->changeStatus($orderId, $to, trim($_POST['note'] ?? ''), get_customer_id());
+        $to = trim((string) ($_POST['status'] ?? ''));
+        $note = trim((string) ($_POST['note'] ?? ''));
+        $errors = [];
+        if ($orderId < 1) {
+            $errors['order_id'] = 'Order not found.';
+        }
+        if ($to === '') {
+            $errors['status'] = 'Choose a status.';
+        }
+        if (mb_strlen($note) > 500) {
+            $errors['note'] = 'Keep this note under 500 characters.';
+        }
+        if ($to === 'shipped') {
+            $issue = ask_courier_note_issue($note);
+            if ($issue !== '') {
+                $errors['note'] = $issue;
+            }
+        }
+        ask_reject($errors, $back);
+        $error = (new OrderController())->changeStatus($orderId, $to, $note, get_customer_id());
         if ($error) {
-            ask_form_error($error, [], $back);
+            $field = stripos($error, 'courier') !== false ? 'note' : 'status';
+            ask_form_error($error, [$field => $error], $back);
         }
         ask_form_success($back, order_number($orderId) . ' is now ' . order_status_label($to) . '.');
         break;
