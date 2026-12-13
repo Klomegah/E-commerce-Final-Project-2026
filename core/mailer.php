@@ -244,8 +244,8 @@ function ask_send_mail($to, $subject, $body, $replyTo = null, $html = '')
         return true;
     }
 
-    /* SMTP only locally — outbound 587/465 is blocked on Railway Hobby. */
-    if (ASK_IS_LOCAL && ask_smtp_ready()) {
+    /* Gmail SMTP stays in the code. It sends only when ASK_USE_GMAIL_SMTP is turned on. */
+    if (ASK_IS_LOCAL && defined('ASK_USE_GMAIL_SMTP') && ASK_USE_GMAIL_SMTP && ask_smtp_ready()) {
         return ask_smtp_send($to, $subject, $body, $replyTo, $html);
     }
 

@@ -82,7 +82,7 @@ if ($serviceId > 0) {
     $errors['preferred_date'] = 'Please choose a date from today onwards.';
 }
 if (!$isFixed && mb_strlen($d['message']) < 10) {
-    $errors['message'] = 'Tell us a little about the project.';
+    $errors['message'] = 'Tell us a little about the project. At least 10 characters.';
 }
 if ($errors) {
     ask_form_error('', $errors);

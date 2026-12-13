@@ -124,10 +124,9 @@ class CustomerController
         if (empty($d['country']) || !in_array($d['country'], ask_countries(), true)) {
             $errors['country'] = 'Please select your country.';
         }
-        if (strlen($d['password']) < 8 || !preg_match('/[A-Za-z]/', $d['password']) || !preg_match('/[0-9]/', $d['password'])) {
-            $errors['password'] = 'Use at least 8 characters, with a letter and a number.';
-        } elseif (strlen($d['password']) > 72) {
-            $errors['password'] = 'Please keep your password under 72 characters.';
+        $passwordIssue = ask_password_issue((string) $d['password'], (string) ($d['email'] ?? ''), (string) ($d['name'] ?? ''));
+        if ($passwordIssue !== '') {
+            $errors['password'] = $passwordIssue;
         }
         if ($d['password'] !== $d['password_confirm']) {
             $errors['password_confirm'] = 'The two passwords don\'t match.';
@@ -250,10 +249,14 @@ class CustomerController
         if (!$this->customers->verifyPassword($id, $current)) {
             $errors['current_password'] = 'Current password is incorrect.';
         }
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $errors['password'] = 'Use at least 8 characters, with a letter and a number.';
-        } elseif (strlen($password) > 72) {
-            $errors['password'] = 'Please keep your password under 72 characters.';
+        $me = $this->customers->getById($id);
+        $passwordIssue = ask_password_issue(
+            (string) $password,
+            (string) ($me['customer_email'] ?? ''),
+            (string) ($me['customer_name'] ?? '')
+        );
+        if ($passwordIssue !== '') {
+            $errors['password'] = $passwordIssue;
         }
         if ($password !== $passwordConfirm) {
             $errors['password_confirm'] = 'The two passwords don\'t match.';
@@ -314,10 +317,13 @@ class CustomerController
         if (!$row) {
             return [false, ['_' => 'This reset link is invalid or has expired. Request a new one.']];
         }
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $errors['password'] = 'Use at least 8 characters, with a letter and a number.';
-        } elseif (strlen($password) > 72) {
-            $errors['password'] = 'Please keep your password under 72 characters.';
+        $passwordIssue = ask_password_issue(
+            (string) $password,
+            (string) ($row['customer_email'] ?? ''),
+            (string) ($row['customer_name'] ?? '')
+        );
+        if ($passwordIssue !== '') {
+            $errors['password'] = $passwordIssue;
         }
         if ($password !== $passwordConfirm) {
             $errors['password_confirm'] = 'The two passwords don\'t match.';

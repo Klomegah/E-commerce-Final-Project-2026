@@ -4,11 +4,11 @@
  * Independent Contribution: 45%
  *
  * AI-assisted sections:
- * - The journal spread: two photographs to a view, turn the page, and open one without an instruction line.
+ * - The cover flow: photographs in a row, swipe or use the arrows, and open one without an instruction line.
  *
  * Independent thought and direction:
- * - I picked the journal-spread reference. The book reads as a book. I sent back a blue page behind it. The book is the blue thing.
- * - Two photographs to a spread. The visitor turns it. I removed "click a picture to read more."
+ * - I picked the cover flow. The current photograph faces forward and the others sit to the side. I sent back a blue page behind it. The colour around the picture is the thing.
+ * - The visitor swipes or uses the arrows. I removed "click a picture to read more."
  * - Light mode has to show the colour around the picture. Most of her photographs are warm, and they were disappearing into the background.
  * - There is no archive switch. I told you more than once: once it is uploaded, it is on this page.
  */
@@ -47,7 +47,7 @@ $breadcrumbs = [
 ];
 require __DIR__ . '/layout/header.php';
 ?>
-<section class="wrap behind-tabs-head portfolio-journal-head">
+<section class="wrap behind-tabs-head portfolio-head">
     <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <h1>Images</h1>
 </section>
@@ -57,13 +57,13 @@ require __DIR__ . '/layout/header.php';
     <p class="muted">Nothing here yet.</p>
 </section>
 <?php else: ?>
-<section class="journal-section" aria-label="Images">
-    <div class="jsc-root photo-journal" data-journal tabindex="0"
+<section class="coverflow-section" aria-label="Images">
+    <div class="cf-root coverflow" data-coverflow tabindex="0"
          role="region" aria-roledescription="carousel" aria-label="Images">
-        <div class="jsc-stage" data-jsc-stage>
-            <div class="jsc-floor" aria-hidden="true"></div>
-            <div class="jsc-view">
-                <div class="jsc-scene">
+        <div class="cf-stage" data-cf-stage>
+            <div class="cf-floor" aria-hidden="true"></div>
+            <div class="cf-view">
+                <div class="cf-scene">
                     <?php foreach ($works as $i => $w):
                         $story = $portfolioStory($w);
                         $img = print_image_url($w['image']);
@@ -83,9 +83,9 @@ require __DIR__ . '/layout/header.php';
                         }
                         ob_start();
                     ?>
-                                <div class="jsc-sheet" style="background:#111">
+                                <div class="cf-sheet" style="background:#111">
                                     <?php if ($img): ?>
-                                        <img class="jsc-bg" src="<?= e($img) ?>" alt="<?= e($w['title']) ?>"
+                                        <img class="cf-bg" src="<?= e($img) ?>" alt="<?= e($w['title']) ?>"
                                              draggable="false" decoding="async">
                                     <?php else: ?>
                                         <?= print_visual([
@@ -94,14 +94,14 @@ require __DIR__ . '/layout/header.php';
                                             'code' => '',
                                             'print_id' => $w['item_id'],
                                             'orientation' => $w['orientation'] ?: 'landscape',
-                                        ], 'jsc-bg-fallback') ?>
+                                        ], 'cf-bg-fallback') ?>
                                     <?php endif; ?>
-                                    <div class="jsc-gutter" aria-hidden="true"></div>
+                                    <div class="cf-gutter" aria-hidden="true"></div>
                                 </div>
                     <?php
                         $sheetHtml = ob_get_clean();
                     ?>
-                        <div class="jsc-item" id="work-<?= (int) $w['item_id'] ?>" data-i="<?= (int) $i ?>" data-jsc-item data-jsc-open
+                        <div class="cf-item" id="work-<?= (int) $w['item_id'] ?>" data-i="<?= (int) $i ?>" data-cf-item data-cf-open
                              data-src="<?= e($img) ?>"
                              data-embed="<?= e(video_embed_url($w['video_url'])) ?>"
                              data-title="<?= e($w['title']) ?>"
@@ -112,26 +112,26 @@ require __DIR__ . '/layout/header.php';
                              data-press-url="<?= e($pressUrl) ?>"
                              data-press-label="<?= e($pressLabel) ?>"
                              data-frames="<?= e(json_encode($set, JSON_UNESCAPED_SLASHES)) ?>"
-                             role="group" aria-roledescription="spread"
+                             role="group" aria-roledescription="photograph"
                              aria-label="<?= e($w['title']) ?>"
                              aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
-                            <div class="jsc-page" data-side="l" data-jsc-page>
+                            <div class="cf-page" data-side="l" data-cf-page>
                                 <?= $sheetHtml ?>
-                                <div class="jsc-shade" aria-hidden="true"></div>
+                                <div class="cf-shade" aria-hidden="true"></div>
                             </div>
-                            <div class="jsc-page" data-side="r" data-jsc-page>
+                            <div class="cf-page" data-side="r" data-cf-page>
                                 <?= $sheetHtml ?>
-                                <div class="jsc-shade" aria-hidden="true"></div>
+                                <div class="cf-shade" aria-hidden="true"></div>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
             </div>
             <?php if (count($works) > 1): ?>
-            <button type="button" class="jsc-nav jsc-nav-prev" data-jsc-prev aria-label="Previous work">←</button>
-            <button type="button" class="jsc-nav jsc-nav-next" data-jsc-next aria-label="Next work">→</button>
+            <button type="button" class="cf-nav cf-nav-prev" data-cf-prev aria-label="Previous work">←</button>
+            <button type="button" class="cf-nav cf-nav-next" data-cf-next aria-label="Next work">→</button>
             <?php endif; ?>
-            <button type="button" class="jsc-open" data-jsc-view>View <span aria-hidden="true">→</span></button>
+            <button type="button" class="cf-open" data-cf-view>View <span aria-hidden="true">→</span></button>
         </div>
     </div>
 </section>

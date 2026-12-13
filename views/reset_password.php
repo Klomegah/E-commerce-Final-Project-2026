@@ -38,14 +38,14 @@ require __DIR__ . '/layout/header.php';
             <p class="hint"><a class="text-link" href="<?= BASE_URL ?>views/login.php">Back to sign in</a></p>
         </div>
     <?php else: ?>
-        <form class="panel form-stack" action="<?= BASE_URL ?>actions/reset_password_action.php" method="post" data-ajax-form data-reset-form>
+        <form class="panel form-stack" action="<?= BASE_URL ?>actions/reset_password_action.php" method="post" data-ajax-form data-reset-form data-account-email="<?= e($resetRow['customer_email']) ?>" data-account-name="<?= e($resetRow['customer_name']) ?>">
             <?= ask_csrf_field() ?>
             <input type="hidden" name="token" value="<?= e($token) ?>">
             <h1 class="h2">Choose a new password</h1>
             <p class="muted">For <?= e($resetRow['customer_email']) ?></p>
             <label>New password
-                <input type="password" name="password" required minlength="8" autocomplete="new-password" data-password>
-                <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
+                <input type="password" name="password" required minlength="10" autocomplete="new-password" data-password>
+                <span class="hint" data-password-rules>At least 10 characters, with an uppercase letter, a lowercase letter, and a number.</span>
             </label>
             <label>Confirm password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
             <button class="btn btn-primary btn-block" type="submit">Save new password</button>

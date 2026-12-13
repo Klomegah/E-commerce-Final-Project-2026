@@ -41,8 +41,8 @@ require __DIR__ . '/layout/header.php';
             </label>
         </div>
         <label>Password
-            <input type="password" name="password" required minlength="8" autocomplete="new-password" data-password>
-            <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
+            <input type="password" name="password" required minlength="10" autocomplete="new-password" data-password>
+            <span class="hint" data-password-rules>At least 10 characters, with an uppercase letter, a lowercase letter, and a number.</span>
         </label>
         <label>Confirm password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
         <label class="check">

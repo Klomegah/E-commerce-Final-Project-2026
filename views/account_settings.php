@@ -71,13 +71,13 @@ require __DIR__ . '/layout/header.php';
 
 <section class="wrap section-tight">
     <h2 class="h3">Password</h2>
-    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form data-password-form>
+    <form class="panel form-stack" action="<?= BASE_URL ?>actions/account_action.php" method="post" data-ajax-form data-password-form data-account-email="<?= e($me['customer_email']) ?>" data-account-name="<?= e($me['customer_name']) ?>">
         <?= ask_csrf_field() ?>
         <input type="hidden" name="op" value="password">
         <label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label>
         <label>New password
-            <input type="password" name="password" required minlength="8" autocomplete="new-password" data-password>
-            <span class="hint" data-password-rules>At least 8 characters, with a letter and a number.</span>
+            <input type="password" name="password" required minlength="10" autocomplete="new-password" data-password>
+            <span class="hint" data-password-rules>At least 10 characters, with an uppercase letter, a lowercase letter, and a number.</span>
         </label>
         <label>Confirm new password<input type="password" name="password_confirm" required autocomplete="new-password" data-password-confirm></label>
         <div class="form-actions"><button class="btn btn-outline" type="submit">Update password</button></div>

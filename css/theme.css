@@ -11,7 +11,7 @@
  * - The homepage theme change felt harsher than the other pages. The film, the lightbox, and the portfolio stay photographic in either theme.
  */
 /* Light mode overrides for rules that still use cinema black literals.
-   Home film, lightbox, and the portfolio journal stay photographic. */
+   Home film, lightbox, and the portfolio cover flow stay photographic. */
 
 .theme-toggle {
     appearance: none;
@@ -268,20 +268,20 @@ html[data-theme="light"] .book-availability .ask-key-selected {
     background: #FFFCF7;
     border: 2px solid #161513;
 }
-html[data-theme="light"] .photo-journal.jsc-root {
+html[data-theme="light"] .coverflow.cf-root {
     background: transparent;
     color: var(--ink);
 }
-html[data-theme="light"] .jsc-sheet { background: var(--bg) !important; }
-html[data-theme="light"] .jsc-kicker { color: var(--muted); }
-html[data-theme="light"] .jsc-nav {
+html[data-theme="light"] .cf-sheet { background: var(--bg) !important; }
+html[data-theme="light"] .cf-kicker { color: var(--muted); }
+html[data-theme="light"] .cf-nav {
     color: #161513;
     text-shadow:
         0 0 2px #fff,
         0 0 8px rgba(255, 255, 255, .98),
         0 0 16px rgba(255, 255, 255, .9);
 }
-html[data-theme="light"] .jsc-nav:hover { color: #161513; }
+html[data-theme="light"] .cf-nav:hover { color: #161513; }
 html[data-theme="light"] .stage-wall { border-color: transparent; }
 html[data-theme="light"] .print-panel .wish-heart-inline { color: var(--ink); }
 html[data-theme="light"] .print-panel .wish-heart-inline:hover {

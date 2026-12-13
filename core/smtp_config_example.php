@@ -28,8 +28,8 @@
  *   RESEND_API_KEY=re_...
  *   RESEND_FROM=AskPhotos <hello@yourdomain.com>
  *
- * LOCAL: Gmail SMTP still works via smtp_config.php (copy this file).
- * Gmail: Google Account → Security → 2-Step Verification → App passwords.
+ * LOCAL: Brevo is the sender. Gmail SMTP is off unless ASK_USE_GMAIL_SMTP is true
+ * in smtp_config.php. Turn that on only if the Google account can make an app password.
  */
 
 if (!defined('SMTP_HOST')) {

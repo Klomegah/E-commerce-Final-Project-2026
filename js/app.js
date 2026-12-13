@@ -3,12 +3,12 @@
  * Independent Contribution: 35%
  *
  * AI-assisted sections:
- * - Theme toggle, toasts, forms that submit without a reload, cart and wishlist, the print zoom, the portfolio spread, both calendars, the country picker, and the homepage crossfade.
+ * - Theme toggle, toasts, forms that submit without a reload, cart and wishlist, the print zoom, the portfolio cover flow, both calendars, the country picker, and the homepage crossfade.
  *
  * Independent thought and direction:
  * - The sun and moon stay on the browser. The theme change on the homepage felt harsher than on the other pages, so I sent that back. The arrows also disappeared in one theme, and I sent those back too.
  * - Alerts were opening cut in half. Toasts stay still and fully on screen. A wrong field has to be obvious. I asked for that before the highlight was added.
- * - The portfolio is the journal-spread reference I picked. Two photographs, the visitor turns the page, and the colour around the picture comes from the picture. I removed the line that told people to click.
+ * - The portfolio is the cover flow I picked. The visitor swipes through the photographs, and the colour around the picture comes from the picture. I removed the line that told people to click.
  * - The public booking calendar uses the same days and times as the admin calendar. I checked it after saved times never appeared, and again when the calendar had become too small.
  * - Prices follow the country. I used 1nri.store for the idea, then rejected a header that copied that site. The symbol and the amount come from the country already chosen at sign-up.
  * - The homepage is a full-bleed crossfade of her photographs, with the header sitting on the picture. I rejected a second hero and the extra sentences.
@@ -305,9 +305,111 @@
         return text || 'This field';
     }
 
+    /* Keep in step with ask_password_issue() in core/security.php. Sign-in is not checked. */
+    function passwordIssue(password, email, name) {
+        var length = String(password || '').length;
+        if (length < 10) {
+            return 'Use at least 10 characters, with an uppercase letter, a lowercase letter, and a number.';
+        }
+        if (length > 72) {
+            return 'Please keep your password under 72 characters.';
+        }
+        if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+            return 'Use an uppercase letter, a lowercase letter, and a number.';
+        }
+        var lettersOnly = String(password).match(/\p{L}/gu) || [];
+        if (lettersOnly.length < 4) {
+            return 'Use at least four letters. A string of numbers is too easy to guess.';
+        }
+        var folded = String(password).toLocaleLowerCase();
+        var compact = folded.replace(/\s+/g, '');
+        var passLetters = (folded.match(/\p{L}/gu) || []).join('');
+        var emailFold = String(email || '').trim().toLocaleLowerCase();
+        var at = emailFold.indexOf('@');
+        var local = at > 0 ? emailFold.slice(0, at) : '';
+        var localLetters = (local.match(/\p{L}/gu) || []).join('');
+        var nameLetters = (String(name || '').trim().toLocaleLowerCase().match(/\p{L}/gu) || []).join('');
+        if (emailFold && (folded === emailFold || (local && compact === local))) {
+            return 'Don\'t use your email address as the password.';
+        }
+        if (localLetters.length >= 4 && passLetters === localLetters) {
+            return 'Don\'t use your email address as the password.';
+        }
+        if (nameLetters.length >= 3 && passLetters === nameLetters) {
+            return 'Don\'t use your name as the password.';
+        }
+        var common = {
+            'password': 1, 'password1': 1, 'password12': 1, 'password123': 1, 'password1234': 1,
+            'qwerty': 1, 'qwerty1': 1, 'qwerty12': 1, 'qwerty123': 1, 'qwerty1234': 1, 'qwertyuiop': 1,
+            'letmein': 1, 'letmein1': 1, 'letmein12': 1, 'welcome': 1, 'welcome1': 1, 'welcome12': 1, 'welcome123': 1,
+            'iloveyou': 1, 'iloveyou1': 1, 'iloveyou12': 1, 'admin123': 1, 'admin1234': 1, 'admin12345': 1,
+            'abc123': 1, 'abc12345': 1, 'changeme': 1, 'changeme1': 1, 'changeme12': 1,
+            'football': 1, 'football1': 1, 'baseball': 1, 'baseball1': 1, 'monkey123': 1, 'dragon123': 1,
+            'master123': 1, 'login123': 1, 'princess1': 1, 'starwars1': 1, 'trustno1': 1, 'sunshine1': 1, 'sunshine12': 1,
+            'askphotos': 1, 'askphotos1': 1, 'passw0rd': 1, 'p@ssw0rd': 1
+        };
+        if (common[folded] || common[compact]) {
+            return 'That password is too common. Choose something less obvious.';
+        }
+        if (passwordIsRepetitive(folded)) {
+            return 'Avoid a repeated or sequential password, such as 1111111111 or abcdefghij.';
+        }
+        return '';
+    }
+
+    function passwordIsStraight(value) {
+        if (value.length < 2) return false;
+        var up = true;
+        var down = true;
+        for (var i = 1; i < value.length; i++) {
+            var diff = value.charCodeAt(i) - value.charCodeAt(i - 1);
+            if (diff !== 1) up = false;
+            if (diff !== -1) down = false;
+        }
+        return up || down;
+    }
+
+    function passwordIsKeyboard(letters) {
+        var rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', 'poiuytrewq', 'lkjhgfdsa', 'mnbvcxz'];
+        for (var i = 0; i < rows.length; i++) {
+            if (letters.length >= 6 && rows[i].indexOf(letters) !== -1) return true;
+        }
+        return false;
+    }
+
+    function passwordIsRepetitive(lower) {
+        var alnum = String(lower).replace(/[^a-z0-9]/g, '');
+        if (alnum.length < 4) return false;
+        var counts = {};
+        var max = 0;
+        for (var i = 0; i < alnum.length; i++) {
+            counts[alnum.charAt(i)] = (counts[alnum.charAt(i)] || 0) + 1;
+            if (counts[alnum.charAt(i)] > max) max = counts[alnum.charAt(i)];
+        }
+        if (max / alnum.length >= 0.7) return true;
+        if (passwordIsStraight(alnum)) return true;
+        var letters = alnum.replace(/[^a-z]/g, '');
+        var digits = alnum.replace(/[^0-9]/g, '');
+        var lettersStraight = letters.length >= 6 && (passwordIsStraight(letters) || passwordIsKeyboard(letters));
+        var digitsStraight = digits.length >= 6 && passwordIsStraight(digits);
+        if (lettersStraight && digits.length <= 2) return true;
+        if (digitsStraight && letters.length <= 2) return true;
+        return false;
+    }
+
+    function passwordContext(form) {
+        var emailEl = form.querySelector('[name="email"]');
+        var nameEl = form.querySelector('[name="name"]');
+        return {
+            email: emailEl ? emailEl.value : (form.getAttribute('data-account-email') || ''),
+            name: nameEl ? nameEl.value : (form.getAttribute('data-account-name') || '')
+        };
+    }
+
     function clientValidate(form) {
         var errors = {};
         var seenRadio = {};
+        var who = passwordContext(form);
         form.querySelectorAll('input, select, textarea').forEach(function (el) {
             if (el.disabled || el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.type === 'file') return;
             var name = el.name;
@@ -350,10 +452,9 @@
             if (name === 'phone' && val && !/^\+?[0-9 ()-]{7,20}$/.test(val)) {
                 errors[name] = 'Please enter a phone number.';
             }
-            if ((el.hasAttribute('data-password') || name === 'password') && val) {
-                if (val.length < 8 || !/[A-Za-z]/.test(val) || !/[0-9]/.test(val)) {
-                    errors[name] = 'Use at least 8 characters, with a letter and a number.';
-                }
+            if (el.hasAttribute('data-password') && el.value) {
+                var issue = passwordIssue(el.value, who.email, who.name);
+                if (issue) errors[name] = issue;
             }
             if (el.hasAttribute('data-password-confirm')) {
                 var pw = form.querySelector('[data-password]');
@@ -525,18 +626,16 @@
         }, 15000);
     }
 
-    /* ---------- Sign-up password hint (visual only; submit uses JS validate) ---------- */
-    var regForm = document.querySelector('form[data-register-form]');
-    if (regForm) {
-        var pw = regForm.querySelector('[data-password]');
-        var rules = regForm.querySelector('[data-password-rules]');
-        if (pw && rules) {
-            pw.addEventListener('input', function () {
-                var ok = pw.value.length >= 8 && /[A-Za-z]/.test(pw.value) && /[0-9]/.test(pw.value);
-                rules.classList.toggle('rule-ok', ok);
-            });
-        }
-    }
+    /* ---------- Password hint (visual only; submit uses JS validate) ---------- */
+    document.querySelectorAll('[data-password-rules]').forEach(function (rules) {
+        var form = rules.closest('form');
+        var pw = form && form.querySelector('[data-password]');
+        if (!pw) return;
+        pw.addEventListener('input', function () {
+            var who = passwordContext(form);
+            rules.classList.toggle('rule-ok', passwordIssue(pw.value, who.email, who.name) === '');
+        });
+    });
 
     function applyWishlistHeart(form, on) {
         var op = form.querySelector('[data-wish-op]');
@@ -949,9 +1048,9 @@
         apply();
     }
 
-    /* ---------- Portfolio journal spread carousel (21st journal-spread pose math) ---------- */
-    var journal = document.querySelector('[data-journal]');
-    if (journal) {
+    /* ---------- Portfolio cover flow ---------- */
+    var coverflow = document.querySelector('[data-coverflow]');
+    if (coverflow) {
         var OPEN = 5;
         var SIDE = 58;
         var FOLD = 174;
@@ -997,9 +1096,9 @@
         };
         var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
 
-        var stage = journal.querySelector('[data-jsc-stage]');
-        var items = Array.prototype.slice.call(journal.querySelectorAll('[data-jsc-item]'));
-        var pageEls = Array.prototype.slice.call(journal.querySelectorAll('[data-jsc-page]'));
+        var stage = coverflow.querySelector('[data-cf-stage]');
+        var items = Array.prototype.slice.call(coverflow.querySelectorAll('[data-cf-item]'));
+        var pageEls = Array.prototype.slice.call(coverflow.querySelectorAll('[data-cf-page]'));
         var n = items.length;
         var width = 0;
         var pos = 0;
@@ -1009,8 +1108,8 @@
         var raf = 0;
         var drag = null;
         var reduced = false;
-        var prevBtn = journal.querySelector('[data-jsc-prev]');
-        var nextBtn = journal.querySelector('[data-jsc-next]');
+        var prevBtn = coverflow.querySelector('[data-cf-prev]');
+        var nextBtn = coverflow.querySelector('[data-cf-next]');
 
         var syncAria = function () {
             items.forEach(function (el, i) {
@@ -1037,11 +1136,11 @@
                 var r = pageEls[i * 2 + 1];
                 if (l) {
                     l.style.transform = 'rotateY(' + q.left.toFixed(2) + 'deg)';
-                    l.style.setProperty('--jsc-s', q.shadeLeft.toFixed(3));
+                    l.style.setProperty('--cf-s', q.shadeLeft.toFixed(3));
                 }
                 if (r) {
                     r.style.transform = 'rotateY(' + q.right.toFixed(2) + 'deg)';
-                    r.style.setProperty('--jsc-s', q.shadeRight.toFixed(3));
+                    r.style.setProperty('--cf-s', q.shadeRight.toFixed(3));
                 }
             }
             paintGrade();
@@ -1176,7 +1275,7 @@
             layer.className = 'grade-wash-layer';
             gradeRoot.appendChild(layer);
             gradeLayers.push(layer);
-            var img = el.querySelector('.jsc-bg');
+            var img = el.querySelector('.cf-bg');
             if (!img) return;
             var apply = function () {
                 if (!img.naturalWidth) return;
@@ -1257,8 +1356,8 @@
                 var sh = entry.contentRect.height;
                 var w = spreadWidth(sw, sh);
                 width = w;
-                journal.style.setProperty('--jsc-w', w + 'px');
-                journal.style.setProperty('--jsc-h', Math.round(w / spreadAspect(sw, sh)) + 'px');
+                coverflow.style.setProperty('--cf-w', w + 'px');
+                coverflow.style.setProperty('--cf-h', Math.round(w / spreadAspect(sw, sh)) + 'px');
                 paint();
             });
             ro.observe(stage);
@@ -1267,8 +1366,8 @@
                 var sw = stage.clientWidth;
                 var sh = stage.clientHeight || Math.round(sw * 0.62);
                 width = spreadWidth(sw, sh);
-                journal.style.setProperty('--jsc-w', width + 'px');
-                journal.style.setProperty('--jsc-h', Math.round(width / spreadAspect(sw, sh)) + 'px');
+                coverflow.style.setProperty('--cf-w', width + 'px');
+                coverflow.style.setProperty('--cf-h', Math.round(width / spreadAspect(sw, sh)) + 'px');
                 paint();
             };
             measure();
@@ -1318,7 +1417,7 @@
                 var hit = e.target.closest('[data-i]');
                 var i = hit ? Number(hit.getAttribute('data-i')) : target;
                 if (!Number.isFinite(i)) i = target;
-                if (i === target && hit && hit.hasAttribute('data-jsc-open')) {
+                if (i === target && hit && hit.hasAttribute('data-cf-open')) {
                         if (typeof window.askOpenWorkLightbox === 'function') {
                         window.askOpenWorkLightbox(hit);
                     }
@@ -1341,8 +1440,8 @@
             }, { passive: true });
         }
 
-        journal.addEventListener('keydown', function (e) {
-            if (!journal.contains(e.target) && document.activeElement !== journal) return;
+        coverflow.addEventListener('keydown', function (e) {
+            if (!coverflow.contains(e.target) && document.activeElement !== coverflow) return;
             var map = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
             if (e.key in map) {
                 e.preventDefault();
@@ -1366,7 +1465,7 @@
 
         if (prevBtn) prevBtn.addEventListener('click', function () { go(target - 1); });
         if (nextBtn) nextBtn.addEventListener('click', function () { go(target + 1); });
-        var viewBtn = journal.querySelector('[data-jsc-view]');
+        var viewBtn = coverflow.querySelector('[data-cf-view]');
         if (viewBtn) {
             viewBtn.addEventListener('click', function () {
                 if (items[index] && typeof window.askOpenWorkLightbox === 'function') {
@@ -1779,7 +1878,12 @@
             /* Always use the availability calendar for a real service (not General enquiry). */
             var useCalendar = parseInt(sid, 10) > 0;
             if (submit) submit.textContent = fixed ? 'Book and pay ' + (opt.getAttribute('data-price') || '') : 'Send enquiry';
-            if (msgLabel) msgLabel.textContent = fixed ? 'Anything we should know? (optional)' : 'Tell us about the project';
+            if (msgLabel) msgLabel.textContent = fixed ? 'Anything we should know? (optional)' : 'Tell us about the project (at least 10 characters)';
+            var msgField = msgLabel ? msgLabel.parentElement.querySelector('textarea') : null;
+            if (msgField) {
+                if (fixed) msgField.removeAttribute('minlength');
+                else msgField.setAttribute('minlength', '10');
+            }
             if (slotSelect) {
                 Array.prototype.forEach.call(slotSelect.options, function (o) {
                     if (!o.value || o.value === '0') return;
