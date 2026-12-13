@@ -54,13 +54,15 @@ class BookingController
             $d['email']
         );
         /* Customer confirmation — Reply-To is the studio. */
-        ask_send_mail(
-            $d['email'],
-            'We received your enquiry',
-            "Hi {$d['name']},\n\nThanks for getting in touch. " . ASK_OWNER_NAME
-            . " will reply by email to talk through the details.\n\nReference: " . booking_number($id) . "\n\n" . ASK_SITE_NAME,
-            ASK_CONTACT_EMAIL
-        );
+        ask_send_card($d['email'], 'We received your enquiry', [
+            'eyebrow' => booking_number($id),
+            'title' => 'Hi ' . $d['name'] . ',',
+            'preheader' => ASK_OWNER_NAME . ' has your enquiry and will reply by email.',
+            'paragraphs' => [
+                'Thanks for getting in touch. ' . ASK_OWNER_NAME . ' will reply by email to talk through the details.',
+            ],
+            'note' => 'Your reference is ' . booking_number($id) . '.',
+        ], ASK_CONTACT_EMAIL);
         return $id;
     }
 
@@ -137,13 +139,17 @@ class BookingController
 
         $b = $this->services->getBooking($b['booking_id']);
         $paidLabel = money_fmt($charge, $currency);
-        ask_send_mail(
-            $b['email'],
-            'Payment received — ' . booking_number($b['booking_id']),
-            "Hi {$b['name']},\n\nWe received " . $paidLabel . " for {$b['service_name']}.\n"
-            . ASK_OWNER_NAME . " will be in touch to confirm the details.\n\n" . ASK_SITE_NAME,
-            ASK_CONTACT_EMAIL
-        );
+        ask_send_card($b['email'], 'Payment received — ' . booking_number($b['booking_id']), [
+            'eyebrow' => booking_number($b['booking_id']),
+            'title' => 'Hi ' . $b['name'] . ',',
+            'preheader' => 'We received ' . $paidLabel . ' for ' . $b['service_name'] . '.',
+            'paragraphs' => [
+                'We received your payment. ' . ASK_OWNER_NAME . ' will be in touch to confirm the details.',
+            ],
+            'rows' => [
+                [$b['service_name'], $paidLabel],
+            ],
+        ], ASK_CONTACT_EMAIL);
         ask_send_mail(
             ASK_CONTACT_EMAIL,
             'Booking paid: ' . booking_number($b['booking_id']),
@@ -171,14 +177,20 @@ class BookingController
         $this->services->setQuote($bookingId, $amount, $note);
         $b = $this->services->getBooking($bookingId);
 
-        $sent = ask_send_mail(
-            $b['email'],
-            'Payment for ' . $b['service_name'],
-            "Hi {$b['name']},\n\nAs discussed, here is the payment link for {$b['service_name']}"
-            . ($note ? " ($note)" : '') . ":\n\nAmount: " . money($b['amount']) . "\n" . $this->paymentUrl($b)
-            . "\n\nYou can pay by mobile money or card.\n\n" . ASK_OWNER_NAME . "\n" . ASK_SITE_NAME,
-            ASK_CONTACT_EMAIL
-        );
+        $sent = ask_send_card($b['email'], 'Payment for ' . $b['service_name'], [
+            'eyebrow' => 'Ready when you are',
+            'title' => 'Hi ' . $b['name'] . ',',
+            'preheader' => 'Your payment link for ' . $b['service_name'] . ' is inside.',
+            'paragraphs' => [
+                'As discussed, here is the payment link for ' . $b['service_name'] . '.',
+                'You can pay by mobile money or card.',
+            ],
+            'rows' => [
+                ['Amount', money($b['amount'])],
+            ],
+            'note' => $note,
+            'button' => ['Pay now', $this->paymentUrl($b)],
+        ], ASK_CONTACT_EMAIL);
         return [$sent, ''];
     }
 }

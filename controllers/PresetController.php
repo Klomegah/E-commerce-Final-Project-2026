@@ -93,12 +93,21 @@ class PresetController
         }
 
         $sale = $this->presets->getSale($sale['sale_id']);
-        ask_send_mail(
+        ask_send_card(
             $sale['customer_email'],
             'Your preset: ' . $sale['preset_title'],
-            "Hi {$sale['customer_name']},\n\nThank you for buying {$sale['preset_title']} (" . money_fmt($sale['amount'], $sale['currency'] ?? ASK_BASE_CURRENCY) . ").\n\n"
-            . "Download it here (keep this link, it works again later):\n" . $this->downloadPageUrl($sale)
-            . "\n\n" . ASK_SITE_NAME
+            [
+                'eyebrow' => 'Your download',
+                'title' => 'Hi ' . $sale['customer_name'] . ',',
+                'preheader' => 'Your ' . $sale['preset_title'] . ' preset is ready to download.',
+                'paragraphs' => [
+                    'Thank you for buying ' . $sale['preset_title'] . '. Keep the link — it works again later.',
+                ],
+                'rows' => [
+                    [$sale['preset_title'], money_fmt($sale['amount'], $sale['currency'] ?? ASK_BASE_CURRENCY)],
+                ],
+                'button' => ['Download preset', $this->downloadPageUrl($sale)],
+            ]
         );
         return $sale;
     }

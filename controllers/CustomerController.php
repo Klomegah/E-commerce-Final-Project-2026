@@ -193,13 +193,17 @@ class CustomerController
         }
         $token = $this->customers->createActivation((int) $customer['customer_id'], 48);
         $link = absolute_url('views/activate.php?token=' . urlencode($token));
-        $body = "Hi {$customer['customer_name']},\n\n"
-            . "Thanks for creating an AskPhotos account.\n\n"
-            . "Open this link within 48 hours to activate it:\n{$link}\n\n"
-            . "After that, sign in with your email and password.\n\n"
-            . "If you did not create this account, you can ignore this email.\n\n"
-            . ASK_SITE_NAME;
-        ask_send_mail($customer['customer_email'], 'Activate your AskPhotos account', $body);
+        ask_send_card($customer['customer_email'], 'Activate your AskPhotos account', [
+            'eyebrow' => 'One little step',
+            'title' => 'Hi ' . $customer['customer_name'] . ',',
+            'preheader' => 'Open this to activate your AskPhotos account. The link lasts 48 hours.',
+            'paragraphs' => [
+                'Thanks for creating an AskPhotos account. It stays closed until you open the link below.',
+                'The link lasts 48 hours. After that, sign in with your email and password.',
+            ],
+            'button' => ['Activate my account', $link],
+            'footnote' => 'If you did not create this account, you can ignore this email.',
+        ]);
     }
 
     public function getById($id)
@@ -287,12 +291,17 @@ class CustomerController
         if ($customer) {
             $token = $this->customers->createPasswordReset((int) $customer['customer_id'], 60);
             $link = absolute_url('views/reset_password.php?token=' . urlencode($token));
-            $body = "Hi {$customer['customer_name']},\n\n"
-                . "We received a request to reset your AskPhotos password.\n\n"
-                . "Open this link within 60 minutes:\n{$link}\n\n"
-                . "If you did not ask for this, you can ignore this email.\n\n"
-                . ASK_SITE_NAME;
-            ask_send_mail($customer['customer_email'], 'Reset your password', $body);
+            ask_send_card($customer['customer_email'], 'Reset your password', [
+                'eyebrow' => 'Password',
+                'title' => 'Hi ' . $customer['customer_name'] . ',',
+                'preheader' => 'A link to choose a new AskPhotos password. It lasts 60 minutes.',
+                'paragraphs' => [
+                    'We received a request to reset your AskPhotos password.',
+                    'Open the link within 60 minutes and choose a new one.',
+                ],
+                'button' => ['Choose a new password', $link],
+                'footnote' => 'If you did not ask for this, you can ignore this email. Your password stays as it is.',
+            ]);
         }
         return [$email, ''];
     }

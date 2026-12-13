@@ -224,18 +224,26 @@ class OrderController
     private function sendReceipt($order)
     {
         $currency = strtoupper((string) ($order['currency'] ?? ASK_BASE_CURRENCY));
-        $items = $this->orders->getItems($order['order_id']);
-        $lines = [];
-        foreach ($items as $i) {
-            $lines[] = '- ' . $i['print_title'] . ' (' . $i['variant_label'] . ') x' . $i['qty']
-                . ' — ' . money_fmt($i['unit_price'] * $i['qty'], $currency);
+        $number = order_number($order['order_id']);
+        $rows = [];
+        foreach ($this->orders->getItems($order['order_id']) as $i) {
+            $rows[] = [
+                $i['print_title'] . ' · ' . $i['variant_label'] . ' × ' . $i['qty'],
+                money_fmt($i['unit_price'] * $i['qty'], $currency),
+            ];
         }
-        $body = "Hi {$order['customer_name']},\n\nThank you for your order " . order_number($order['order_id']) . ".\n\n"
-            . implode("\n", $lines) . "\n\nTotal paid: " . money_fmt($order['total'], $currency)
-            . "\n\nPhysical prints are made to order. When ready we'll call you on {$order['customer_phone']} to arrange a courier (e.g. Yango or Bolt); you pay the courier directly."
-            . "\n\nFollow your order here:\n" . $this->trackingUrl($order)
-            . "\n\n" . ASK_SITE_NAME;
-        ask_send_mail($order['customer_email'], 'Your order ' . order_number($order['order_id']), $body, ASK_CONTACT_EMAIL);
+        $rows[] = ['Total paid', money_fmt($order['total'], $currency)];
+        ask_send_card($order['customer_email'], 'Your order ' . $number, [
+            'eyebrow' => $number,
+            'title' => 'Thank you, ' . $order['customer_name'] . '.',
+            'preheader' => 'We have your order ' . $number . '. Follow it any time from the link inside.',
+            'paragraphs' => [
+                'Your order is in. Physical prints are made to order.',
+            ],
+            'rows' => $rows,
+            'note' => 'When they are ready we will call you on ' . $order['customer_phone'] . ' to arrange a courier (Yango or Bolt). You pay the courier directly.',
+            'button' => ['Follow your order', $this->trackingUrl($order)],
+        ], ASK_CONTACT_EMAIL);
     }
 
     private function sendStatusEmail($order, $note = '')
@@ -244,22 +252,31 @@ class OrderController
         $note = trim((string) $note);
         $page = $this->trackingUrl($order);
         if ($order['status'] === 'shipped') {
-            $body = "Hi {$order['customer_name']},\n\n"
-                . "Your order {$number} is with the courier.\n\n"
-                . $note . "\n\n"
-                . "They will call you. You pay the courier directly.\n\n"
-                . "Your order page:\n{$page}\n\n"
-                . ASK_SITE_NAME;
-            ask_send_mail($order['customer_email'], 'Courier for order ' . $number, $body, ASK_CONTACT_EMAIL);
+            ask_send_card($order['customer_email'], 'Courier for order ' . $number, [
+                'eyebrow' => $number,
+                'title' => 'Your prints are on the way.',
+                'preheader' => 'Order ' . $number . ' is with the courier. Their name and number are inside.',
+                'paragraphs' => [
+                    'Hi ' . $order['customer_name'] . ',',
+                    'Your order is with the courier. They will call you. You pay the courier directly.',
+                ],
+                'note' => $note,
+                'button' => ['Your order page', $page],
+            ], ASK_CONTACT_EMAIL);
             return;
         }
 
-        $body = "Hi {$order['customer_name']},\n\nYour order {$number} is now: "
-            . order_status_label($order['status']) . ".\n";
-        if ($note !== '') {
-            $body .= "\n{$note}\n";
-        }
-        $body .= "\nYour order page:\n{$page}\n\n" . ASK_SITE_NAME;
-        ask_send_mail($order['customer_email'], 'Order ' . $number . ' update', $body, ASK_CONTACT_EMAIL);
+        $label = order_status_label($order['status']);
+        ask_send_card($order['customer_email'], 'Order ' . $number . ' update', [
+            'eyebrow' => $number,
+            'title' => 'Your order is now ' . $label . '.',
+            'preheader' => 'Order ' . $number . ' is now ' . $label . '.',
+            'paragraphs' => [
+                'Hi ' . $order['customer_name'] . ',',
+                'This is a short note about your order.',
+            ],
+            'note' => $note,
+            'button' => ['Your order page', $page],
+        ], ASK_CONTACT_EMAIL);
     }
 }
