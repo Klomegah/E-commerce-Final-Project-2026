@@ -1,3 +1,16 @@
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - One button size, form fields, the error state, toasts, and the add-to-cart dialog.
+ *
+ * Independent thought and direction:
+ * - Edit and Delete are the same size. I asked for that, and I asked for the word Delete back after it had been turned into a bin.
+ * - Alerts were opening cut in half. Toasts have to sit fully on screen.
+ * - A wrong field was hard to find. I asked for the highlight to be obvious before that styling was applied.
+ * - Buttons were sitting on top of the fields. I kept sending cramped admin rows back.
+ */
 /* ---------- Buttons: one size, one pair, one danger ---------- */
 .btn,
 .link-btn {

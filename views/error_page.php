@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare error page for a missing print, order, or booking.
+ *
+ * Independent thought and direction:
+ * - A missing page uses the CrownCare error screen, with this studio's name and a way back to the shop.
+ * - On the live site the error is this page. The PHP details stay in the log. I set that once the site was on Railway.
+ */
 $errorCode = (int) ($errorCode ?? 404);
 $titles = [404 => 'Page not found', 403 => 'Not allowed', 500 => 'Something went wrong'];
 $title = $titles[$errorCode] ?? 'Something went wrong';

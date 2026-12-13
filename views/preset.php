@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - One preset: the description, the price, and the name and email before Paystack.
+ *
+ * Independent thought and direction:
+ * - Payment is confirmed before a download is offered. That verify rule is from CrownCare.
+ * - The file is sent to the email they type. I wanted a receipt and a link, not a file left on the order.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PresetClass.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';

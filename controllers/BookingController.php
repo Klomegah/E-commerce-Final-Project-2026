@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Creates an enquiry or a fixed-price booking, starts Paystack, and sends the quoted payment link. Confirming the reference follows the CrownCare payment check.
+ *
+ * Independent thought and direction:
+ * - A fixed price is paid now. Anything else is an enquiry until the studio sends a price. I set that split at the start.
+ * - I was unsure whether a quoted job is paid on the spot or from a link. I decided the admin types the amount and this controller sends the Paystack link.
+ * - If the server cannot send the mail, the link still exists so it can be copied. I hit that when activation mail was already failing.
+ */
 
 require_once __DIR__ . '/../classes/ServiceClass.php';
 

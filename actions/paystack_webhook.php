@@ -1,5 +1,17 @@
 <?php
 /*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Split the verified charge across print orders (ASK_), bookings (ASKB_), and preset sales (ASKD_). The signature check comes from the CrownCare webhook. I repurposed it and kept it.
+ *
+ * Independent thought and direction:
+ * - The webhook is the CrownCare one. I already understood it, so I repurposed it and kept it. Paystack signs the body with the secret key, and a missing or wrong signature is rejected.
+ * - I configured the secret in core/paystack_config.php and on the host. It is not in the repository.
+ * - Prints, fixed bookings, and presets all have to confirm even if the customer closes the tab. I asked for that once live payment was required.
+ */
+/*
  * Paystack server-to-server notification. Confirms payments even if the
  * shopper closes the tab before returning. Verified by HMAC signature, so
  * the CSRF and upload-size checks in core.php are skipped.

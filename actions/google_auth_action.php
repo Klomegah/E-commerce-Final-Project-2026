@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Starts the Google redirect when the keys exist, and rate-limits repeats.
+ *
+ * Independent thought and direction:
+ * - I created the OAuth client. I decided it should be the studio's Google account, and I wrote her the steps.
+ * - The keys live in core/google_config.php, which I filled and which is not committed.
+ */
 require_once __DIR__ . '/../core/core.php';
 
 if (is_logged_in()) {

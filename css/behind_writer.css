@@ -1,3 +1,15 @@
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The story editor: a single writing column, the side navigation hidden, and publish styling in both themes.
+ *
+ * Independent thought and direction:
+ * - I wanted this to feel like writing a story, with publish and draft easy to see. The tools were stuck at the bottom of the page.
+ * - Stories are the ones the admin writes. The editor has to show the cover and the pictures in the body, in dark and in light.
+ * - The admin menu is hidden here so the page is the story, not another dashboard.
+ */
 /* Behind The Image — writing page */
 body.writer-mode {
     --go: #1F7A46;

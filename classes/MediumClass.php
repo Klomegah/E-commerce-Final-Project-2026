@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Save, list, and delete print mediums, and the map the shop uses when it prices a variant.
+ *
+ * Independent thought and direction:
+ * - CrownCare priced by size only. I added medium (paper or frame) because a print here is sold as size plus medium.
+ * - Delete has to remove the medium. Same failure I had already hit on sizes.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

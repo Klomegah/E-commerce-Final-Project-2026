@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Saves or clears special dates and times for one service, and returns the updated days to the admin calendar.
+ *
+ * Independent thought and direction:
+ * - I wanted each day to be set on its own. The first save applied one time range to every selected date, and I sent that back.
+ * - I then checked the public calendar, found the saved times missing, and had this save path tied to the customer month and time actions.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/AvailabilityClass.php';
 require_once __DIR__ . '/../classes/SiteClass.php';

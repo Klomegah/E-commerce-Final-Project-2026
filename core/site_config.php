@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare site config into constants for this studio: name, contact email, Instagram, and Accra as the timezone.
+ *
+ * Independent thought and direction:
+ * - CrownCare kept the shop name, contact address, and timezone in site_config.php. I kept that file and filled it for ASK Photo Print Shop.
+ * - The Instagram address is the studio's. Bookings and the admin clock use Africa/Accra, which I set.
+ */
 
 /* Studio details for AskPhotos (Sianeh A. Kpukuyou). */
 

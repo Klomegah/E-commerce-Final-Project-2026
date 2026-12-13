@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The story list: draft, published, and delete.
+ *
+ * Independent thought and direction:
+ * - Only stories saved here appear on the public page. I rejected a list that invented posts.
+ * - I reported stories that did not show on the admin list or on the public page after the images failed to save.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/BehindClass.php';
 

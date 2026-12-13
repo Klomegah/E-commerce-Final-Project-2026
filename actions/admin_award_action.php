@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Saves or deletes an award (title and text).
+ *
+ * Independent thought and direction:
+ * - Awards stay their own page, separate from credits. I checked that after the two were easy to confuse.
+ * - The entries are the studio's real awards, which I add in admin. The save and delete code was generated.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/AwardClass.php';
 

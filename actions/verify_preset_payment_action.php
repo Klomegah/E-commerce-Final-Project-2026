@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Paystack return URL for a preset sale, then the download page.
+ *
+ * Independent thought and direction:
+ * - Presets stay under the shop and are paid online. I kept that when I removed softcopy prints.
+ * - Payment is confirmed with Paystack before a download is offered. Same rule as the CrownCare checkout.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PresetController.php';
 

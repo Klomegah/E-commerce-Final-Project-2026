@@ -1,3 +1,15 @@
+<!--
+  AI Contribution: 55%
+  Independent Contribution: 45%
+
+  AI-assisted sections:
+  - The public footer: shop links, terms, privacy, and the social icons.
+
+  Independent thought and direction:
+  - I asked for the links to be centered. They were stuck to the left of the logo.
+  - I asked where the TikTok, Pinterest, and YouTube icons had gone, and for icons that match those sites.
+  - Prints stay in the footer. Presets are reached from the shop, so I took the extra preset link out.
+-->
 </main>
 <?php
 if (!isset($settings)) {

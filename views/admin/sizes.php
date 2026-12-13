@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - The size list, refactored from the CrownCare category admin.
+ *
+ * Independent thought and direction:
+ * - The CrownCare category list was repurposed and kept, and renamed as print sizes.
+ * - I found delete asked for confirmation and then left the size on the page. This screen has to remove the row.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/SizeClass.php';
 

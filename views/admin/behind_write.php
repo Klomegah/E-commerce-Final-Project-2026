@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The writing screen: title, body, cover, and pictures in the story.
+ *
+ * Independent thought and direction:
+ * - I wanted publish and draft to be obvious, and the editing tools up with the writing. They were stuck at the bottom.
+ * - I did not write the sample story. The screen has to save her words and her pictures, and those pictures have to remain the next day.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/BehindClass.php';
 require_once __DIR__ . '/../../classes/SiteClass.php';

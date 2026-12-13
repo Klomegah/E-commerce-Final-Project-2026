@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Saves or deletes a Behind the Image story, including the cover, from the admin list and from the writer screen.
+ *
+ * Independent thought and direction:
+ * - Stories on the site are the ones uploaded here. I rejected a tree that invented a fixed set of thirteen stories.
+ * - I reported that a story saved in admin showed no images on the live site, and that cover images disappeared until uploads were stored properly.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
 require_once __DIR__ . '/../classes/SiteClass.php';

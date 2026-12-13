@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 70%
+ * Independent Contribution: 30%
+ *
+ * AI-assisted sections:
+ * - Writes one admin log row (who, which area, what changed) and lists it with filters.
+ *
+ * Independent thought and direction:
+ * - I wanted a record of admin saves after so many live fixes, so a change could be traced without reading the database by hand.
+ * - The log is admin activity. Customer browsing is not stored here.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

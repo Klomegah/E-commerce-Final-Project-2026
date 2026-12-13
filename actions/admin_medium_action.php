@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Save and delete a print medium (paper or frame type). Same save-or-delete shape as the CrownCare category actions.
+ *
+ * Independent thought and direction:
+ * - A print price is size plus medium. I set that when one price per print stopped matching how the studio sells.
+ * - Delete has to remove the medium, which is the same failure I hit on sizes.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/MediumClass.php';
 

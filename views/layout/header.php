@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The public header: the mark, the menu, the theme control, and the account and cart.
+ *
+ * Independent thought and direction:
+ * - I asked for the links under the menu control, and for Shop to open into prints and presets.
+ * - Sign-in is last in that list. Cart is not. I asked for that order.
+ * - On the homepage and the portfolio the header sits on the photograph. I took that from 1nri.store and then kept our own mark.
+ * - An admin does not see a cart here. I asked for that icon to be removed for the admin account.
+ */
 require_once __DIR__ . '/../../controllers/CartController.php';
 
 $cartCount = is_admin() ? 0 : (new CartController())->getCount(get_customer_id());

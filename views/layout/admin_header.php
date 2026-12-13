@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The admin rail and the link back to the live site.
+ *
+ * Independent thought and direction:
+ * - From the admin pages I could not get back to the public site. I asked for that way back, without a second line saying the viewer is an admin.
+ * - The rail uses the same black as the public site. A hover that turned the whole menu black was not usable, and I stopped it.
+ * - The admin stays signed in. I kept sending this back while the session was ending the admin with everyone else.
+ */
 $adminActive = $adminActive ?? '';
 $groups = [
     'Overview' => [

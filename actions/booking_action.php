@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Validates the enquiry or the fixed booking, checks the chosen time against the open slots, and claims the slot before Paystack.
+ *
+ * Independent thought and direction:
+ * - I split services in two: a fixed price goes to payment, anything else is an enquiry and needs a short note about the job.
+ * - The customer picks one date and one time. I rejected the first version, which applied one set of times to every selected day.
+ * - I tested this after admin availability was not showing on the public booking form, and again when the calendar had become too small.
+ */
 /* Services form: enquiry or pay now for a fixed package, optionally with a slot. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/BookingController.php';

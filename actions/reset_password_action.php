@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Token check, password confirmation, and the rate limit, refactored from the CrownCare reset-password action.
+ *
+ * Independent thought and direction:
+ * - Setting a new password from an emailed link is the CrownCare flow.
+ * - I tried a real reset on the live site. The mail did not arrive, so I deleted that test customer and moved mail onto Brevo rather than trusting this action alone.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

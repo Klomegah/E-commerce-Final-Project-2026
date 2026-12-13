@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Narrating Our Waka: the films fill the page, and a title opens the video.
+ *
+ * Independent thought and direction:
+ * - I named this Narrating Our Waka (NOW). In the menu it is capitals, and the letters are the same size as the other items.
+ * - I removed the line that said the page was only for YouTube. A live stream was rejected, so any film link is allowed.
+ * - The film fills the screen. I did not want it sitting in a small frame with empty space around it.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/NowClass.php';
 require_once __DIR__ . '/../classes/SiteClass.php';

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - The film form: a name, a short line, a video link, and the order.
+ *
+ * Independent thought and direction:
+ * - I removed the sentence that said this page was only for YouTube.
+ * - A live stream link was rejected, so the field accepts a film link. YouTube is what she posts most. TikTok is allowed too.
+ * - Order is up or down by number. I did not want drag-and-drop. The save control was too close to the link field, and I sent that back.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/NowClass.php';
 

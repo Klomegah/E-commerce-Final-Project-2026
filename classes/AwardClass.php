@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 70%
+ * Independent Contribution: 30%
+ *
+ * AI-assisted sections:
+ * - Save, list, and delete awards, including an optional image.
+ *
+ * Independent thought and direction:
+ * - Awards stay their own page, separate from credits. I checked that after the two were easy to confuse.
+ * - The entries are the studio's awards, which I add in admin. The class itself was generated.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

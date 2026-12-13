@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare bootstrap for this shop: base URL on XAMPP and on Railway, CSRF, sign-in, role checks, and form errors that return JSON.
+ * - Added the admin remember-me cookie, the 30-minute customer idle timeout, and errors hidden on the live site.
+ *
+ * Independent thought and direction:
+ * - Detect the folder, start the session, escape output, require admin or customer, and block an admin from buying. Those functions are CrownCare's core.php.
+ * - I wanted the customer to be signed out after 30 idle minutes, and I kept sending this back because the admin was being signed out with them.
+ * - Localhost shows errors. The live site only logs them. I set that once the site was on Railway.
+ */
 
 date_default_timezone_set('Africa/Accra');
 

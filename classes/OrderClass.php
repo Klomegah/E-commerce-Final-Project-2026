@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare order class: create the order, store lines, attach the Paystack reference, change status, and list a customer's orders.
+ * - Added the destination country and edition numbers on a line.
+ *
+ * Independent thought and direction:
+ * - An order is not treated as paid in this class until Paystack has checked it. I kept that from CrownCare.
+ * - I kept edition numbers after I asked why a print needed a code, and I was shown what the number is for.
+ * - Country is on the order because the price follows the destination. I removed softcopy from the line.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

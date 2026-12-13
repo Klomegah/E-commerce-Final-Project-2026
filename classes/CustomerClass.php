@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare customer class for this shop: activation tokens, a Google id, country, and the marketing flag.
+ *
+ * Independent thought and direction:
+ * - Register, look up by email, track failed sign-ins, reset a password with a token, update details, and close an account. Those are the CrownCare customer methods. I repurposed them and kept them.
+ * - Activation before login is the order from the lecturer's brief. I tested it when the email did not arrive.
+ * - Country is stored because I wanted prices to follow the country chosen at sign-up.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare customer list.
+ *
+ * Independent thought and direction:
+ * - The CrownCare admin customers page was repurposed and kept.
+ * - I used it to find and delete the test account when the activation email never arrived.
+ * - An account shows whether it has been activated, because I wanted that step before login.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/CustomerClass.php';
 

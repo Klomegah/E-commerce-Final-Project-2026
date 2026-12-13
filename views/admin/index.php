@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare admin home: counts for orders, bookings, and prints.
+ *
+ * Independent thought and direction:
+ * - The CrownCare dashboard was repurposed and kept. I wanted that same kind of first screen for this shop.
+ * - From here I asked for a way back to the live site, without a second label saying I was viewing as admin.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/OrderClass.php';
 require_once __DIR__ . '/../../classes/ServiceClass.php';

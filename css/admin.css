@@ -1,3 +1,16 @@
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Admin rail, cards, form rows, and the availability calendar, using the same charcoal and lifted grey as the public site.
+ *
+ * Independent thought and direction:
+ * - The admin black is the same #1E1E1E as the public site, with the cards a step lighter. I asked the greys to match the swatch.
+ * - After public booking times started showing, the calendar looked too small. I sent that size back.
+ * - A hover that turned the admin menu black was not usable. I stopped that.
+ * - Delete and the save control have to clear the fields. I flagged the cramped print form more than once.
+ */
 /* Layered greys: swatch black rail and stage, lifted cards */
 .admin-body { flex-direction: row; background: #1E1E1E; color: #FFFFFF; max-width: 100%; }
 .admin-side {

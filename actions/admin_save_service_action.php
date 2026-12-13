@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Creates, updates, or deletes a service, including the longer detail text and the fixed-price flag.
+ *
+ * Independent thought and direction:
+ * - I wrote the service descriptions (what a job includes, that a quote comes before payment) and then found Details still showed nothing.
+ * - I limited how much of that text sits on the card. The rest opens under Details. Fixed-price services are the ones that take payment immediately.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/ServiceClass.php';
 

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Save, list, delete, and reorder films. A link is expanded and checked as a general video URL.
+ *
+ * Independent thought and direction:
+ * - CrownCare had no film page. I named this Narrating Our Waka and required any film link, after a YouTube-only check rejected a live stream.
+ * - Order is up or down by number. I did not want drag-and-drop.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

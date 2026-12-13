@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare edit-account, change-password, and delete-account screens onto one page.
+ *
+ * Independent thought and direction:
+ * - The CrownCare account actions were repurposed and kept: edit your details, change your password, and delete the account with your current password.
+ * - Changing country here switches the prices. I wanted that because the country chosen at sign-up sets the currency.
+ * - Marketing emails are an on/off choice. Delete asks for the password again, which I took from Information Security.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

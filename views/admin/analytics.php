@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare admin analytics into revenue, prints, sizes, and countries.
+ *
+ * Independent thought and direction:
+ * - CrownCare had an analytics screen. I wanted one for prints, presets, and services.
+ * - I checked the figures against orders I had actually paid in test.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/AnalyticsClass.php';
 

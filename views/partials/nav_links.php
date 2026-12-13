@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The menu items: Work, Shop and what sits under it, NOW, account, and sign-in last.
+ *
+ * Independent thought and direction:
+ * - Shop opens into prints and presets. I asked for that breakdown so presets could stay under the shop.
+ * - NOW is Narrating Our Waka, in capitals, at the same size as the other items. I had asked for it smaller, then sent that back.
+ * - Sign-in is the last item. I did not want Cart in that spot.
+ */
 $askLink = function ($key, $label, $href, $note = '') {
     return ['key' => $key, 'label' => $label, 'href' => $href, 'note' => $note];
 };

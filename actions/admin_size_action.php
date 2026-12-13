@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Save and delete a print size. Repurposed from the CrownCare category add and delete actions.
+ *
+ * Independent thought and direction:
+ * - The CrownCare category list was repurposed and kept, and renamed as print sizes.
+ * - I found delete asked for confirmation and then left the size in the list. This action is the one that had to remove the row.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SizeClass.php';
 

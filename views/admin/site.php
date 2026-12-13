@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Homepage frames, the about photograph, contact details, and the social links.
+ *
+ * Independent thought and direction:
+ * - I supplied the Instagram, TikTok, Pinterest, YouTube, and LinkedIn addresses, and I rejected the placeholder icons.
+ * - The homepage stays a full-bleed set of her photographs. I sent back versions that added a second hero or too much text.
+ * - Those photographs still have to be there after a deploy. I reloaded the live site and they were missing.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/SiteClass.php';
 

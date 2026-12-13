@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Stores PHP sessions in a MySQL table instead of files on the host disk.
+ *
+ * Independent thought and direction:
+ * - CrownCare used ordinary PHP sessions. On Railway those files disappear, and the admin was being signed out.
+ * - I wanted the admin to stay signed in, and everyone else to end after 30 idle minutes. This handler is what makes that survive a restart.
+ */
 
 /**
  * MySQL session store.

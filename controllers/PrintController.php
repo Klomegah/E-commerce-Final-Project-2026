@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare product save into the print form: photograph, title, sizes, mediums, and links.
+ *
+ * Independent thought and direction:
+ * - Saving from the admin form comes from the CrownCare product controller. I repurposed it. A print is that product.
+ * - I removed softcopy and the "show on portfolio" switch. Uploading the print puts it on the site.
+ * - The photograph has to still be there after a restart. I reported live uploads that never appeared, and this save is what had to store the file.
+ */
 
 require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/SizeClass.php';

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Admin sends a Paystack link for an agreed amount, or updates status and notes. Paid and awaiting-payment are not set by hand.
+ *
+ * Independent thought and direction:
+ * - I was unsure whether a quoted job is paid on the spot or from a link. I decided the admin types the agreed amount and sends a Paystack link.
+ * - If Railway cannot send the mail, the action still keeps the link so it can be copied. I hit that when activation mail was already failing.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/BookingController.php';
 

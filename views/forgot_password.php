@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare forgot-password page. The reply does not say whether the email exists.
+ *
+ * Independent thought and direction:
+ * - The CrownCare password reset was repurposed and kept. You still get an email.
+ * - I read the local message, including the note to check logs/mail.log on XAMPP, and then tested a real reset on the live site.
+ */
 require_once __DIR__ . '/../core/core.php';
 if (is_logged_in()) {
     redirect(ask_home_for_role());

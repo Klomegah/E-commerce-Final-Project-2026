@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Serves one image by its filename. If it is still on disk, that copy is used. The copy in the database is the one that is still there after a reload. Anything that is not a jpeg, png, webp, or gif gets a 404.
+ *
+ * Independent thought and direction:
+ * - After a restart or a reload, some of the photographs were gone. I realised Railway does not keep the image files on disk, so the picture has to be saved in the database and served from there.
+ * - I checked it against prints and story covers that were on the site one day and gone when I came back the next morning.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/MediaClass.php';
 

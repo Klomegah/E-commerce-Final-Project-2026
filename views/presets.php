@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - The preset list inside the shop.
+ *
+ * Independent thought and direction:
+ * - Presets stay under the shop. I put them back there so the menu could keep its old structure.
+ * - They are the paid download. I removed softcopy prints, so this is the only file the shop sells.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PresetClass.php';
 

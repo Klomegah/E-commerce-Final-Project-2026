@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare cart controller so a line is a print variant and a frame, including a guest cart that merges on sign-in.
+ *
+ * Independent thought and direction:
+ * - The CrownCare cart controller was repurposed and kept: add, change quantity, remove, clear, and list.
+ * - A line is a size and a medium. I set that when one price per print stopped matching how the studio sells.
+ * - Someone can add a print before they sign in. I wanted that bag to move onto the account at login, and I blocked the admin from having a cart.
+ */
 
 require_once __DIR__ . '/../classes/CartClass.php';
 require_once __DIR__ . '/../classes/PrintClass.php';

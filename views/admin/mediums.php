@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The medium list. A print price is size plus medium.
+ *
+ * Independent thought and direction:
+ * - CrownCare priced by size only. I added medium because that is how these prints are sold.
+ * - Delete has to remove the medium. That is the same failure I had already hit on sizes.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/MediumClass.php';
 

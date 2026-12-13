@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - The preset form: the file, the price, and the description.
+ *
+ * Independent thought and direction:
+ * - Presets stay a shop product. I removed softcopy prints and kept this as the downloadable file.
+ * - The file for a paid sale still has to be there after a reload. I asked for that when files had gone missing on the live site.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/PresetClass.php';
 

@@ -1,3 +1,15 @@
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Page reset, the column that fills the screen, heading scale, and scroll clearance under the sticky header.
+ *
+ * Independent thought and direction:
+ * - Type had to be slightly larger, at least on the scale of the homepage. I asked for that when the pages felt cramped.
+ * - Choosing a tab was jumping the page. The scroll margin keeps the section under the header instead of under it.
+ * - The background and the type colour come from the tokens I set. This file does not invent a second black.
+ */
 *, *::before, *::after { box-sizing: border-box; }
 
 html {

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The story list built from stories saved in admin, with the footer still on the page.
+ *
+ * Independent thought and direction:
+ * - The list is every story the admin has published. I rejected a tree that invented a fixed set of thirteen.
+ * - I asked for less harsh black on this page, and I asked for the footer back after a version had removed it.
+ * - Covers have to be the uploaded photographs. I opened the live site and they were missing.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
 

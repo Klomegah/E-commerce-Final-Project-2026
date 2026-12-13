@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - The admin calendar, refactored from the CrownCare consultation schedule.
+ *
+ * Independent thought and direction:
+ * - The special dates and open times come from the CrownCare schedule. I repurposed that and kept it, but each day has to be set on its own. The first save had written the same times onto every day I picked.
+ * - I then found those times missing on the public booking page, and I sent the calendar back when it had become too small.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/AvailabilityClass.php';
 require_once __DIR__ . '/../../classes/ServiceClass.php';

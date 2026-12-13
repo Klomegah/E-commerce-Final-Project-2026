@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Guest and customer wishlist, and merging the guest list into the account on sign-in.
+ *
+ * Independent thought and direction:
+ * - CrownCare had no wishlist. I added one after checking that saving a print for later is normal, including as a gift list.
+ * - The admin account does not get one. Same rule as the cart.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 require_once __DIR__ . '/SchemaClass.php';

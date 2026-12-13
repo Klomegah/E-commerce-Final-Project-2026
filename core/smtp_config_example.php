@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Wrote the example: Gmail SMTP for XAMPP, and the Brevo and Resend variable names for Railway.
+ *
+ * Independent thought and direction:
+ * - I chose Brevo because Railway blocks SMTP and I do not have a domain for Resend.
+ * - The sender had to be the studio address, not mine. I verified that sender and kept the real key out of this file.
+ */
 
 /* Mail setup
  *

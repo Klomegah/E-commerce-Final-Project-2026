@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The menu button and the panel it opens.
+ *
+ * Independent thought and direction:
+ * - I asked for the navigation tucked under the menu control rather than a row of tabs across the top.
+ * - Choosing a section was jumping the page. The menu has to land on the section, not above it.
+ */
 require_once __DIR__ . '/nav_links.php';
 
 $renderDrop = function (array $links) use ($askNavCurrent) {

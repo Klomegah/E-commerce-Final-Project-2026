@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Rate limit and the same-response message, refactored from the CrownCare forgot-password action.
+ *
+ * Independent thought and direction:
+ * - The CrownCare password reset was repurposed and kept. You still get an email.
+ * - The reply does not say whether the email exists. I checked that wording on the local login page, including the note to look in logs/mail.log on XAMPP.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

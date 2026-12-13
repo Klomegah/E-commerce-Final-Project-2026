@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare order controller: build the order from the cart, start Paystack, verify the reference, and change status.
+ * - The receipt mail and the country on the delivery address were added for this shop.
+ *
+ * Independent thought and direction:
+ * - An order is not marked paid until Paystack checks the reference. I repurposed that from the CrownCare order controller and kept it for live payments.
+ * - If payment fails, the cart stays. I wanted the customer to try again without rebuilding the order.
+ * - Country is stored because the price follows the destination. I decided a paid print does not need a separate delivered email. The Paystack receipt is the mail.
+ */
 
 require_once __DIR__ . '/../classes/OrderClass.php';
 require_once __DIR__ . '/../classes/PrintClass.php';

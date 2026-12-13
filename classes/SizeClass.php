@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Pulled CrownCare's size list out of the product class into its own save and delete.
+ *
+ * Independent thought and direction:
+ * - Sizes in CrownCare were a list on the product. I kept a size list, renamed for prints (A4, A3, and the rest).
+ * - Delete has to remove the row. I found a confirm button that left the size on the page.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

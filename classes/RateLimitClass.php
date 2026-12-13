@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Counts attempts for a key inside a time window, in its own table.
+ *
+ * Independent thought and direction:
+ * - CrownCare already counted failed sign-ins on the customer. I kept that, and I added a separate limit for register, reset, and activation mail after Information Security.
+ * - I set the customer session to end after 30 idle minutes and the admin session to stay. This class is the attempt counter that sits next to that.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

@@ -1,3 +1,15 @@
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Adds askphotos_presets and askphotos_preset_sales without dropping what is already in the database.
+ *
+ * Independent thought and direction:
+ * - Presets stay under the shop. I removed softcopy prints and kept this as the only file the shop sells.
+ * - A sale stores the Paystack reference and stays unpaid until that reference is checked. I kept that from CrownCare orders.
+ * - The file name is stored here. The file itself still has to be there after a reload. I wanted that after live downloads had gone missing.
+ */
 -- Adds digital presets to an existing askphotos database.
 -- Safe to run on live data: it only adds tables.
 

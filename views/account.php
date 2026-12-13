@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare account page: orders, bookings, and the wishlist.
+ *
+ * Independent thought and direction:
+ * - The CrownCare my-account page was repurposed and kept. Orders and bookings are still listed here.
+ * - I added the wishlist after checking that saving a print for later is normal. The admin account does not get one.
+ * - Settings stay a separate control. I asked to keep the account icon and put Settings on the account page.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/OrderClass.php';
 require_once __DIR__ . '/../classes/PresetClass.php';

@@ -1,3 +1,17 @@
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - The full install script: customers, prints, cart, orders, bookings, presets, stories, films, and the sample rows.
+ *
+ * Independent thought and direction:
+ * - Customers, failed sign-ins, the cart, orders, and order status are the CrownCare tables. I repurposed them and kept them. A print is the CrownCare product. Sizes used to be its categories.
+ * - I asked for one database the live site and localhost could share, after too many separate migration files.
+ * - Country is on the customer and the order because the price follows the country. Activation is on the customer because the lecturer required register, then activate, then log in.
+ * - Softcopy is not a column. I removed that product. Presets are the download. Sessions are in this database so a restart does not sign the admin out.
+ * - Rows I typed on localhost stay on my machine. This script builds the tables. It is not a copy of her live photographs or her customers.
+ */
 -- ASK Photos shop database (askphotos_db).
 -- Clean install: creates the database, tables and sample data.
 -- Run in phpMyAdmin (Import) or: mysql -uroot < database/askphotos_db.sql

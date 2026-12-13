@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Add, update, and remove for a print variant and a frame, including buy-now and the JSON reply used by the shop page.
+ *
+ * Independent thought and direction:
+ * - The CrownCare cart actions were repurposed and kept: add, change the quantity, and remove.
+ * - A line is a size and a medium, not a single product id. I set that when prints stopped being one fixed price.
+ * - An admin cannot add to the cart. I asked for the cart icon to be taken off the admin header as well.
+ */
 /* Add, update or remove a cart line. Stays on the page when sent with JavaScript. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';

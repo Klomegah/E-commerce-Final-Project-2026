@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare product class into prints: shop list, one print by id or slug, sizes, and delete.
+ * - Added variants (size and medium), edition counts, and trash / restore / purge.
+ *
+ * Independent thought and direction:
+ * - A print is the CrownCare product, repurposed and kept. I dropped collections, and I dropped the switch that hid a print from the site. If it is uploaded, it is on the site.
+ * - I asked for a delete that actually changes the list, and for restore so the first click does not destroy the print.
+ * - Price is size plus medium. That replaced CrownCare's one price per size.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

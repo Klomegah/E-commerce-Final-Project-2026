@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Trash, restore, and permanent delete for a print.
+ *
+ * Independent thought and direction:
+ * - I asked for a delete that actually changes the list, after size delete confirmed and did nothing.
+ * - I kept restore, so a print is not destroyed on the first click. I also asked that the control stay the word Delete, not a bin icon.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PrintClass.php';
 

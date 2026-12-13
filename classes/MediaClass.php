@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Stores an uploaded file's bytes in the database and serves them back by filename.
+ *
+ * Independent thought and direction:
+ * - CrownCare kept images on disk. I kept that idea, but Railway clears the disk when the server restarts. After a reload, some of the uploads were gone.
+ * - I wanted the photographs to still be there after a reload. This class is where they are stored. I checked it against prints that had gone missing on the live site.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - One booking: the note, the status, and the payment link.
+ *
+ * Independent thought and direction:
+ * - I decided a quoted job is paid from a link. The admin types the agreed amount on this page and sends it.
+ * - If the server cannot send the mail, the link stays on the page so it can be copied. I hit that when other mail was already failing.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/BookingController.php';
 

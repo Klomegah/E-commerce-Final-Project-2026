@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Stories: draft or published, cover image, and the links under a story.
+ *
+ * Independent thought and direction:
+ * - The public list is only stories saved here. I rejected a page that invented a fixed set of thirteen.
+ * - I reported covers and inline images missing on the live site after a restart, so a saved story has to keep its files.
+ * - A link under a story is a real URL. I removed the forced choice of portfolio, shop, or exhibition.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

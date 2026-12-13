@@ -1,3 +1,15 @@
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Adds askphotos_print_sizes and askphotos_print_links to a database that already exists.
+ *
+ * Independent thought and direction:
+ * - The CrownCare category list was repurposed and kept as print sizes. I started with A0 and A1, and I add the rest in admin.
+ * - Delete on a size has to remove the row. I found a confirm button that left the size on the page.
+ * - A print link is a real URL. I removed portfolio, shop, and exhibition as the only types this table was allowed to store.
+ */
 -- Section 1: print sizes catalog + Go deeper links.
 -- Catalog is A0 and A1.
 

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 35%
+ * Independent Contribution: 65%
+ *
+ * AI-assisted sections:
+ * - Pointed the CrownCare database class at this shop's credentials, including values read from the host environment.
+ *
+ * Independent thought and direction:
+ * - The connection, the query helper, and the prepared statements come from the CrownCare database class. I repurposed them and kept them.
+ * - I run MySQL on XAMPP locally and a separate MySQL on Railway. This file is what both use. I checked it when the live database looked offline.
+ */
 
 /*
  * Opens the MySQL connection shared by every model class.

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Delivery validation and the hand-off to Paystack, refactored from the CrownCare checkout and payment action.
+ *
+ * Independent thought and direction:
+ * - Checkout is a flow I had already built: name, email, phone, address, then Paystack. Card details stay on Paystack.
+ * - Country is on the form because I wanted the price to follow the destination country, after the client asked for that and I used 1nri.store as the reference.
+ * - An admin cannot check out. I set that after I saw the admin account could still reach the cart.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/CartController.php';

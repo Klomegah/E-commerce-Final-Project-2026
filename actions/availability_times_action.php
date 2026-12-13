@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - JSON list of open start times for one service on one date.
+ *
+ * Independent thought and direction:
+ * - One day, one list of times. I asked for that after a multi-day save wrote the same times onto every selected date.
+ * - A time that was just booked must disappear. I checked that against a real booking, not only the admin screen.
+ */
 /* JSON: open start times for a service + date (weekly hours). */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/AvailabilityClass.php';

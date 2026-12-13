@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Sends the preset file only after the sale id and token match a paid row, and counts the download.
+ *
+ * Independent thought and direction:
+ * - No file is sent unless that sale is paid. That follows the Paystack verify rule from CrownCare.
+ * - I wanted the private download to keep working after the files moved off the host disk, which Railway clears.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PresetController.php';
 

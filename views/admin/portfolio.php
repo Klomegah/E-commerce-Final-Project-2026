@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - The works that feed the public portfolio.
+ *
+ * Independent thought and direction:
+ * - I removed archive and "show on the portfolio." Uploading the work puts it on the page. She said she does not want that extra choice.
+ * - The public book is the selected works. This screen should not ask the admin to pick a second destination.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/SiteClass.php';
 require_once __DIR__ . '/../../classes/BehindClass.php';

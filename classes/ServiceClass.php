@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Editable services plus the booking row: private token, Paystack reference, quote amount, and status. The booking shape follows CrownCare consultations.
+ *
+ * Independent thought and direction:
+ * - CrownCare consultations were a fixed service list. I made services content the studio can edit, with a fixed price or an enquiry.
+ * - A fixed booking pays immediately. A quoted job gets an amount and a Paystack link, which I decided after I was unsure which of the two the studio uses.
+ * - An admin cannot book. I set that with the same rule as the cart.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 require_once __DIR__ . '/AvailabilityClass.php';

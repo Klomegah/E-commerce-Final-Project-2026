@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The studio page: the photograph, the short text, and the contact details that used to be a separate page.
+ *
+ * Independent thought and direction:
+ * - I removed the standalone contact page and kept the details here. I asked which page the contact form was actually for.
+ * - The about photograph is one she uploaded. It has to remain after a restart, which I checked on the live site.
+ * - I cut extra lines. The page was saying more than she does.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/ServiceClass.php';

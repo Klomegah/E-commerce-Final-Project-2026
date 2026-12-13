@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Sends the response headers and checks the rate-limit table before login, register, and reset.
+ *
+ * Independent thought and direction:
+ * - I added the headers and the attempt limits from Information Security: nosniff, frame options, referrer policy, and a cap on repeated posts.
+ * - CrownCare already counted failed sign-ins on the customer. I kept that and put this limit in front of the forms that send mail.
+ */
 
 /** Rate limiting + response security headers. */
 

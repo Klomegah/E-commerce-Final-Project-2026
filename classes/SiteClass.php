@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 70%
+ * Independent Contribution: 30%
+ *
+ * AI-assisted sections:
+ * - Reads and writes site settings: contact details, social URLs, homepage frames, and the studio timezone.
+ *
+ * Independent thought and direction:
+ * - I supplied the Instagram, TikTok, Pinterest, YouTube, and LinkedIn destinations, and I rejected the placeholder icons.
+ * - The homepage frames are her photographs, full bleed. The timezone stays Africa/Accra because bookings are in her time.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

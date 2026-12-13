@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Passes the print form, including the photograph, to the print controller and returns to the form.
+ *
+ * Independent thought and direction:
+ * - Uploading a print puts it on the site. I removed the "show on portfolio" switch after I had to keep repeating that.
+ * - I removed softcopy from this save. A print is a physical print.
+ * - I reported live uploads that never appeared, and required the stored file to survive a Railway restart.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PrintController.php';
 

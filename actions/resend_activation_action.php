@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - The resend form handler: rate limit, keep the typed email, and return JSON when the form is sent with JavaScript.
+ *
+ * Independent thought and direction:
+ * - Exists because I wanted activation before login, then found the first mail never arrived.
+ * - I set the sender myself (Gmail SMTP locally, Brevo on Railway) so this action has a mailbox that can actually send.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

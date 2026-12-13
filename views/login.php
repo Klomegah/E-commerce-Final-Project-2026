@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare sign-in page: email, password, the error highlight, and the link to reset.
+ *
+ * Independent thought and direction:
+ * - The CrownCare login page was repurposed and kept. If you have not opened the activation email yet, you get sent to resend the link instead of being signed in.
+ * - I tested this on localhost and on the live site, including the morning the activation mail never arrived.
+ * - Google sign-in sits on this page because I created the OAuth client. The keys stay in google_config.php.
+ */
 require_once __DIR__ . '/../core/core.php';
 if (is_logged_in()) {
     redirect(ask_home_for_role());

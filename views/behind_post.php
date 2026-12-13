@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - One story: the cover, the body, the pictures inside it, and the links under it.
+ *
+ * Independent thought and direction:
+ * - A story shows the images the admin placed in it. I reported posts that saved the words and dropped the pictures.
+ * - The pictures still have to be there the next day. I uploaded stories in the morning, came back, and they were gone.
+ * - A link under the story is a real URL. I removed the forced portfolio, shop, and exhibition choices.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
 

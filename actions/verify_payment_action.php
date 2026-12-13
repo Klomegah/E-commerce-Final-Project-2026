@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Return URL from Paystack: read the reference, verify it, then open the order. Repurposed from the CrownCare verify-payment action.
+ *
+ * Independent thought and direction:
+ * - An order is not marked paid until Paystack checks the reference. I kept that from CrownCare, including for live payments.
+ * - If payment fails, the cart stays. I wanted the customer to be able to try again without rebuilding the order.
+ */
 /* Paystack sends the shopper back here after paying for prints. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The client and press list, separate from awards, with a link on each piece of work.
+ *
+ * Independent thought and direction:
+ * - I asked whether this page was the same as awards. It is not. Awards stay on their own page.
+ * - One organisation can have several jobs. I asked how that link opens the work without a new account per job.
+ * - I stopped a version that put the client names on top of the photographs.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/CreditClass.php';

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare single-product page: the photograph, the size and medium, and add to cart.
+ *
+ * Independent thought and direction:
+ * - The CrownCare single-product page was repurposed and kept. The price is size plus medium, because one price per print stopped matching how the studio sells.
+ * - I asked why a print needed a code, had it explained, and kept the edition number. I removed the signed-and-numbered line.
+ * - A link on the print is a real URL. I removed the forced choice of portfolio, shop, or exhibition.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/MediumClass.php';

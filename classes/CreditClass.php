@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Save and list credits, with an image and a link on each client.
+ *
+ * Independent thought and direction:
+ * - Credits are not awards. I asked that after the two pages looked the same.
+ * - One organisation can have several jobs. The link opens that work, not a generic connect target.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare order page: the lines, the status, and the receipt after Paystack returns.
+ *
+ * Independent thought and direction:
+ * - The CrownCare customer order page was repurposed and kept. It only opens after Paystack has checked the reference.
+ * - If payment fails, the cart is still there. I wanted the customer to try again without rebuilding the order.
+ * - I decided a paid print does not need a separate delivered email. The receipt from Paystack is the mail.
+ */
 /* Order tracking. Guests open it from the link in their email; customers from My Account. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';

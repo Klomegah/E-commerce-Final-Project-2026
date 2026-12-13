@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The service form: the short card, the longer detail, and whether the price is fixed.
+ *
+ * Independent thought and direction:
+ * - I wrote the service descriptions, then opened Details on the public page and found them missing.
+ * - The form should not be a long essay. Four short parts, then the rest under Details. I checked that length.
+ * - Fixed price means the customer pays now. Anything else is an enquiry. I set that.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/ServiceClass.php';
 

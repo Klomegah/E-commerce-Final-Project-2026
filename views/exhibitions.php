@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - The exhibitions list, separate from the portfolio book.
+ *
+ * Independent thought and direction:
+ * - Exhibitions are a record the client asked for, not another view of the portfolio.
+ * - I directed this page. The entries come from the admin form.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/ExhibitionClass.php';
 

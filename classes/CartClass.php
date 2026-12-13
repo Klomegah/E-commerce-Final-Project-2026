@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare cart so a line is a print variant and a frame, not a product and a size.
+ *
+ * Independent thought and direction:
+ * - The CrownCare cart methods were repurposed and kept: add, change quantity, remove, clear, and list.
+ * - Guest lines merge into the account on sign-in. I wanted that after people could add a print before logging in.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

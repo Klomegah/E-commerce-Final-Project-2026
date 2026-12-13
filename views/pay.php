@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The private booking link: the agreed amount, then Paystack.
+ *
+ * Independent thought and direction:
+ * - I was unsure whether a quoted job is paid on the spot or from a link. I decided the admin sends this link after typing the amount.
+ * - A fixed-price service does not use this page. That one pays from the booking form.
+ */
 /* Payment page for a service, opened from the link Cianeh emails. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/ServiceClass.php';

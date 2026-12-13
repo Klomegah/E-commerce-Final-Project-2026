@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare order screen: the lines, the address, and the status change.
+ *
+ * Independent thought and direction:
+ * - The CrownCare order view was repurposed and kept, so I can open one order and move its status.
+ * - I decided not to send a delivered email. The status can still be updated here. The customer already has the Paystack receipt.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
 

@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare customer controller: sign-in, register, profile, password, and delete.
+ * - Added activation mail, Google sign-in, the marketing flag, and country on the profile.
+ *
+ * Independent thought and direction:
+ * - The CrownCare customer controller was repurposed and kept: sign in, register, a password reset that does not say whether the email exists, change password, and delete with the current password.
+ * - A new account stays signed out until the activation link is opened. That order is from the lecturer's brief. I tested it when the email never arrived.
+ * - Google sign-in uses the client I created. Country on the profile switches the currency, which I wanted after the client asked for prices by country.
+ */
 
 require_once __DIR__ . '/../classes/CustomerClass.php';
 

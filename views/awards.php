@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - The awards list, separate from the credits page.
+ *
+ * Independent thought and direction:
+ * - Awards are their own page. I checked that after credits and awards were easy to confuse.
+ * - The entries are the studio's awards, added in admin. This page is the public list.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/AwardClass.php';
 

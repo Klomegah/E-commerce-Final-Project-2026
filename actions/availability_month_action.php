@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - JSON list of bookable days in one month for the public calendar.
+ *
+ * Independent thought and direction:
+ * - Built because I found that times saved in admin never appeared for the customer.
+ * - Days follow the studio timezone (Accra) and only dates the admin actually opened. I did not want a free-typed date field on the public form.
+ */
 /* JSON: open/closed markers for a service calendar month. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/AvailabilityClass.php';

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Adds missing columns and tables on the live database so an old install matches the current shop, including activation, Google id, country, and order city.
+ *
+ * Independent thought and direction:
+ * - I had a stack of migrations and asked for one database the live site and localhost could share, instead of importing a new file every time.
+ * - I removed softcopy. The patches had to drop that, not keep selling a file with the print.
+ * - Existing customers stay activated. I did not want the activation rule to lock accounts that were already in use.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

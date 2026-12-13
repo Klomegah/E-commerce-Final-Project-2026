@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Service cards, the details panel, and the centred enquiry form.
+ *
+ * Independent thought and direction:
+ * - I wrote the service text, then found Details still showed nothing. The card stays short. The rest opens under Details.
+ * - The enquiry form is centred. I asked for that on its own.
+ * - A fixed price can be paid now. Other work is an enquiry. I set that split at the start.
+ * - I removed a services label the studio does not use.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/ServiceClass.php';
 require_once __DIR__ . '/../classes/AvailabilityClass.php';

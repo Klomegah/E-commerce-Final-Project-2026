@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Stores the links attached to one print and turns each row into a URL.
+ *
+ * Independent thought and direction:
+ * - I did not want the only choices to be "connect to a portfolio, a shop print, or an exhibition." A print can carry a real link.
+ * - The link list is replaced as a set when the print is saved, so an old link does not linger after I remove it.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Preset catalogue plus a sale row: Paystack reference, mark paid, and count a download. The sale follows the CrownCare order-reference pattern.
+ *
+ * Independent thought and direction:
+ * - Presets stay under the shop. I put them back there, and I removed softcopy prints so this is the only downloadable file.
+ * - Nothing is marked paid, and a download is not counted, until Paystack checks the reference. I kept that from CrownCare.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare terms page and rewrote the sections for prints, presets, and services.
+ *
+ * Independent thought and direction:
+ * - CrownCare had a terms page. I read this one against what the studio actually sells.
+ * - I removed a section I could not explain. Presets stay. The studio sells prints and services, and presets are the paid download.
+ * - I dropped a delivered-email promise. The customer already has the receipt because they paid.
+ */
 require_once __DIR__ . '/../core/core.php';
 
 $pageTitle = 'Terms';

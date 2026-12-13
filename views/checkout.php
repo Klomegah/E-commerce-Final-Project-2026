@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare checkout: delivery fields, then the hand-off to Paystack.
+ *
+ * Independent thought and direction:
+ * - The CrownCare checkout was repurposed and kept. You put in your name, email, phone and address, then you pay on Paystack, so the card details never land on this site.
+ * - Country is on the form because I wanted the price to follow where the print is going. I used 1nri.store as the reference, then kept our own header.
+ * - An admin cannot check out. I set that when the admin account could still reach this page.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';

@@ -1,4 +1,18 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Repurposed CrownCare's order helpers and image helpers: order numbers and statuses, upload checks, and public image URLs.
+ * - Added print and booking numbers, the country list, preset file types, and story HTML.
+ *
+ * Independent thought and direction:
+ * - The order statuses and the order number come from the CrownCare order helpers. I repurposed them and kept them for print orders.
+ * - I asked why a print needed a code, had it explained, and kept print_code. I removed softcopy as a file type on a print.
+ * - The images are served from the saved file, not from a path that disappears. I wanted that after I reloaded and some of the live photographs were gone.
+ * - A link on a print or a story is a real URL. I removed the forced portfolio / shop / exhibition types.
+ */
 
 require_once __DIR__ . '/currency.php';
 

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Add and remove a print for a guest or a customer, and return JSON for the shop button.
+ *
+ * Independent thought and direction:
+ * - I added a wishlist after checking that saving a print to buy later is normal, including as a stand-in for a gift list.
+ * - The admin account does not get a wishlist. Same rule as the cart: an admin does not shop.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/WishlistClass.php';
 require_once __DIR__ . '/../classes/PrintClass.php';

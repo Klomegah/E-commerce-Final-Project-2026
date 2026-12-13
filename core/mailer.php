@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Rebuilt sending for a host that blocks SMTP: Brevo first, Resend if a domain exists, Gmail SMTP on XAMPP, and a copy in logs/mail.log.
+ *
+ * Independent thought and direction:
+ * - CrownCare sent mail with SMTP from mail_config.php. I kept that for localhost and filled smtp_config.php myself.
+ * - Railway blocked SMTP, and I could not pay for a domain. I opened Brevo, verified the studio sender, and put BREVO_API_KEY and BREVO_FROM on the host.
+ * - Password reset, activation, and order mail all go through this file. I tested each one when the inbox stayed empty.
+ */
 
 /**
  * Sends email through HTTPS APIs (works on Railway Hobby) or SMTP (local).

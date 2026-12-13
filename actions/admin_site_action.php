@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 70%
+ * Independent Contribution: 30%
+ *
+ * AI-assisted sections:
+ * - Saves site settings: homepage frames, the about photograph, contact details, and the social links.
+ *
+ * Independent thought and direction:
+ * - I supplied the real destinations for Instagram, TikTok, Pinterest, YouTube, and LinkedIn, and I rejected the placeholder icons.
+ * - The homepage stays a full-bleed set of her photographs. I sent back versions that added a second hero or too much text.
+ * - Homepage photographs have to remain after a deploy. I reported them missing on the live site and had this save path store the files durably.
+ */
 /* Admin: homepage slides/subtitle, about, portfolio items. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';

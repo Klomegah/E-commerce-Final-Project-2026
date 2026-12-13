@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - The page the activation link opens, then the redirect into sign-in.
+ *
+ * Independent thought and direction:
+ * - This page exists because the lecturer required register, then activate, then log in. CrownCare signed people in immediately.
+ * - I tested the link when the email was not arriving, and I set the mailbox that sends it.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

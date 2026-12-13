@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - The page a paid preset sale opens, with the file behind the token.
+ *
+ * Independent thought and direction:
+ * - The file is offered only after Paystack has verified that sale. Same rule as the CrownCare order.
+ * - I needed this link to keep working. After a reload, files on the host were getting wiped.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PresetController.php';
 

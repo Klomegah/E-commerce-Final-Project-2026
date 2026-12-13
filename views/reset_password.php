@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare reset page: the token from the email, the new password, and the confirmation.
+ *
+ * Independent thought and direction:
+ * - The CrownCare reset flow was repurposed and kept. You set a new password from the link in the email.
+ * - I tried it on the live site. The mail did not arrive, so I deleted that test customer and moved sending onto Brevo.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/CustomerClass.php';
 

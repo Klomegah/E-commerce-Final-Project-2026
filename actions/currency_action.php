@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Saves the chosen country on the session and, for a signed-in customer, on the account. Returns JSON for the header control.
+ *
+ * Independent thought and direction:
+ * - The client said prices should follow the country. I checked 1nri.store for how a shop shows that, then decided the country list is the same list as sign-up, not a second list.
+ * - I rejected a first version that copied that site too closely, and kept the country and currency symbols in our own header.
+ */
 require_once __DIR__ . '/../core/core.php';
 
 $country = trim((string) ($_POST['country'] ?? $_GET['country'] ?? ''));

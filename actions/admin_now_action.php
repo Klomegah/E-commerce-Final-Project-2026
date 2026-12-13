@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Save, delete, sort, and move a film. Accepts a general video URL, not only a youtube.com watch link.
+ *
+ * Independent thought and direction:
+ * - I named this Narrating Our Waka (NOW) and put it in the menu in capitals.
+ * - I rejected a YouTube-only check after a live stream link was refused, then asked for TikTok and other film links as well.
+ * - Order is by number, up or down. I did not want drag-and-drop. I also removed the helper text that said the page was only for YouTube.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/NowClass.php';
 require_once __DIR__ . '/../classes/SiteClass.php';

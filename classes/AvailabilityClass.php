@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare consultation calendar for one service at a time: special dates, open slots, claim a slot, Accra timezone.
+ *
+ * Independent thought and direction:
+ * - Special dates, open times, and a first and last day you can book come from the CrownCare consultation calendar. I repurposed that and kept it.
+ * - I wanted each day to be saved on its own. The first version wrote one set of times onto every selected date.
+ * - I then found admin saves missing on the public form, and this class is what the customer calendar reads.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

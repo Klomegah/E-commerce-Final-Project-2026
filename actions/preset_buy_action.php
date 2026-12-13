@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - Name and email check, then the Paystack URL for that preset. An admin is blocked.
+ *
+ * Independent thought and direction:
+ * - Presets are bought from the shop, not from a separate softcopy product. I removed softcopy and kept presets.
+ * - The download goes to the email they type, because I wanted a receipt and a link rather than a file sitting in the order.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PresetClass.php';
 require_once __DIR__ . '/../controllers/PresetController.php';

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Adapted the CrownCare register action: rate limit, country field, marketing opt-in, and the redirect that keeps the person signed out.
+ *
+ * Independent thought and direction:
+ * - Register, then activate, then log in. I took that order from the lecturer's scanned brief and from the CrownCare register action.
+ * - Country is collected here because I later required prices to follow the country chosen at sign-up.
+ * - Terms must be accepted. I checked the terms against what the studio actually sells.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

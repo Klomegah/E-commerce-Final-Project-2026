@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Saves or deletes an exhibition record.
+ *
+ * Independent thought and direction:
+ * - Exhibitions are a page the client asked for, separate from the portfolio book.
+ * - I directed the layout of that page. This action is the save and delete behind the form.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/ExhibitionClass.php';
 

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare cart: lines, quantity, remove, and the total.
+ *
+ * Independent thought and direction:
+ * - The CrownCare cart was repurposed and kept: add, change the quantity, remove. A line here is a size and a medium, not one price for the whole print.
+ * - An admin does not get a cart. I asked for the cart icon to come off the admin header.
+ * - From the shop, adding a print stays on the page. I asked for that so people can keep browsing.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 

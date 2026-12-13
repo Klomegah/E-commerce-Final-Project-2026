@@ -1,3 +1,18 @@
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Theme toggle, toasts, forms that submit without a reload, cart and wishlist, the print zoom, the portfolio spread, both calendars, the country picker, and the homepage crossfade.
+ *
+ * Independent thought and direction:
+ * - The sun and moon stay on the browser. The theme change on the homepage felt harsher than on the other pages, so I sent that back. The arrows also disappeared in one theme, and I sent those back too.
+ * - Alerts were opening cut in half. Toasts stay still and fully on screen. A wrong field has to be obvious. I asked for that before the highlight was added.
+ * - The portfolio is the journal-spread reference I picked. Two photographs, the visitor turns the page, and the colour around the picture comes from the picture. I removed the line that told people to click.
+ * - The public booking calendar uses the same days and times as the admin calendar. I checked it after saved times never appeared, and again when the calendar had become too small.
+ * - Prices follow the country. I used 1nri.store for the idea, then rejected a header that copied that site. The symbol and the amount come from the country already chosen at sign-up.
+ * - The homepage is a full-bleed crossfade of her photographs, with the header sitting on the picture. I rejected a second hero and the extra sentences.
+ */
 (function () {
     'use strict';
 

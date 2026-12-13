@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - A form to send the activation link again, keeping the email the person just typed.
+ *
+ * Independent thought and direction:
+ * - I added this after sign-in refused an account that had never received the first email.
+ * - The sender is the studio address I configured, Gmail on my machine and Brevo on Railway.
+ */
 require_once __DIR__ . '/../core/core.php';
 if (is_logged_in()) {
     redirect(ask_home_for_role());

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Reads Google's return, finds or creates the customer, then merges the guest cart and wishlist the same way as the password login.
+ *
+ * Independent thought and direction:
+ * - I debugged the live error "Access blocked: This app's request is invalid" by matching the redirect URI to this action on localhost and on Railway.
+ * - A Google account still cannot skip activation rules I set for password accounts, and an admin still lands in the admin home.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/CartController.php';

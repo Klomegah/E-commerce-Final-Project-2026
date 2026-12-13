@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The booking list: enquiries and paid sessions.
+ *
+ * Independent thought and direction:
+ * - A fixed-price booking is paid by the customer. An enquiry waits here until I send a price. I set that split.
+ * - An admin account cannot create a booking from the public form. This list is the studio's side.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/ServiceClass.php';
 

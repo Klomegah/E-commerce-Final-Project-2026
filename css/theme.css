@@ -1,3 +1,15 @@
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Light-mode overrides for rules that still used a hard-coded black, and the sun / moon control.
+ *
+ * Independent thought and direction:
+ * - I asked for a sun and moon, not a labelled switch, and for no heavy box around that icon.
+ * - Selected works stayed dark in light mode, and the arrows disappeared when the theme changed. I sent both back.
+ * - The homepage theme change felt harsher than the other pages. The film, the lightbox, and the portfolio stay photographic in either theme.
+ */
 /* Light mode overrides for rules that still use cinema black literals.
    Home film, lightbox, and the portfolio journal stay photographic. */
 

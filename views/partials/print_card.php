@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - One print in the shop grid: the photograph, the name, the price, and save.
+ *
+ * Independent thought and direction:
+ * - I removed the signed-and-numbered line from the card. The photograph and the price are enough.
+ * - Save is the wishlist. I added that after checking it is a normal thing to offer, including as a gift list.
+ * - The photograph still has to be there after a reload. Shop images were missing when I opened the live site.
+ */
 /* Expects $p (a print row with from_price). Optional $wishIds = [print_id, ...]. */
 $wishIds = $wishIds ?? [];
 $onWish = in_array((int) $p['print_id'], $wishIds, true);

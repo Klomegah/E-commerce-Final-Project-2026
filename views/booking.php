@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The public calendar for one service: one date, then the open times.
+ *
+ * Independent thought and direction:
+ * - I removed the browser date field. The customer picks a day the admin has actually opened.
+ * - One day, one list of times. I rejected the version that copied one set of times onto every selected date.
+ * - I checked this page after admin saves never appeared, and again when the calendar had become too small.
+ */
 /* Booking detail. Customers open from My account; guests from email payment links land on pay.php. */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/ServiceClass.php';

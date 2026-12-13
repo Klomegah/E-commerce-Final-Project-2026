@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare order list, with the destination country on each row.
+ *
+ * Independent thought and direction:
+ * - The CrownCare admin orders page was repurposed and kept.
+ * - Country is on the row because the price follows the destination. I wanted that.
+ * - A failed payment does not become a paid order. That verify rule is from CrownCare.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/OrderClass.php';
 

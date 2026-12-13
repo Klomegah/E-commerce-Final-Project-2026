@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Public steps: create a Web client, set the JavaScript origin, and set the redirect to google_callback_action.php.
+ *
+ * Independent thought and direction:
+ * - Those steps are the ones I followed, and the ones I sent the studio.
+ * - The real client id and secret stay in google_config.php.
+ */
 
 /* Copy to google_config.php and add your Google Cloud OAuth client credentials.
  *

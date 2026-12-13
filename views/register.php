@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare register page and added country, the terms checkbox, and the marketing choice.
+ *
+ * Independent thought and direction:
+ * - Register, then activate, then log in. That order is from the lecturer's brief and from the CrownCare register page.
+ * - Country is on this form because I wanted prices to follow the country chosen at sign-up.
+ * - The person stays signed out until they open the email. I checked that after the first mail did not arrive.
+ */
 require_once __DIR__ . '/../core/core.php';
 if (is_logged_in()) {
     redirect(ask_home_for_role());

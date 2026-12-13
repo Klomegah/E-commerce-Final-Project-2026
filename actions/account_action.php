@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - Profile, password, marketing, and delete handlers, refactored from the CrownCare account actions (edit account, change password, delete account).
+ * - Changing country on the profile also switches the currency for the session.
+ *
+ * Independent thought and direction:
+ * - The CrownCare account actions were repurposed and kept: edit your details, change your password, and delete the account with your current password.
+ * - I added marketing emails as an on/off choice after I decided the studio should not email people who did not ask.
+ * - Delete asks for the password again. That check is from Information Security, and I confirmed a deleted customer is signed out.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 

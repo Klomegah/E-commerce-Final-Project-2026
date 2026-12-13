@@ -1,3 +1,17 @@
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Layout for the public pages: header, full-bleed home, portfolio, shop, print, cart, services, footer, and the booking calendar.
+ *
+ * Independent thought and direction:
+ * - The homepage is her photographs, edge to edge. The header sits on the picture, which I took from 1nri.store, and I rejected a second hero and the extra sentences.
+ * - The portfolio is a book: two photographs to a spread, click to turn, and the field around the picture takes that picture's colour. The book is blue. The page behind it is not. Light mode still has to show that colour.
+ * - I removed "click a picture to read more." Opening one should be obvious.
+ * - Footer links are centered. I did not want them stuck to the left of the logo. Service cards on the home page had to be larger.
+ * - The public booking calendar uses the same days and times as admin. I checked it after saved times were missing, and again when the calendar had become too small.
+ */
 /* ---------- Header ---------- */
 .skip-link {
     position: absolute;

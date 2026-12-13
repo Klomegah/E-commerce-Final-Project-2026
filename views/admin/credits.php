@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - One credit: the client, the work, and the link.
+ *
+ * Independent thought and direction:
+ * - Credits are not awards. I asked that after the two screens looked the same.
+ * - One organisation can have several jobs. The link opens the work. I removed portfolio, shop, and exhibition as the only link types.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/CreditClass.php';
 require_once __DIR__ . '/../../classes/SiteClass.php';

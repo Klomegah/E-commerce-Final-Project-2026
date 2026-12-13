@@ -1,4 +1,16 @@
-<?php if (google_oauth_is_configured()): ?>
+<?php
+/*
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - The Google button, shown only when the OAuth client is configured.
+ *
+ * Independent thought and direction:
+ * - I created the Google client and decided it should be the studio's account. I wrote her the steps.
+ * - I fixed "Access blocked: This app's request is invalid" by matching the redirect to the callback on localhost and on Railway.
+ */
+ if (google_oauth_is_configured()): ?>
     <div class="auth-divider" role="separator"><span>or</span></div>
     <a class="btn btn-google btn-block" href="<?= BASE_URL ?>actions/google_auth_action.php">
         <svg class="btn-google-icon" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">

@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 70%
+ * Independent Contribution: 30%
+ *
+ * AI-assisted sections:
+ * - The admin log: who saved what, with filters.
+ *
+ * Independent thought and direction:
+ * - I wanted a record of admin saves after so many live fixes, so a change could be traced without opening the database.
+ * - Customer browsing is not listed here. This page is admin activity.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/ActivityClass.php';
 

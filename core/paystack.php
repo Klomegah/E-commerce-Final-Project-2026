@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 35%
+ * Independent Contribution: 65%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare Paystack client: initialise, verify, and refund, and pass the currency on the charge.
+ *
+ * Independent thought and direction:
+ * - paystack_is_configured, paystack_request, paystack_initialize, paystack_verify, and paystack_refund come from the CrownCare client. I repurposed them and kept them. The card details stay on Paystack's page.
+ * - I configured the secret myself in paystack_config.php. It is not committed.
+ * - Currency is an argument because I wanted the charge to follow the customer's country, not a single hard-coded cedi amount.
+ */
 
 /**
  * Minimal Paystack client. Card and mobile-money details are collected on

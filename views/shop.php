@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare shop grid for prints, with presets linked from the same shop.
+ *
+ * Independent thought and direction:
+ * - The CrownCare catalogue was repurposed and kept as the shop. I took collections out. A print is just a print.
+ * - Presets stay under the shop. I put them back there after a menu change had split them out.
+ * - I removed the line about prints being signed and numbered. Uploading a print is what puts it on this grid.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PrintClass.php';
 require_once __DIR__ . '/../classes/WishlistClass.php';

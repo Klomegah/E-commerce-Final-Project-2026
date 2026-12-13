@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Admin totals: paid revenue, orders over time, top prints, size, country, and service.
+ *
+ * Independent thought and direction:
+ * - CrownCare had dashboard counts for orders and bookings. I wanted the same kind of view for prints, presets, and services.
+ * - I checked the figures against orders I had actually paid in test, not only against an empty chart.
+ */
 
 require_once __DIR__ . '/../core/db_class.php';
 

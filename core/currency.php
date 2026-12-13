@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Maps a country to a currency, converts an amount from cedis, and formats it for the page.
+ *
+ * Independent thought and direction:
+ * - The client said prices should follow the country. I used 1nri.store as the reference, then rejected a header that copied that site.
+ * - The country list is the same list as sign-up. I did not want a second, shorter list.
+ * - Paystack is still charged in the currency this file selects. The verify rule itself stays the CrownCare one.
+ */
 
 /**
  * Country-based display and checkout currency.

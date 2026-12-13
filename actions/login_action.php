@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Rewrote the CrownCare sign-in action for this shop: rate-limit response, activation redirect, and merging a guest cart and wishlist into the account.
+ *
+ * Independent thought and direction:
+ * - Sign-in flow from CrownCare: email, password check, then send the person to the right page.
+ * - From the lecturer's registration note: a new account stays signed out until the activation email is opened. This action sends them to resend the link instead of signing them in.
+ * - I tested this on localhost and on the live site, including the case where the activation mail never arrived.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 require_once __DIR__ . '/../controllers/CartController.php';

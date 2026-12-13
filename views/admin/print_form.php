@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The print form: photograph, title, sizes, mediums, and links.
+ *
+ * Independent thought and direction:
+ * - I removed the softcopy field and the show-on-site switch from this form.
+ * - The photograph has to save, and it still has to be there the next day. I had uploads on the live site that never showed up.
+ * - The save control was sitting on the fields. I sent the cramped form back.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/PrintClass.php';
 require_once __DIR__ . '/../../classes/SizeClass.php';

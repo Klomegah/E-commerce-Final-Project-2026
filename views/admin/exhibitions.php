@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - The exhibition form.
+ *
+ * Independent thought and direction:
+ * - Exhibitions are their own record, not a flag on a portfolio photograph.
+ * - I directed the public page. This form is what fills it.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/ExhibitionClass.php';
 

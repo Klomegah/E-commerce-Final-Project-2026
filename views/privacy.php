@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Repurposed the CrownCare privacy page for this studio's account, order, and payment data.
+ *
+ * Independent thought and direction:
+ * - CrownCare had a privacy page. I kept one, and payment card numbers are named as staying on Paystack.
+ * - Deleting an account, and turning marketing emails on or off, are in here too, because those choices are on the account page.
+ */
 require_once __DIR__ . '/../core/core.php';
 
 $pageTitle = 'Privacy';

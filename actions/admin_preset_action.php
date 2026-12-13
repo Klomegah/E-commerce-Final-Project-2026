@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 65%
+ * Independent Contribution: 35%
+ *
+ * AI-assisted sections:
+ * - Saves or deletes a preset, including the downloadable file and the description.
+ *
+ * Independent thought and direction:
+ * - Presets stay under the shop. I put them back there after a menu change had split them out.
+ * - They are a separate paid file from prints. I removed softcopy prints and kept this.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PresetClass.php';
 

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The print list, with trash and restore.
+ *
+ * Independent thought and direction:
+ * - I removed "show on the portfolio." Uploading a print puts it on the site. I had to say that more than once.
+ * - Delete has to change the list. I had already watched a confirm button do nothing on sizes.
+ * - Restore stays, so the first click does not destroy the print. The control says Delete.
+ */
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/PrintClass.php';
 

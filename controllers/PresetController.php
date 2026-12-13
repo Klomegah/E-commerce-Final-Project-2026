@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Starts a preset sale, verifies the Paystack reference, and opens the download only when that sale is paid. The verify step follows the CrownCare order controller.
+ *
+ * Independent thought and direction:
+ * - Presets stay under the shop. I removed softcopy prints and kept this as the only downloadable file.
+ * - Nothing is marked paid, and the download is not offered, until Paystack checks the reference. I kept that from CrownCare.
+ * - The link goes to the email they type. I wanted a receipt, and I wanted the file to still be there after a reload, because files had gone missing on the live site.
+ */
 
 require_once __DIR__ . '/../classes/PresetClass.php';
 

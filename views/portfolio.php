@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - The journal spread: two photographs to a view, turn the page, and open one without an instruction line.
+ *
+ * Independent thought and direction:
+ * - I picked the journal-spread reference. The book reads as a book. I sent back a blue page behind it. The book is the blue thing.
+ * - Two photographs to a spread. The visitor turns it. I removed "click a picture to read more."
+ * - Light mode has to show the colour around the picture. Most of her photographs are warm, and they were disappearing into the background.
+ * - There is no archive switch. I told you more than once: once it is uploaded, it is on this page.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/BehindClass.php';
