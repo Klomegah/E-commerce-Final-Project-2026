@@ -462,7 +462,11 @@ function ask_store_download($file)
     return [$name, $original, null];
 }
 
-const ASK_DOWNLOAD_DIR = __DIR__ . '/../downloads';
+$askDownloadDir = getenv('ASK_DOWNLOAD_DIR');
+if ($askDownloadDir === false || trim($askDownloadDir) === '') {
+    $askDownloadDir = __DIR__ . '/../downloads';
+}
+define('ASK_DOWNLOAD_DIR', rtrim($askDownloadDir, '/\\') ?: DIRECTORY_SEPARATOR);
 
 /** R01, R02… short codes for presets and recipes. */
 function preset_code($id)

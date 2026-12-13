@@ -81,6 +81,10 @@ With Paystack test keys in `core/paystack_config.php`, add a print to the cart a
 
 Paystack cannot call localhost, so the webhook does not arrive. The site still confirms the payment when the customer returns.
 
+## Keep preset downloads on Railway
+
+Railway's container filesystem is temporary. To keep uploaded preset files across deploys, attach a Railway volume mounted at `/data`, then set the service variable `ASK_DOWNLOAD_DIR` to `/data/downloads`. The container creates that directory and grants Apache access at startup. Existing preset files are not copied to the volume: re-upload them from Admin after setting it up.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -88,6 +92,7 @@ Paystack cannot call localhost, so the webhook does not arrive. The site still c
 | The store will not open, or the page is blank | MySQL is not running, or `core/db_cred.php` has the wrong login. |
 | Cannot sign in after registering | The account is not activated. Use the link in the email or in `logs/mail.log`. |
 | A photo will not upload | `uploads/` is not writable. |
+| A paid preset download returns 404 on Railway | Attach a persistent volume at `/data`, set `ASK_DOWNLOAD_DIR=/data/downloads`, and re-upload the preset file in Admin. |
 | Payment will not start | Check the Paystack test keys and `PAYSTACK_MODE` in `core/paystack_config.php`. |
 | No activation or reset email | Check `core/smtp_config.php`. The same message is in `logs/mail.log`. |
 
