@@ -338,6 +338,36 @@ a.stat:hover { border-color: #FFFFFF; }
 }
 .nowrap,
 .col-tight { white-space: nowrap; }
+.admin-main .now-list {
+    table-layout: fixed;
+    min-width: 0;
+}
+.admin-main .now-list .film-name {
+    width: 26%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    vertical-align: top;
+}
+.admin-main .now-list .film-blurb {
+    white-space: normal;
+    vertical-align: top;
+}
+.admin-main .now-list .film-blurb span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+.admin-main .now-list th.col-tight,
+.admin-main .now-list td.col-tight {
+    width: 6.75rem;
+    vertical-align: top;
+}
+.admin-main .now-list td.row-actions,
+.admin-main .now-list th:last-child {
+    width: 15rem;
+    vertical-align: top;
+}
 .page-title-row .row-actions {
     display: inline-flex;
     flex-direction: row;

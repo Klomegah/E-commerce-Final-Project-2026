@@ -45,15 +45,15 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <div class="admin-cols">
     <section class="card table-scroll">
-        <table class="table">
-            <thead><tr><th>Name</th><th class="col-tight">Added</th><th>Description</th><th class="col-tight">Home</th><th></th></tr></thead>
+        <table class="table now-list">
+            <thead><tr><th class="film-name">Name</th><th class="col-tight">Added</th><th class="film-blurb">Description</th><th class="col-tight">Home</th><th></th></tr></thead>
             <tbody>
             <?php if (!$rows): ?><tr><td colspan="5" class="muted">None yet.</td></tr><?php endif; ?>
             <?php foreach ($rows as $r):
                 $href = now_film_href($r['youtube_url']);
             ?>
                 <tr>
-                    <td class="col-tight">
+                    <td class="film-name">
                         <?php if ($href): ?>
                             <a href="<?= e($href) ?>" target="_blank" rel="noopener"><strong><?= e($r['title']) ?></strong></a>
                         <?php else: ?>
@@ -61,7 +61,7 @@ require __DIR__ . '/../layout/admin_header.php';
                         <?php endif; ?>
                     </td>
                     <td class="col-tight"><?= e(ask_date($r['created_at'] ?? '')) ?></td>
-                    <td><?= e($r['description']) ?></td>
+                    <td class="film-blurb"><span title="<?= e($r['description']) ?>"><?= e($r['description']) ?></span></td>
                     <td class="col-tight"><?= !empty($r['on_homepage']) ? 'Yes' : '<span class="muted">—</span>' ?></td>
                     <td class="row-actions">
                         <div class="act-pair">
