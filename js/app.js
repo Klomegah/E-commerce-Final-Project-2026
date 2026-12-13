@@ -2868,7 +2868,6 @@
                     trigger.setAttribute('title', 'Prices for ' + country + ' (' + (option.getAttribute('data-currency') || '') + ')');
                 }
                 repricePage(out.currency);
-                toast(out.message || 'Prices updated.', 'success');
                 currencyBusy = false;
                 trigger.disabled = false;
             }).catch(function () {
