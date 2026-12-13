@@ -326,6 +326,7 @@ CREATE TABLE IF NOT EXISTS askphotos_presets (
     price DECIMAL(10,2) NOT NULL,
     image VARCHAR(255) DEFAULT NULL,
     after_image VARCHAR(255) DEFAULT NULL,
+    orientation VARCHAR(12) NOT NULL DEFAULT 'auto',
     file_name VARCHAR(255) DEFAULT NULL,
     file_original VARCHAR(255) DEFAULT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,

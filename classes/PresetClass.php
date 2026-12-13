@@ -47,17 +47,22 @@ class PresetClass extends Database
     {
         if ($id > 0) {
             $this->execute(
-                'UPDATE askphotos_presets SET title = ?, summary = ?, description = ?, works_with = ?, price = ?, is_active = ?
+                'UPDATE askphotos_presets SET title = ?, summary = ?, description = ?, works_with = ?, orientation = ?, price = ?, is_active = ?
                  WHERE preset_id = ?',
-                'ssssdii', [$d['title'], $d['summary'], $d['description'], $d['works_with'], $d['price'], $d['is_active'], (int) $id]
+                'sssssdii', [
+                    $d['title'], $d['summary'], $d['description'], $d['works_with'], $d['orientation'],
+                    $d['price'], $d['is_active'], (int) $id,
+                ]
             );
             return (int) $id;
         }
         $this->execute(
-            'INSERT INTO askphotos_presets (code, title, slug, summary, description, works_with, price, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            'ssssssdi', ['NEW-' . bin2hex(random_bytes(3)), $d['title'], $this->uniqueSlug(slugify($d['title'])),
-                         $d['summary'], $d['description'], $d['works_with'], $d['price'], $d['is_active']]
+            'INSERT INTO askphotos_presets (code, title, slug, summary, description, works_with, orientation, price, is_active)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'sssssssdi', [
+                'NEW-' . bin2hex(random_bytes(3)), $d['title'], $this->uniqueSlug(slugify($d['title'])),
+                $d['summary'], $d['description'], $d['works_with'], $d['orientation'], $d['price'], $d['is_active'],
+            ]
         );
         $id = $this->lastId();
         $this->execute('UPDATE askphotos_presets SET code = ? WHERE preset_id = ?', 'si', [preset_code($id), $id]);

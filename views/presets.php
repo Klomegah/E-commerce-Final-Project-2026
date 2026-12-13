@@ -39,7 +39,7 @@ require __DIR__ . '/layout/header.php';
         <div class="preset-grid">
             <?php foreach ($presets as $p): ?>
                 <a class="preset-card" href="<?= BASE_URL ?>views/preset.php?slug=<?= e($p['slug']) ?>">
-                    <?= print_visual(['image' => $p['image'], 'title' => $p['title'], 'code' => $p['code'], 'print_id' => $p['preset_id'], 'orientation' => 'portrait']) ?>
+                    <?= print_visual(['image' => $p['after_image'] ?: $p['image'], 'title' => $p['title'], 'code' => $p['code'], 'print_id' => $p['preset_id'], 'orientation' => $p['orientation'] ?? 'auto']) ?>
                     <div class="preset-meta">
                         <strong><?= e($p['title']) ?></strong>
                         <span><?= money($p['price']) ?></span>

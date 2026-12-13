@@ -843,8 +843,12 @@ function now_player($url)
 /** The print's photo, or a toned placeholder at the right shape until a photo is uploaded. */
 function print_visual(array $print, $class = '')
 {
-    $ratio = ['portrait' => '4 / 5', 'square' => '1 / 1'][$print['orientation'] ?? ''] ?? '3 / 2';
+    $orientation = $print['orientation'] ?? 'landscape';
+    $ratio = ['portrait' => '4 / 5', 'square' => '1 / 1'][$orientation] ?? '3 / 2';
     if (!empty($print['image'])) {
+        if ($orientation === 'auto') {
+            $ratio = 'auto';
+        }
         return '<img class="print-img ' . e($class) . '" src="' . e(print_image_url($print['image'])) . '" alt="' . e($print['title'])
             . '" style="aspect-ratio:' . $ratio . '" loading="lazy">';
     }

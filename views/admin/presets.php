@@ -92,13 +92,22 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
             <label>Short line<input name="summary" maxlength="255" placeholder="Warm, soft tones for golden-hour portraits" value="<?= e($v('summary')) ?>"></label>
             <label>Description<textarea name="description" rows="4" placeholder="What's inside, how to install, what kind of light it suits"><?= e($v('description')) ?></textarea></label>
+            <fieldset class="ask-fieldset">
+                <legend>Image orientation</legend>
+                <?php foreach (['auto' => 'Match image (Auto)', 'portrait' => 'Portrait', 'landscape' => 'Landscape', 'square' => 'Square'] as $orientation => $label): ?>
+                    <label class="ask-radio">
+                        <input type="radio" name="orientation" value="<?= e($orientation) ?>" data-preset-orientation <?= $v('orientation', $editing['orientation'] ?? 'auto') === $orientation ? 'checked' : '' ?>>
+                        <?= e($label) ?>
+                    </label>
+                <?php endforeach; ?>
+            </fieldset>
             <div class="form-2">
-                <label>Cover / before
+                <label>Before
                     <?php if ($editing && $editing['image']): ?><img src="<?= e(print_image_url($editing['image'])) ?>" alt="" class="hero-preview" data-preview-current><?php endif; ?>
                     <img class="hero-preview" data-file-preview hidden alt="">
                     <input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview>
                 </label>
-                <label>After
+                <label>Cover / after
                     <?php if ($editing && !empty($editing['after_image'])): ?><img src="<?= e(print_image_url($editing['after_image'])) ?>" alt="" class="hero-preview" data-preview-current><?php endif; ?>
                     <img class="hero-preview" data-file-preview hidden alt="">
                     <input type="file" name="after_image" accept="image/jpeg,image/png,image/webp" data-preview>

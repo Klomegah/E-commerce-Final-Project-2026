@@ -12,6 +12,7 @@
  */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../classes/PresetClass.php';
+require_once __DIR__ . '/../classes/SchemaClass.php';
 
 require_admin();
 
@@ -30,6 +31,11 @@ if (($_POST['op'] ?? '') === 'delete') {
     'description' => ['label' => 'Description', 'max' => 5000],
     'works_with' => ['label' => 'Works with', 'max' => 150],
     'price' => ['required' => true, 'label' => 'Price (GH₵)', 'type' => 'number', 'min' => 1, 'maxnum' => 1000000],
+    'orientation' => [
+        'label' => 'Image orientation',
+        'type' => 'enum',
+        'options' => ['auto', 'portrait', 'landscape', 'square'],
+    ],
 ]);
 ask_reject($errors, $back);
 $d = [
@@ -38,12 +44,14 @@ $d = [
     'description' => $in['description'],
     'works_with' => $in['works_with'],
     'price' => $in['price'],
+    'orientation' => $in['orientation'] ?: 'auto',
     'is_active' => 1,
 ];
 if ($id && !$model->getById($id)) {
     ask_form_error('Preset not found.', [], BASE_URL . 'views/admin/presets.php');
 }
 
+(new SchemaClass())->ensureAll();
 [$cover, $err1] = ask_store_image($_FILES['image'] ?? null, 'preset');
 [$after, $err2] = ask_store_image($_FILES['after_image'] ?? null, 'preset');
 [$file, $original, $err3] = ask_store_download($_FILES['preset_file'] ?? null);

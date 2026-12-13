@@ -31,11 +31,12 @@ require __DIR__ . '/layout/header.php';
 ?>
 <section class="wrap print-page">
     <div class="preset-images">
-        <figure><?= print_visual(['image' => $preset['image'], 'title' => $preset['title'], 'code' => $preset['code'], 'print_id' => $preset['preset_id'], 'orientation' => 'portrait']) ?>
-            <?php if ($preset['after_image']): ?><figcaption class="label">Before</figcaption><?php endif; ?></figure>
-        <?php if ($preset['after_image']): ?>
-            <figure><?= print_visual(['image' => $preset['after_image'], 'title' => $preset['title'] . ' (after)', 'code' => '', 'print_id' => $preset['preset_id'], 'orientation' => 'portrait']) ?>
-                <figcaption class="label">After</figcaption></figure>
+        <?php $cover = $preset['after_image'] ?: $preset['image']; ?>
+        <figure><?= print_visual(['image' => $cover, 'title' => $preset['title'], 'code' => $preset['code'], 'print_id' => $preset['preset_id'], 'orientation' => $preset['orientation'] ?? 'auto']) ?>
+            <?php if ($preset['after_image'] && $preset['image']): ?><figcaption class="label">After</figcaption><?php endif; ?></figure>
+        <?php if ($preset['after_image'] && $preset['image']): ?>
+            <figure><?= print_visual(['image' => $preset['image'], 'title' => $preset['title'] . ' (before)', 'code' => '', 'print_id' => $preset['preset_id'], 'orientation' => $preset['orientation'] ?? 'auto']) ?>
+                <figcaption class="label">Before</figcaption></figure>
         <?php endif; ?>
     </div>
 

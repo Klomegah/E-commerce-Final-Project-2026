@@ -484,9 +484,28 @@
         return errors;
     }
 
+    function syncPresetOrientation(form) {
+        var selected = form.querySelector('input[name="orientation"]:checked');
+        var ratios = { portrait: '4 / 5', landscape: '3 / 2', square: '1 / 1' };
+        var ratio = selected && ratios[selected.value];
+        form.querySelectorAll('[data-preview-current], [data-file-preview]').forEach(function (image) {
+            image.style.aspectRatio = ratio || '';
+            image.style.objectFit = ratio ? 'cover' : '';
+            image.style.width = ratio ? '100%' : '';
+        });
+    }
+
+    document.querySelectorAll('form').forEach(function (form) {
+        if (form.querySelector('input[data-preset-orientation]')) syncPresetOrientation(form);
+    });
+
     /* ---------- Admin: show image as soon as a file is chosen ---------- */
     document.addEventListener('change', function (e) {
         var input = e.target;
+        if (input.matches('input[type="radio"][data-preset-orientation]')) {
+            syncPresetOrientation(input.form);
+            return;
+        }
         if (!input.matches('input[type="file"][data-preview], input[type="file"][accept*="image"]')) return;
         var file = input.files && input.files[0];
         if (!file || !file.type.match(/^image\//)) return;
@@ -502,6 +521,7 @@
         if (current) current.hidden = true;
         box.hidden = false;
         box.alt = 'Preview';
+        syncPresetOrientation(input.form);
         var reader = new FileReader();
         reader.onload = function () { box.src = reader.result; };
         reader.readAsDataURL(file);

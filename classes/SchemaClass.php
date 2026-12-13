@@ -49,6 +49,7 @@ class SchemaClass extends Database
         $this->addColumn('askphotos_orders', 'total_ghs', 'DECIMAL(10,2) DEFAULT NULL');
         $this->addColumn('askphotos_bookings', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
         $this->addColumn('askphotos_preset_sales', 'currency', "CHAR(3) NOT NULL DEFAULT 'GHS'");
+        $this->addColumn('askphotos_presets', 'orientation', "VARCHAR(12) NOT NULL DEFAULT 'auto'");
         $this->addColumn('askphotos_prints', 'deleted_at', 'DATETIME DEFAULT NULL');
         // Drop unused fields the lecturer flagged (homepage uses on_homepage instead).
         $this->dropColumn('askphotos_prints', 'year_taken');
