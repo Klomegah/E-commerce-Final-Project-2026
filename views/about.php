@@ -56,7 +56,7 @@ require __DIR__ . '/layout/header.php';
         <dl class="spec-list about-facts">
             <dt>Based in</dt><dd><?= e(ASK_LOCATION) ?></dd>
             <dt>Works in</dt><dd><?= e(implode(', ', array_column($services, 'name')) ?: 'Photography, film, creative direction') ?></dd>
-            <dt>Contact</dt><dd><a href="mailto:<?= e(ASK_CONTACT_EMAIL) ?>"><?= e(ASK_CONTACT_EMAIL) ?></a></dd>
+            <dt>Contact</dt><dd><button type="button" class="copy-email" data-copy="<?= e(ASK_CONTACT_EMAIL) ?>"><?= e(ASK_CONTACT_EMAIL) ?></button></dd>
             <?php foreach ($socials as $label => $url): ?>
                 <dt><?= e($label) ?></dt>
                 <dd><a href="<?= e($url) ?>" target="_blank" rel="noopener"><?= $label === 'Instagram' ? '@askphotos_' : e(parse_url($url, PHP_URL_HOST) ?: $label) ?></a></dd>

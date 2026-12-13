@@ -39,6 +39,6 @@ require __DIR__ . '/layout/header.php';
     <p>Order and booking records stay so we can fulfil them and answer a question about them. You can ask us to delete an account from the account settings page. A paid order may be kept as a sales record after the account is deleted.</p>
 
     <h2>Contact</h2>
-    <p>Write to <a href="mailto:<?= e(ASK_CONTACT_EMAIL) ?>"><?= e(ASK_CONTACT_EMAIL) ?></a> if you want a copy of what we hold, or if something is wrong.</p>
+    <p>Write to <button type="button" class="copy-email" data-copy="<?= e(ASK_CONTACT_EMAIL) ?>"><?= e(ASK_CONTACT_EMAIL) ?></button> if you want a copy of what we hold, or if something is wrong.</p>
 </section>
 <?php require __DIR__ . '/layout/footer.php'; ?>

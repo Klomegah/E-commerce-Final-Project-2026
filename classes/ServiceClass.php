@@ -193,6 +193,28 @@ class ServiceClass extends Database
         return $this->execute('UPDATE askphotos_bookings SET admin_notes = ? WHERE booking_id = ?', 'si', [$notes, (int) $id]);
     }
 
+    public function addBookingReply($bookingId, $subject, $body, $delivered)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        return $this->execute(
+            'INSERT INTO askphotos_booking_replies (booking_id, subject, body, delivered) VALUES (?, ?, ?, ?)',
+            'issi',
+            [(int) $bookingId, $subject, $body, $delivered ? 1 : 0]
+        );
+    }
+
+    public function listBookingReplies($bookingId)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        return $this->fetchAll(
+            'SELECT * FROM askphotos_booking_replies WHERE booking_id = ? ORDER BY sent_at DESC, reply_id DESC',
+            'i',
+            [(int) $bookingId]
+        );
+    }
+
     public function paidRevenue()
     {
         $row = $this->fetchOne(

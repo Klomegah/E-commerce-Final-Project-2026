@@ -54,5 +54,23 @@ switch ($_POST['op'] ?? '') {
         $services->setNotes($id, $in['admin_notes']);
         ask_form_success($back, 'Notes saved.');
         break;
+    case 'reply':
+        [$in, $errors] = ask_validate([
+            'reply_message' => ['required' => true, 'label' => 'Message', 'max' => 5000],
+        ]);
+        if ($id < 1) {
+            $errors['booking_id'] = 'Booking not found.';
+        }
+        ask_reject($errors, $back);
+        $booking = $services->getBooking($id);
+        [$sent, $error] = (new BookingController())->sendReply($id, $in['reply_message']);
+        if ($error) {
+            ask_form_error($error, [], $back);
+        }
+        $to = $booking['email'] ?? 'the customer';
+        ask_form_success($back, $sent
+            ? 'Reply emailed to ' . $to . '.'
+            : 'Reply saved on this booking. This computer could not deliver it, so the message is shown below.');
+        break;
 }
 ask_form_error('Unknown action.', [], $back);

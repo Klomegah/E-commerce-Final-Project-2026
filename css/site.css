@@ -1988,7 +1988,19 @@ body.has-grade .site-footer {
     color: var(--ink);
 }
 .footer-social svg { pointer-events: none; }
+button.footer-social { border: 0; background: transparent; padding: 0; cursor: pointer; }
 .footer-social:hover { opacity: .55; }
+.copy-email {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
 .footer-year {
     font: 500 14px var(--font-body);
     color: var(--muted);

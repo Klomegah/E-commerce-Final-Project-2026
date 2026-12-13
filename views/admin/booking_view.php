@@ -15,10 +15,12 @@ require_once __DIR__ . '/../../controllers/BookingController.php';
 
 require_admin();
 
-$b = (new ServiceClass())->getBooking((int) ($_GET['id'] ?? 0));
+$services = new ServiceClass();
+$b = $services->getBooking((int) ($_GET['id'] ?? 0));
 if (!$b) {
     ask_not_found();
 }
+$replies = $services->listBookingReplies((int) $b['booking_id']);
 $paid = in_array($b['status'], ['paid', 'confirmed', 'completed'], true);
 $link = $b['status'] === 'awaiting_payment' ? (new BookingController())->paymentUrl($b) : '';
 $manualStatuses = array_diff_key(BOOKING_STATUSES, ['paid' => 1, 'awaiting_payment' => 1]);
@@ -34,14 +36,35 @@ require __DIR__ . '/../layout/admin_header.php';
     <section class="card">
         <h2><?= e($b['service_name']) ?></h2>
         <dl class="spec-list">
-            <dt>From</dt><dd><?= e($b['name']) ?> · <a href="mailto:<?= e($b['email']) ?>"><?= e($b['email']) ?></a><?= $b['phone'] ? ' · ' . e($b['phone']) : '' ?></dd>
+            <dt>From</dt><dd><?= e($b['name']) ?> · <?= e($b['email']) ?><?= $b['phone'] ? ' · ' . e($b['phone']) : '' ?></dd>
             <dt>Received</dt><dd><?= ask_datetime($b['created_at']) ?></dd>
             <dt>Preferred date</dt><dd><?= $b['preferred_date'] ? ask_date($b['preferred_date']) : 'Not given' ?></dd>
             <dt>Message</dt><dd><?= nl2br(e($b['message'] ?: '-')) ?></dd>
             <?php if ($b['amount'] !== null): ?><dt>Amount</dt><dd><?= money($b['amount']) ?><?= $b['amount_note'] ? ' - ' . e($b['amount_note']) : '' ?></dd><?php endif; ?>
             <?php if ($b['paid_at']): ?><dt>Paid</dt><dd><?= ask_datetime($b['paid_at']) ?></dd><?php endif; ?>
         </dl>
-        <a class="btn btn-outline btn-sm" href="mailto:<?= e($b['email']) ?>?subject=<?= rawurlencode('Re: ' . $b['service_name'] . ' (' . booking_number($b['booking_id']) . ')') ?>">Reply by email</a>
+        <h2>Reply</h2>
+        <p class="muted">Sends from this page to <?= e($b['email']) ?>. A follow-up is another message in the same box.</p>
+        <form action="<?= BASE_URL ?>actions/admin_booking_action.php" method="post" novalidate class="form-stack"
+              data-confirm="Send this reply to <?= e($b['email']) ?>?">
+            <?= ask_csrf_field() ?>
+            <input type="hidden" name="op" value="reply">
+            <input type="hidden" name="booking_id" value="<?= (int) $b['booking_id'] ?>">
+            <label>Message
+                <textarea name="reply_message" rows="5" required><?= e(ask_old('reply_message')) ?></textarea>
+            </label>
+            <button class="btn btn-primary btn-sm">Send reply</button>
+        </form>
+        <?php if ($replies): ?>
+            <ol class="reply-log">
+                <?php foreach ($replies as $reply): ?>
+                    <li>
+                        <p class="label"><?= ask_datetime($reply['sent_at']) ?> · <?= $reply['delivered'] ? 'Emailed to ' . e($b['email']) : 'Saved on this page' ?></p>
+                        <p><?= nl2br(e($reply['body'])) ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php endif; ?>
     </section>
 
     <div class="stack">
@@ -58,8 +81,10 @@ require __DIR__ . '/../layout/admin_header.php';
                 <button class="btn btn-primary btn-sm"><?= $link ? 'Update and resend link' : 'Send payment link' ?></button>
             </form>
             <?php if ($link): ?>
-                <p class="label">Link sent <?= ask_datetime($b['payment_link_sent_at']) ?></p>
-                <input class="copy-field" readonly value="<?= e($link) ?>" onclick="this.select()">
+                <div class="pay-link-sent">
+                    <p class="label">Link sent <?= ask_datetime($b['payment_link_sent_at']) ?></p>
+                    <input class="copy-field" readonly value="<?= e($link) ?>" onclick="this.select()">
+                </div>
             <?php endif; ?>
         </section>
         <?php endif; ?>

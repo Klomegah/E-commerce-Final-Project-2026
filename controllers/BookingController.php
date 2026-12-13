@@ -193,4 +193,35 @@ class BookingController
         ], ASK_CONTACT_EMAIL);
         return [$sent, ''];
     }
+
+    /**
+     * Admin follow-up for this enquiry. Sent from the booking page to the
+     * address on the booking, and kept on the page so a demo can show it.
+     */
+    public function sendReply($bookingId, $message)
+    {
+        $b = $this->services->getBooking($bookingId);
+        if (!$b || !filter_var($b['email'], FILTER_VALIDATE_EMAIL)) {
+            return [false, 'This booking has no email address to write to.'];
+        }
+        $message = trim((string) $message);
+        if ($message === '') {
+            return [false, 'Write a message first.'];
+        }
+        $subject = 'Re: ' . $b['service_name'] . ' (' . booking_number($b['booking_id']) . ')';
+        if (mb_strlen($subject) > 200) {
+            $subject = mb_substr($subject, 0, 197) . '...';
+        }
+        $sent = ask_send_card($b['email'], $subject, [
+            'eyebrow' => booking_number($b['booking_id']),
+            'title' => 'Hi ' . $b['name'] . ',',
+            'preheader' => ASK_OWNER_NAME . ' wrote back about ' . $b['service_name'] . '.',
+            'paragraphs' => [
+                ASK_OWNER_NAME . ' wrote back about ' . $b['service_name'] . '.',
+            ],
+            'note' => $message,
+        ], ASK_CONTACT_EMAIL);
+        $this->services->addBookingReply($bookingId, $subject, $message, $sent);
+        return [$sent, ''];
+    }
 }

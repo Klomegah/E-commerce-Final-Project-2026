@@ -53,15 +53,15 @@ foreach (ask_credit_entries($footSettings['social_extra'] ?? '') as $extra) {
                             <?= ask_social_icon($label) ?>
                         </a>
                     <?php endforeach; ?>
-                    <a class="footer-social" href="mailto:<?= e(ASK_CONTACT_EMAIL) ?>" aria-label="Email" title="<?= e(ASK_CONTACT_EMAIL) ?>">
+                    <button type="button" class="footer-social" data-copy="<?= e(ASK_CONTACT_EMAIL) ?>" aria-label="Copy email address" title="<?= e(ASK_CONTACT_EMAIL) ?>">
                         <?= ask_social_icon('email') ?>
-                    </a>
+                    </button>
                 </div>
             <?php else: ?>
                 <div class="footer-socials">
-                    <a class="footer-social" href="mailto:<?= e(ASK_CONTACT_EMAIL) ?>" aria-label="Email" title="<?= e(ASK_CONTACT_EMAIL) ?>">
+                    <button type="button" class="footer-social" data-copy="<?= e(ASK_CONTACT_EMAIL) ?>" aria-label="Copy email address" title="<?= e(ASK_CONTACT_EMAIL) ?>">
                         <?= ask_social_icon('email') ?>
-                    </a>
+                    </button>
                 </div>
             <?php endif; ?>
             <span class="footer-year">&copy; <?= date('Y') ?></span>

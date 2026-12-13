@@ -209,6 +209,17 @@ CREATE TABLE askphotos_bookings (
     INDEX (status)
 ) ENGINE=InnoDB;
 
+CREATE TABLE askphotos_booking_replies (
+    reply_id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT NOT NULL,
+    subject VARCHAR(200) NOT NULL,
+    body TEXT NOT NULL,
+    delivered TINYINT(1) NOT NULL DEFAULT 0,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (booking_id) REFERENCES askphotos_bookings(booking_id) ON DELETE CASCADE,
+    INDEX (booking_id)
+) ENGINE=InnoDB;
+
 -- ---------------------------------------------------------------------------
 -- Sample data (placeholders until Cianeh supplies real work and prices)
 -- ---------------------------------------------------------------------------

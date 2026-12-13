@@ -262,8 +262,15 @@ a.stat:hover { border-color: #FFFFFF; }
     .home-slide-frame { width: 100%; height: 120px; }
     .home-slide-meta { grid-column: 1 / -1; }
 }
-.copy-field { font: 12px var(--font-mono) !important; }
+.copy-field { font: 12px/1.4 var(--font-mono) !important; }
+.pay-link-sent { display: grid; gap: 10px; margin-top: 20px; }
+.pay-link-sent .label { margin: 0; line-height: 1.4; }
 .totals { display: flex; justify-content: flex-end; gap: 20px; padding: 12px 8px; font-size: 14px; }
+.admin-main .card .spec-list + h2 { margin-top: 22px; }
+.reply-log { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 14px; }
+.reply-log li { border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 12px; }
+.reply-log .label { margin: 0; }
+.reply-log p { margin: 6px 0 0; }
 .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14px; }
 .timeline li { border-left: 1px solid rgba(255, 255, 255, .32); padding-left: 10px; }
 

@@ -187,6 +187,17 @@ class SchemaClass extends Database
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB"
         );
+        $this->conn->query(
+            "CREATE TABLE IF NOT EXISTS askphotos_booking_replies (
+                reply_id INT AUTO_INCREMENT PRIMARY KEY,
+                booking_id INT NOT NULL,
+                subject VARCHAR(200) NOT NULL,
+                body TEXT NOT NULL,
+                delivered TINYINT(1) NOT NULL DEFAULT 0,
+                sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_booking_replies (booking_id)
+            ) ENGINE=InnoDB"
+        );
     }
 
     private function columnExists($table, $column)

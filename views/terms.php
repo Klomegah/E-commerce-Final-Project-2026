@@ -43,6 +43,6 @@ require __DIR__ . '/layout/header.php';
     <p>Services come as fixed packages or custom work. Fixed packages list what is included and the price on the services page; a booking is confirmed when the studio accepts the time you request. Custom work is priced for the project because every brief is different. Creative consultation and similar custom packages may start with a short discovery call (often about twenty minutes at no charge); the fee and scope for the rest of the work are agreed before you pay.</p>
 
     <h2>Questions</h2>
-    <p>Write to <a href="mailto:<?= e(ASK_CONTACT_EMAIL) ?>"><?= e(ASK_CONTACT_EMAIL) ?></a>.</p>
+    <p>Write to <button type="button" class="copy-email" data-copy="<?= e(ASK_CONTACT_EMAIL) ?>"><?= e(ASK_CONTACT_EMAIL) ?></button>.</p>
 </section>
 <?php require __DIR__ . '/layout/footer.php'; ?>

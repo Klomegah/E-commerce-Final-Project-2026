@@ -221,6 +221,24 @@
         if (pick && pick.message) toast(pick.message, pick.type);
     }
 
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-copy]');
+        if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+        e.preventDefault();
+        var text = el.getAttribute('data-copy') || '';
+        if (!text) return;
+        function copied() {
+            toast('Copied ' + text, 'success');
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(copied).catch(function () {
+                window.prompt('Copy this address', text);
+            });
+        } else {
+            window.prompt('Copy this address', text);
+        }
+    });
+
     /* ---------- SweetAlert confirms for data-confirm forms ---------- */
     document.addEventListener('submit', function (e) {
         var form = e.target;
