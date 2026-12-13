@@ -41,8 +41,7 @@ class OrderController
 
         $this->orders->cancelStalePending(ASK_PENDING_ORDER_HOURS);
 
-        /* Charge in the shop currency the buyer already saw (account / country picker). */
-        $currency = ask_active_currency();
+        $currency = paystack_checkout_currency();
         $subtotalGhs = array_sum(array_column($items, 'line_total'));
         $subtotal = ask_convert_from_ghs($subtotalGhs, $currency);
         $this->orders->begin();

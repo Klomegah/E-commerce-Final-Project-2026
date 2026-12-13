@@ -18,6 +18,8 @@ $preset = (new PresetClass())->getBySlug((string) ($_GET['slug'] ?? ''));
 if (!$preset) {
     ask_not_found();
 }
+$paymentCurrency = paystack_checkout_currency();
+$paymentAmount = ask_convert_from_ghs((float) $preset['price'], $paymentCurrency);
 $me = is_logged_in() ? (new CustomerController())->getById(get_customer_id()) : null;
 
 $pageTitle = $preset['title'];
@@ -46,6 +48,7 @@ require __DIR__ . '/layout/header.php';
         <h1 class="h2"><?= e($preset['title']) ?></h1>
         <?php if ($preset['summary']): ?><p class="muted"><?= e($preset['summary']) ?></p><?php endif; ?>
         <p class="price" data-money-ghs="<?= money_ghs($preset['price']) ?>"><?= money($preset['price']) ?></p>
+        <p class="hint">Paystack charge: <?= e(money_fmt($paymentAmount, $paymentCurrency)) ?> (<?= e($paymentCurrency) ?>).</p>
         <?php if ($preset['works_with']): ?><p><span class="badge badge-outline"><?= e($preset['works_with']) ?></span></p><?php endif; ?>
 
         <?php if (!$preset['file_name'] || is_admin()): ?>

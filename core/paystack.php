@@ -29,6 +29,17 @@ function paystack_is_configured()
     return strpos(PAYSTACK_SECRET_KEY, 'sk_test_') === 0 || strpos(PAYSTACK_SECRET_KEY, 'sk_live_') === 0;
 }
 
+function paystack_checkout_currency()
+{
+    $currency = strtoupper((string) (defined('PAYSTACK_CURRENCY') ? PAYSTACK_CURRENCY : 'GHS'));
+    $catalog = function_exists('ask_currency_catalog') ? ask_currency_catalog() : ['GHS' => true];
+    if (!isset($catalog[$currency])) {
+        error_log('PAYSTACK_CURRENCY must be a supported currency code; using GHS.');
+        return 'GHS';
+    }
+    return $currency;
+}
+
 function paystack_request($method, $path, $payload = null)
 {
     if (!paystack_is_configured()) {

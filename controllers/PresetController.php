@@ -33,7 +33,7 @@ class PresetController
         if (!$preset['file_name']) {
             return ['', 'This preset isn\'t ready for download yet. Please check back soon.'];
         }
-        $currency = ask_active_currency();
+        $currency = paystack_checkout_currency();
         $amount = ask_convert_from_ghs((float) $preset['price'], $currency);
         $saleId = $this->presets->createSale([
             'preset_id' => (int) $preset['preset_id'],

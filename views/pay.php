@@ -23,6 +23,8 @@ if (!$booking) {
     ask_not_found();
 }
 $paid = in_array($booking['status'], ['paid', 'confirmed', 'completed'], true);
+$paymentCurrency = paystack_checkout_currency();
+$paymentAmount = ask_convert_from_ghs((float) $booking['amount'], $paymentCurrency);
 
 $pageTitle = 'Payment - ' . $booking['service_name'];
 $breadcrumbs = [
@@ -52,6 +54,7 @@ require __DIR__ . '/layout/header.php';
         <?php elseif ($booking['status'] === 'awaiting_payment' && $booking['amount'] > 0): ?>
             <?php if ($booking['amount_note']): ?><p><?= e($booking['amount_note']) ?></p><?php endif; ?>
             <p class="price" data-money-ghs="<?= money_ghs($booking['amount']) ?>"><?= money($booking['amount']) ?></p>
+            <p class="hint">Paystack charge: <?= e(money_fmt($paymentAmount, $paymentCurrency)) ?> (<?= e($paymentCurrency) ?>).</p>
             <form action="<?= BASE_URL ?>actions/pay_booking_action.php" method="post">
                 <?= ask_csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $booking['booking_id'] ?>">

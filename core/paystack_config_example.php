@@ -11,7 +11,7 @@
  * - I decided the shop takes live payment, and I wrote the client the steps to put her own Paystack keys on the host.
  */
 
-/* Copy to paystack_config.php and add your Paystack test keys. */
+/* Copy to paystack_config.php and add your Paystack keys. */
 
 if (!defined('PAYSTACK_SECRET_KEY')) {
     define('PAYSTACK_MODE', 'live');

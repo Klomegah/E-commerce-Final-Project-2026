@@ -95,7 +95,7 @@ class BookingController
         }
         $reference = paystack_reference('ASKB', $booking['booking_id']);
         $this->services->setReference($booking['booking_id'], $reference);
-        $currency = ask_active_currency();
+        $currency = paystack_checkout_currency();
         $this->services->setCurrency($booking['booking_id'], $currency);
         $charge = ask_convert_from_ghs((float) $booking['amount'], $currency);
 

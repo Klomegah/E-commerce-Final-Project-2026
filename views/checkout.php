@@ -22,6 +22,8 @@ if (!$items) {
     redirect(BASE_URL . 'views/cart.php');
 }
 $subtotal = array_sum(array_column($items, 'line_total'));
+$paymentCurrency = paystack_checkout_currency();
+$paymentTotal = ask_convert_from_ghs($subtotal, $paymentCurrency);
 $me = is_logged_in() ? (new CustomerController())->getById(get_customer_id()) : null;
 
 $pageTitle = 'Checkout';
@@ -75,6 +77,7 @@ require __DIR__ . '/layout/header.php';
                 </div>
             <?php endforeach; ?>
             <div class="summary-row total"><span>Total</span><span data-money-ghs="<?= money_ghs($subtotal) ?>"><?= money($subtotal) ?></span></div>
+            <p class="hint">Paystack charge: <?= e(money_fmt($paymentTotal, $paymentCurrency)) ?> (<?= e($paymentCurrency) ?>).</p>
             <button class="btn btn-primary btn-block" type="submit">Pay with Paystack</button>
         </aside>
     </form>

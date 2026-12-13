@@ -2,6 +2,8 @@
 
 Online shop and booking site for AskPhotos, the Accra studio of Sianeh A. Kpukuyou ([@askphotos_](https://www.instagram.com/askphotos_/)). Visitors look through the work, buy prints and presets, book a service, and pay with Mobile Money or card through Paystack. The studio runs the shop, bookings, and the site from an admin area.
 
+Live site: [askphotos.up.railway.app](https://askphotos.up.railway.app/)
+
 ## Main features
 
 - Shop prints by search and sort. A print has sizes and paper types, each with its own price. Limited editions show how many are left.
@@ -49,7 +51,7 @@ cp core/google_config_example.php core/google_config.php
 ```
 
 - `core/db_cred.php`: host, database, user, and password. XAMPP's default is user `root` with an empty password, database `askphotos_db`. MAMP uses `root` / `root` on port `8889`.
-- `core/paystack_config.php`: paste test keys (`sk_test_…` and `pk_test_…`) from Paystack Dashboard, Settings, API Keys & Webhooks, and set `PAYSTACK_MODE` to `test`. Without real keys the site still opens, but checkout stops at payment.
+- `core/paystack_config.php`: paste test keys (`sk_test_…` and `pk_test_…`) from Paystack Dashboard, Settings, API Keys & Webhooks, and set `PAYSTACK_MODE` to `test`. `PAYSTACK_CURRENCY` is the single currency charged by the merchant account (use `GHS` for Ghana; `GHA` is the country code). The store can display converted local prices, but checkout charges in `PAYSTACK_CURRENCY` and shows that amount before payment. Without real keys the site still opens, but checkout stops at payment.
 - `core/smtp_config.php`: a Gmail app password if you want activation and reset emails. Without it, the subject and link are written to `logs/mail.log`.
 - `core/google_config.php`: only if you want Google sign-in. The steps are in the example file.
 
@@ -74,27 +76,6 @@ UPDATE askphotos_customers SET user_role = 1 WHERE customer_email = 'you@example
 ```
 
 Sign out and back in. Admin is in the header.
-
-**7. Try a test payment**
-
-With Paystack test keys in `core/paystack_config.php`, add a print to the cart and check out. Pay with a Paystack test card or test Mobile Money number. The order comes back as Paid. In Admin, Shop orders, move it through Printing, Packed, Out for delivery, and Delivered.
-
-Paystack cannot call localhost, so the webhook does not arrive. The site still confirms the payment when the customer returns.
-
-## Keep preset downloads on Railway
-
-Railway's container filesystem is temporary. To keep uploaded preset files across deploys, attach a Railway volume mounted at `/data`, then set the service variable `ASK_DOWNLOAD_DIR` to `/data/downloads`. The container creates that directory and grants Apache access at startup. Existing preset files are not copied to the volume: re-upload them from Admin after setting it up.
-
-## Troubleshooting
-
-| Problem | Fix |
-| --- | --- |
-| The store will not open, or the page is blank | MySQL is not running, or `core/db_cred.php` has the wrong login. |
-| Cannot sign in after registering | The account is not activated. Use the link in the email or in `logs/mail.log`. |
-| A photo will not upload | `uploads/` is not writable. |
-| A paid preset download returns 404 on Railway | Attach a persistent volume at `/data`, set `ASK_DOWNLOAD_DIR=/data/downloads`, and re-upload the preset file in Admin. |
-| Payment will not start | Check the Paystack test keys and `PAYSTACK_MODE` in `core/paystack_config.php`. |
-| No activation or reset email | Check `core/smtp_config.php`. The same message is in `logs/mail.log`. |
 
 ## Project structure
 

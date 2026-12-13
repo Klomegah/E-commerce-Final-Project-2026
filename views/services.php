@@ -19,6 +19,7 @@ require_once __DIR__ . '/../classes/SiteClass.php';
 require_once __DIR__ . '/../classes/AwardClass.php';
 
 $services = (new ServiceClass())->getActive();
+$paymentCurrency = paystack_checkout_currency();
 $fixed = array_values(array_filter($services, function ($s) { return $s['price_type'] === 'fixed'; }));
 $custom = array_values(array_filter($services, function ($s) { return $s['price_type'] === 'enquiry'; }));
 $selected = (int) ask_old('service_id', $_GET['service'] ?? 0);
@@ -103,6 +104,7 @@ require __DIR__ . '/layout/header.php';
                     <span class="price" data-money-ghs="<?= money_ghs($s['price']) ?>"><?= money($s['price']) ?></span>
                     <span class="label"><?= e($s['duration']) ?></span>
                 </div>
+                <p class="hint">Paystack charge: <?= e(money_fmt(ask_convert_from_ghs((float) $s['price'], $paymentCurrency), $paymentCurrency)) ?> (<?= e($paymentCurrency) ?>).</p>
                 <div class="cta-pair">
                     <button type="button" class="btn btn-outline btn-sm" data-service-detail
                             data-name="<?= e($s['name']) ?>"
