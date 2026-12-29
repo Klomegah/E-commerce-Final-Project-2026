@@ -11,15 +11,16 @@
  * - The Instagram address is the studio's. Bookings and the admin clock use Africa/Accra, which I set.
  */
 
-/* Studio details for AskPhotos (Sianeh A. Kpukuyou). */
+/* Studio details for AskPhotos (Cianeh A. Kpukuyou). */
 
 const ASK_SITE_NAME = 'AskPhotos';
-const ASK_OWNER_NAME = 'Sianeh';
-const ASK_OWNER_FULL = 'Sianeh A. Kpukuyou';
+const ASK_OWNER_NAME = 'Cianeh';
+const ASK_OWNER_FULL = 'Cianeh A. Kpukuyou';
 const ASK_CONTACT_EMAIL = 'Askphotoscompany@gmail.com';
 const ASK_CONTACT_PHONE = '';
 const ASK_LOCATION = 'Accra, Ghana';
 const ASK_CURRENCY_SYMBOL = 'GH₵';
+
 /* Units of each currency per 1 GHS. Catalog prices stay in cedis.
    One entry per currency used by ask_country_currency_map(). */
 const ASK_FX_FROM_GHS = [
@@ -43,8 +44,11 @@ const ASK_INSTAGRAM = 'https://www.instagram.com/askphotos_/';
 const ASK_ADMIN_TZ = 'Africa/Accra';
 const ASK_OWNER_TZ = 'Africa/Accra';
 
-/* Public address of the site, used for emails and Paystack callbacks.
-   Render sets RENDER_EXTERNAL_URL. Local XAMPP keeps the localhost address. */
+/* Fallback public address of the site, used when the current host is missing
+   or not one of ours. Keep the Railway URL here so the app still has a working
+   address if the custom domain fails. Request-time links prefer the host the
+   visitor is actually on. Render sets RENDER_EXTERNAL_URL. Local XAMPP keeps
+   the localhost address. */
 if (!defined('ASK_SITE_URL')) {
     $publicUrl = getenv('ASK_SITE_URL') ?: getenv('RENDER_EXTERNAL_URL') ?: '';
     if ($publicUrl === '') {

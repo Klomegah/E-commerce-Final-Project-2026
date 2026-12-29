@@ -23,6 +23,7 @@
  *        BREVO_API_KEY=xkeysib-...
  *        BREVO_FROM=AskPhotos <Askphotoscompany@gmail.com>
  *        ASK_SITE_URL=https://askphotos.up.railway.app
+ *        Keep this Railway address as the fallback if the custom domain fails.
  *
  * Resend — only after you verify your own domain:
  *   RESEND_API_KEY=re_...

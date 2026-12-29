@@ -15,10 +15,15 @@
  *
  * 1. Open https://console.cloud.google.com/apis/credentials
  * 2. Create an OAuth client ID (Application type: Web application)
- * 3. Authorized JavaScript origins: http://localhost
+ * 3. Authorized JavaScript origins:
+ *    http://localhost
+ *    https://www.askphotoss.com
+ *    https://askphotos.up.railway.app
  * 4. Authorized redirect URIs:
  *    http://localhost/E-commerce-Final-Project-2026/actions/google_callback_action.php
- *    (match your folder name if it differs)
+ *    https://www.askphotoss.com/actions/google_callback_action.php
+ *    https://askphotos.up.railway.app/actions/google_callback_action.php
+ *    (match your folder name if it differs; keep the Railway URI as the fallback)
  * 5. Paste the Client ID and Client secret below.
  */
 

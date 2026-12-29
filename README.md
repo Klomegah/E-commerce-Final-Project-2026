@@ -1,8 +1,9 @@
 # ASK Photos
 
-Online shop and booking site for AskPhotos, the Accra studio of Sianeh A. Kpukuyou ([@askphotos_](https://www.instagram.com/askphotos_/)). Visitors look through the work, buy prints and presets, book a service, and pay with Mobile Money or card through Paystack. The studio runs the shop, bookings, and the site from an admin area.
+Online shop and booking site for AskPhotos, the Accra studio of Cianeh A. Kpukuyou ([@askphotos_](https://www.instagram.com/askphotos_/)). Visitors look through the work, buy prints and presets, book a service, and pay with Mobile Money or card through Paystack. The studio runs the shop, bookings, and the site from an admin area.
 
-Live site: [askphotos.up.railway.app](https://askphotos.up.railway.app/)
+Live site: [www.askphotoss.com](https://www.askphotoss.com/)  
+Fallback: [askphotos.up.railway.app](https://askphotos.up.railway.app/)
 
 ## Main features
 

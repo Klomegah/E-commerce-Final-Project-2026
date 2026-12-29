@@ -511,9 +511,90 @@ function ask_not_found()
     ask_render_error_page(404);
 }
 
+/** Hostname from the current request, without a port. */
+function ask_request_hostname()
+{
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $host = preg_replace('/:\d+$/', '', $host);
+    return is_string($host) ? $host : '';
+}
+
 /**
- * Absolute URL for emails and Paystack callbacks. Built from ASK_SITE_URL,
- * never from the Host header, so links can't be pointed at another site.
+ * Hosts this shop is allowed to put in absolute links.
+ * Custom domain, Railway fallback, and local XAMPP all stay valid.
+ */
+function ask_allowed_hosts()
+{
+    static $hosts = null;
+    if ($hosts !== null) {
+        return $hosts;
+    }
+
+    $hosts = [
+        'localhost',
+        '127.0.0.1',
+        '::1',
+        'www.askphotoss.com',
+        'askphotoss.com',
+        'askphotos.up.railway.app',
+    ];
+
+    $candidates = [
+        defined('ASK_SITE_URL') ? ASK_SITE_URL : '',
+        getenv('RAILWAY_PUBLIC_DOMAIN') ?: '',
+        getenv('RAILWAY_STATIC_URL') ?: '',
+        getenv('RAILWAY_SERVICE_WEB_URL') ?: '',
+        getenv('RENDER_EXTERNAL_URL') ?: '',
+        getenv('RENDER_EXTERNAL_HOSTNAME') ?: '',
+    ];
+
+    foreach ($candidates as $value) {
+        $value = trim((string) $value);
+        if ($value === '') {
+            continue;
+        }
+        if (!preg_match('#^https?://#i', $value)) {
+            $value = 'https://' . $value;
+        }
+        $parsed = parse_url($value, PHP_URL_HOST);
+        if (is_string($parsed) && $parsed !== '') {
+            $hosts[] = strtolower($parsed);
+        }
+    }
+
+    $hosts = array_values(array_unique($hosts));
+    return $hosts;
+}
+
+/**
+ * Public origin for the current visit. Uses the request host when it is one
+ * of ours, otherwise ASK_SITE_URL (the Railway fallback on the live app).
+ */
+function ask_public_site_url()
+{
+    $hostname = ask_request_hostname();
+    if ($hostname !== '' && in_array($hostname, ask_allowed_hosts(), true)) {
+        $local = in_array($hostname, ['localhost', '127.0.0.1', '::1'], true);
+        $scheme = ($local && !ASK_IS_HTTPS) ? 'http' : 'https';
+        $hostHeader = $hostname;
+        if ($local) {
+            $rawHost = (string) ($_SERVER['HTTP_HOST'] ?? $hostname);
+            if (preg_match('/:\d+$/', $rawHost)) {
+                $hostHeader = $rawHost;
+            }
+            return $scheme . '://' . $hostHeader . rtrim(BASE_URL, '/');
+        }
+        return $scheme . '://' . $hostname;
+    }
+
+    return rtrim(ASK_SITE_URL, '/');
+}
+
+/**
+ * Absolute URL for emails, Google, and Paystack callbacks.
+ * Follows the current allowed host so the custom domain and the Railway
+ * fallback both return to the same place the visitor started. Unknown hosts
+ * fall back to ASK_SITE_URL.
  */
 function absolute_url($path)
 {
@@ -521,7 +602,7 @@ function absolute_url($path)
     if (strpos($path, BASE_URL) === 0) {
         $path = substr($path, strlen(BASE_URL));
     }
-    return rtrim(ASK_SITE_URL, '/') . '/' . ltrim($path, '/');
+    return rtrim(ask_public_site_url(), '/') . '/' . ltrim($path, '/');
 }
 
 function ask_sign_in(array $customer)

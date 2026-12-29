@@ -8,7 +8,7 @@
  *
  * Independent thought and direction:
  * - CrownCare had no Google sign-in. I created the OAuth client and chose the studio Google account.
- * - I fixed the live error "Access blocked: This app's request is invalid" by matching the redirect URI to google_callback_action.php on localhost and on Railway.
+ * - I fixed the live error "Access blocked: This app's request is invalid" by matching the redirect URI to google_callback_action.php on localhost, on the custom domain, and on Railway.
  * - The client id and secret are in google_config.php, which I filled and which is not committed.
  */
 

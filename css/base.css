@@ -22,6 +22,9 @@ html {
 
 /* Sticky header clearance for in-page anchors / section tabs */
 :root { --header-offset: 5.75rem; }
+@media (max-width: 720px) {
+    :root { --header-offset: 5.5rem; }
+}
 [id] { scroll-margin-top: var(--header-offset); }
 
 body {

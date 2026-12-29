@@ -308,8 +308,8 @@ INSERT INTO askphotos_settings (setting_key, setting_value) VALUES
 
 INSERT IGNORE INTO askphotos_settings (setting_key, setting_value) VALUES
 ('about_image', NULL),
-('about_title', 'Hi, I''m Sianeh.'),
-('about_body', 'I''m Sianeh A. Kpukuyou - Ask - a documentary lifestyle photographer, creative director and filmmaker based in Accra. My work celebrates dark skin and African stories in warm, sunlit frames.'),
+('about_title', 'Hi, I''m Cianeh.'),
+('about_body', 'I''m Cianeh A. Kpukuyou - Ask - a documentary lifestyle photographer, creative director and filmmaker based in Accra. My work celebrates dark skin and African stories in warm, sunlit frames.'),
 ('about_clients', 'WaterAid\nParamount\nTate Modern\nEl Anatsui\nBlack Women in Architecture'),
 ('home_subtitle', 'Photography, creative direction, film.'),
 ('home_slides', '[]');

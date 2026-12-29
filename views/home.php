@@ -10,6 +10,7 @@
  * - The first screen is her photographs, edge to edge. I rejected the version with extra sentences, including "photographs and prints in Ghana."
  * - The header sits on the picture. I took that from 1nri.store and then rejected a header that copied that site.
  * - I asked for a sign that the page continues, and I moved "see more of my work" until it was obvious.
+ * - On a phone those two lines dropped apart. They stay on one line, with the work link in the right corner.
  * - The service row on this page had to be larger. Client names stay, including ones I told you not to remove.
  */
 require_once __DIR__ . '/../core/core.php';
