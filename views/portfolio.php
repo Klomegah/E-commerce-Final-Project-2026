@@ -32,8 +32,8 @@ $portfolioStory = function (array $w) use ($behindModel) {
     return $stories[0] ?? null;
 };
 
-/* Every uploaded work is on the page, ordered so similar colours sit together. */
-$works = ask_sort_by_color(array_values($all));
+/* Every uploaded work is on the page, in the order set in admin. */
+$works = array_values($all);
 $frameMap = $site->portfolioFrames(array_column($works, 'item_id'));
 
 $pageTitle = 'Images';
@@ -66,7 +66,11 @@ require __DIR__ . '/layout/header.php';
                 <div class="cf-scene">
                     <?php foreach ($works as $i => $w):
                         $story = $portfolioStory($w);
-                        $img = print_image_url($w['image']);
+                        $coverFile = trim((string) ($w['image'] ?? ''));
+                        if ($coverFile === '') {
+                            $coverFile = trim((string) (($frameMap[(int) $w['item_id']][0]['image'] ?? '')));
+                        }
+                        $img = print_image_url($coverFile);
                         $meta = implode(' · ', array_filter([$w['client'], $w['year_made']]));
                         $storyUrl = $story ? (BASE_URL . 'views/behind_post.php?slug=' . rawurlencode($story['slug'])) : '';
                         $pressLabel = trim((string) ($w['press_label'] ?? ''));
@@ -89,14 +93,13 @@ require __DIR__ . '/layout/header.php';
                                              draggable="false" decoding="async">
                                     <?php else: ?>
                                         <?= print_visual([
-                                            'image' => $w['image'],
+                                            'image' => $coverFile,
                                             'title' => $w['title'],
                                             'code' => '',
                                             'print_id' => $w['item_id'],
                                             'orientation' => $w['orientation'] ?: 'landscape',
                                         ], 'cf-bg-fallback') ?>
                                     <?php endif; ?>
-                                    <div class="cf-gutter" aria-hidden="true"></div>
                                 </div>
                     <?php
                         $sheetHtml = ob_get_clean();
@@ -115,11 +118,7 @@ require __DIR__ . '/layout/header.php';
                              role="group" aria-roledescription="photograph"
                              aria-label="<?= e($w['title']) ?>"
                              aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
-                            <div class="cf-page" data-side="l" data-cf-page>
-                                <?= $sheetHtml ?>
-                                <div class="cf-shade" aria-hidden="true"></div>
-                            </div>
-                            <div class="cf-page" data-side="r" data-cf-page>
+                            <div class="cf-page" data-cf-page>
                                 <?= $sheetHtml ?>
                                 <div class="cf-shade" aria-hidden="true"></div>
                             </div>

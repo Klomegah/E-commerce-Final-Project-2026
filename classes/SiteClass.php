@@ -39,7 +39,7 @@ class SiteClass extends Database
         (new SchemaClass())->ensureAll();
         return $this->fetchAll(
             self::PORTFOLIO_SELECT . ($activeOnly ? ' WHERE w.is_active = 1' : '')
-            . ' ORDER BY w.year_made DESC, w.sort_order, w.created_at DESC'
+            . ' ORDER BY w.sort_order ASC, w.created_at DESC, w.item_id DESC'
         );
     }
 
@@ -80,7 +80,41 @@ class SiteClass extends Database
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             'ssisssssii', $params
         );
-        return $this->lastId();
+        $id = $this->lastId();
+        $max = $this->fetchOne('SELECT COALESCE(MAX(sort_order), -1) AS n FROM askphotos_portfolio WHERE item_id <> ?', 'i', [$id]);
+        $this->execute(
+            'UPDATE askphotos_portfolio SET sort_order = ? WHERE item_id = ?',
+            'ii',
+            [(int) ($max['n'] ?? -1) + 1, $id]
+        );
+        return $id;
+    }
+
+    /** Moves a portfolio work one step in the order shown on the Images page. */
+    public function movePortfolioItem($id, $direction)
+    {
+        require_once __DIR__ . '/SchemaClass.php';
+        (new SchemaClass())->ensureAll();
+        $rows = $this->fetchAll('SELECT item_id FROM askphotos_portfolio ORDER BY sort_order ASC, created_at DESC, item_id DESC');
+        $ids = array_map('intval', array_column($rows, 'item_id'));
+        $index = array_search((int) $id, $ids, true);
+        if ($index === false) {
+            return;
+        }
+        $swap = $index + ((int) $direction < 0 ? -1 : 1);
+        if ($swap < 0 || $swap >= count($ids)) {
+            return;
+        }
+        $held = $ids[$index];
+        $ids[$index] = $ids[$swap];
+        $ids[$swap] = $held;
+        foreach ($ids as $order => $itemId) {
+            $this->execute(
+                'UPDATE askphotos_portfolio SET sort_order = ? WHERE item_id = ?',
+                'ii',
+                [(int) $order, (int) $itemId]
+            );
+        }
     }
 
     /** One story belongs to one portfolio piece. Passing 0 clears it. */

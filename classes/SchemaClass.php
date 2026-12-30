@@ -95,6 +95,37 @@ class SchemaClass extends Database
                 KEY idx_frames_item (item_id, sort_order)
             ) ENGINE=InnoDB"
         );
+        $unordered = $this->fetchOne(
+            'SELECT COUNT(*) AS n FROM askphotos_portfolio WHERE sort_order = 0'
+        );
+        $total = $this->fetchOne('SELECT COUNT(*) AS n FROM askphotos_portfolio');
+        if ($unordered && $total && (int) $unordered['n'] === (int) $total['n'] && (int) $total['n'] > 1) {
+            $rows = $this->fetchAll(
+                'SELECT item_id FROM askphotos_portfolio ORDER BY year_made DESC, sort_order, created_at DESC, item_id DESC'
+            );
+            foreach ($rows as $order => $row) {
+                $this->execute(
+                    'UPDATE askphotos_portfolio SET sort_order = ? WHERE item_id = ?',
+                    'ii',
+                    [(int) $order, (int) $row['item_id']]
+                );
+            }
+        }
+        /* Extra photographs were saved, but the cover stayed empty, so the work looked blank. */
+        $this->conn->query(
+            "UPDATE askphotos_portfolio w
+             INNER JOIN (
+                SELECT f.item_id, f.image
+                FROM askphotos_portfolio_frames f
+                INNER JOIN (
+                    SELECT item_id, MIN(frame_id) AS frame_id
+                    FROM askphotos_portfolio_frames
+                    GROUP BY item_id
+                ) first_frame ON first_frame.frame_id = f.frame_id
+             ) pick ON pick.item_id = w.item_id
+             SET w.image = pick.image
+             WHERE w.image IS NULL OR w.image = ''"
+        );
         $this->conn->query(
             "CREATE TABLE IF NOT EXISTS askphotos_now_films (
                 film_id INT AUTO_INCREMENT PRIMARY KEY,

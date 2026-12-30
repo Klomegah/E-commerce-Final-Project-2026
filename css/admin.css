@@ -216,25 +216,6 @@ a.stat:hover { border-color: #FFFFFF; }
     align-items: center;
     gap: 8px 12px;
 }
-.form-stack label.home-slide-pos,
-.home-slide-pos {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 13px;
-    font-weight: 500;
-}
-.admin-main .form-stack label.home-slide-pos input[type="number"] {
-    width: 2.6rem;
-    min-width: 2.6rem;
-    max-width: 2.6rem;
-    height: 1.6rem;
-    padding: 0 2px;
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.6rem;
-}
 .film-sort {
     display: flex;
     align-items: center;

@@ -71,9 +71,6 @@ require __DIR__ . '/../layout/admin_header.php';
                             <input type="range" name="slide_y[]" min="0" max="100" value="<?= (int) $slide['y'] ?>" data-slide-y aria-label="Shift the photo up or down">
                         </label>
                         <div class="home-slide-moves">
-                            <label class="home-slide-pos">Position
-                                <input type="number" min="1" step="1" inputmode="numeric" data-slide-pos value="<?= (int) $i + 1 ?>" aria-label="Position in the sequence">
-                            </label>
                             <div class="home-slide-shift">
                                 <button type="button" class="btn btn-outline btn-sm" data-slide-up>Up</button>
                                 <button type="button" class="btn btn-outline btn-sm" data-slide-down>Down</button>

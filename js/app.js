@@ -1248,9 +1248,7 @@
     /* ---------- Portfolio cover flow ---------- */
     var coverflow = document.querySelector('[data-coverflow]');
     if (coverflow) {
-        var OPEN = 5;
-        var SIDE = 58;
-        var FOLD = 174;
+        var SIDE = 28;
         var clamp = function (v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; };
         var spreadAspect = function (sw, sh) {
             return sw < 640 && sh > sw ? 0.86 : 1.25;
@@ -1267,17 +1265,12 @@
             var out = d > 1 ? d - 1 : 0;
             var x = s * (a * (w * 0.5 + w * 0.03) + out * w * 0.055);
             var z = -(a * w * 0.42 + out * w * 0.06);
-            var fold = a * a;
-            var left = p > 0 ? OPEN + (FOLD - OPEN) * fold : OPEN + (SIDE - OPEN) * a;
-            var right = p < 0 ? -(OPEN + (FOLD - OPEN) * fold) : -(OPEN + (SIDE - OPEN) * a);
-            var shade = function (deg) { return clamp((Math.abs(deg) - OPEN) / 140, 0, 0.38); };
+            var turn = s * SIDE * a;
             return {
                 x: x,
                 z: z,
-                left: left,
-                right: right,
-                shadeLeft: shade(left),
-                shadeRight: shade(right),
+                turn: turn,
+                shade: clamp(a * 0.28, 0, 0.28),
                 opacity: clamp(7.2 - d, 0, 1),
                 hidden: d > 7.2
             };
@@ -1329,15 +1322,10 @@
                 el.style.visibility = 'visible';
                 el.style.opacity = String(q.opacity);
                 el.style.transform = 'translate3d(' + q.x.toFixed(2) + 'px,0,' + q.z.toFixed(2) + 'px)';
-                var l = pageEls[i * 2];
-                var r = pageEls[i * 2 + 1];
-                if (l) {
-                    l.style.transform = 'rotateY(' + q.left.toFixed(2) + 'deg)';
-                    l.style.setProperty('--cf-s', q.shadeLeft.toFixed(3));
-                }
-                if (r) {
-                    r.style.transform = 'rotateY(' + q.right.toFixed(2) + 'deg)';
-                    r.style.setProperty('--cf-s', q.shadeRight.toFixed(3));
+                var page = pageEls[i];
+                if (page) {
+                    page.style.transform = 'rotateY(' + q.turn.toFixed(2) + 'deg)';
+                    page.style.setProperty('--cf-s', q.shade.toFixed(3));
                 }
             }
             paintGrade();
@@ -2261,54 +2249,37 @@
             });
         }
 
-        function numberRows() {
-            Array.prototype.forEach.call(slides.querySelectorAll('[data-slide-row]'), function (row, i) {
-                var pos = row.querySelector('[data-slide-pos]');
-                if (pos) pos.value = String(i + 1);
-            });
-        }
-
-        function moveToIndex(row, index) {
-            var rows = Array.prototype.filter.call(slides.querySelectorAll('[data-slide-row]'), function (item) {
-                return item !== row;
-            });
-            var target = Math.max(0, Math.min(rows.length, index));
-            slides.insertBefore(row, rows[target] || null);
-            numberRows();
+        function moveSlide(row, dir) {
+            if (!row) return;
+            var sibling = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+            while (sibling && !sibling.hasAttribute('data-slide-row')) {
+                sibling = dir < 0 ? sibling.previousElementSibling : sibling.nextElementSibling;
+            }
+            if (!sibling) return;
+            if (dir < 0) slides.insertBefore(row, sibling);
+            else slides.insertBefore(sibling, row);
             reindexReplace();
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.submit();
         }
 
         slides.addEventListener('click', function (e) {
+            var up = e.target.closest('[data-slide-up]');
+            var down = e.target.closest('[data-slide-down]');
+            if ((up || down) && slides.contains(up || down)) {
+                e.preventDefault();
+                moveSlide((up || down).closest('[data-slide-row]'), up ? -1 : 1);
+                return;
+            }
             var remove = e.target.closest('[data-slide-remove]');
             if (!remove || !slides.contains(remove)) return;
             e.preventDefault();
             if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
             var gone = remove.closest('[data-slide-row]');
             if (gone) gone.remove();
-            numberRows();
             reindexReplace();
             if (typeof form.requestSubmit === 'function') form.requestSubmit();
             else form.submit();
-        });
-
-        var posTimer;
-        function applyPosition(pos) {
-            var row = pos.closest('[data-slide-row]');
-            var next = parseInt(pos.value, 10);
-            if (!row || !next) return;
-            moveToIndex(row, next - 1);
-        }
-        slides.addEventListener('input', function (e) {
-            var pos = e.target.closest('[data-slide-pos]');
-            if (!pos || !slides.contains(pos)) return;
-            clearTimeout(posTimer);
-            posTimer = setTimeout(function () { applyPosition(pos); }, 250);
-        });
-        slides.addEventListener('change', function (e) {
-            var pos = e.target.closest('[data-slide-pos]');
-            if (!pos || !slides.contains(pos)) return;
-            clearTimeout(posTimer);
-            applyPosition(pos);
         });
 
         var dragRow = null;
@@ -2323,8 +2294,9 @@
         slides.addEventListener('dragend', function () {
             if (dragRow) dragRow.classList.remove('is-dragging');
             dragRow = null;
-            numberRows();
             reindexReplace();
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.submit();
         });
         slides.addEventListener('dragover', function (e) {
             e.preventDefault();
@@ -3048,9 +3020,15 @@
             var panel = item.querySelector('[data-nav-panel]');
             if (!trigger || !panel) return;
 
+            var hoverOpened = false;
             trigger.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
+                /* Hover already opened the menu. A click should keep it open. */
+                if (hoverOpened && !panel.hidden) {
+                    hoverOpened = false;
+                    return;
+                }
                 var open = panel.hidden;
                 closeAll();
                 if (open) {
@@ -3064,12 +3042,14 @@
                     closeAll(item);
                     panel.hidden = false;
                     trigger.setAttribute('aria-expanded', 'true');
+                    hoverOpened = true;
                 }
             });
             item.addEventListener('mouseleave', function () {
                 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                     panel.hidden = true;
                     trigger.setAttribute('aria-expanded', 'false');
+                    hoverOpened = false;
                 }
             });
         });

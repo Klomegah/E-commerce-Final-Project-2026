@@ -36,12 +36,33 @@ require __DIR__ . '/../layout/admin_header.php';
             <tbody>
             <?php foreach ($items as $i): ?>
                 <tr>
-                    <td class="thumb-cell"><?= print_visual(['image' => $i['image'], 'title' => $i['title'], 'code' => '', 'print_id' => $i['item_id'], 'orientation' => 'square']) ?></td>
+                    <?php
+                    $thumb = trim((string) ($i['image'] ?? ''));
+                    if ($thumb === '') {
+                        $thumbFrames = $site->getPortfolioFrames((int) $i['item_id']);
+                        $thumb = trim((string) ($thumbFrames[0]['image'] ?? ''));
+                    }
+                    ?>
+                    <td class="thumb-cell"><?= print_visual(['image' => $thumb, 'title' => $i['title'], 'code' => '', 'print_id' => $i['item_id'], 'orientation' => 'square']) ?></td>
                     <td><?= e($i['title']) ?></td>
                     <td><?= e($i['year_made'] ?: '-') ?></td>
                     <td><?= !empty($i['on_homepage']) ? 'Yes' : '<span class="muted">—</span>' ?></td>
                     <td class="row-actions">
                         <div class="act-pair">
+                            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate>
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="move_portfolio">
+                                <input type="hidden" name="item_id" value="<?= (int) $i['item_id'] ?>">
+                                <input type="hidden" name="dir" value="-1">
+                                <button class="btn btn-outline btn-sm" type="submit">Up</button>
+                            </form>
+                            <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate>
+                                <?= ask_csrf_field() ?>
+                                <input type="hidden" name="op" value="move_portfolio">
+                                <input type="hidden" name="item_id" value="<?= (int) $i['item_id'] ?>">
+                                <input type="hidden" name="dir" value="1">
+                                <button class="btn btn-outline btn-sm" type="submit">Down</button>
+                            </form>
                             <a class="btn btn-edit btn-sm" href="?edit=<?= (int) $i['item_id'] ?>">Edit</a>
                             <form action="<?= BASE_URL ?>actions/admin_site_action.php" method="post" novalidate data-confirm="Delete this work?">
                                 <?= ask_csrf_field() ?>

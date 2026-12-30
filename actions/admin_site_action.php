@@ -265,7 +265,19 @@ switch ($_POST['op'] ?? '') {
                 }
             }
         }
+        $saved = $site->getPortfolioItem($id);
+        if ($saved && trim((string) ($saved['image'] ?? '')) === '') {
+            $framesNow = $site->getPortfolioFrames($id);
+            if ($framesNow) {
+                $site->setPortfolioImage($id, $framesNow[0]['image']);
+            }
+        }
         ask_form_success(BASE_URL . 'views/admin/portfolio.php', 'Portfolio saved.');
+        break;
+
+    case 'move_portfolio':
+        $site->movePortfolioItem((int) ($_POST['item_id'] ?? 0), (int) ($_POST['dir'] ?? 0));
+        ask_form_success(BASE_URL . 'views/admin/portfolio.php', 'Order saved.');
         break;
 
     case 'delete_portfolio':
