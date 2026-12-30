@@ -4,7 +4,7 @@
  * Independent Contribution: 30%
  *
  * AI-assisted sections:
- * - Reads the database size and the stored photograph bytes, then turns that into used, left, and a full warning.
+ * - Reads the database size, MySQL's own files and logs, and the stored photograph bytes, then turns that into used, left, and a full warning.
  *
  * Independent thought and direction:
  * - The photographs sit in MySQL, on the same disk as the rest of the shop data. I wanted her to see how much of that disk is left without opening the host account.
@@ -51,6 +51,43 @@ class StorageClass extends Database
             return number_format($bytes / 1000, 0, '.', '') . ' KB';
         }
         return $bytes . ' B';
+    }
+
+    /**
+     * Everything MySQL keeps on the disk: data files (the shop's and its own),
+     * the redo log, and the binary logs that record each change, uploads included.
+     * Returns 0 if the data files cannot be read, so the table sizes are used.
+     */
+    private function serverBytes()
+    {
+        try {
+            $files = $this->fetchOne(
+                'SELECT COALESCE(SUM(TOTAL_EXTENTS * EXTENT_SIZE), 0) AS used FROM information_schema.FILES'
+            );
+            $total = (int) ($files['used'] ?? 0);
+        } catch (Throwable $e) {
+            return 0;
+        }
+        if ($total === 0) {
+            return 0;
+        }
+
+        try {
+            $redo = $this->fetchOne('SELECT @@innodb_redo_log_capacity AS used');
+            $total += (int) ($redo['used'] ?? 0);
+        } catch (Throwable $e) {
+            // Older MySQL has no such setting.
+        }
+
+        try {
+            foreach ($this->fetchAll('SHOW BINARY LOGS') as $log) {
+                $total += (int) ($log['File_size'] ?? 0);
+            }
+        } catch (Throwable $e) {
+            // Binary logging is off, or this account may not list the logs.
+        }
+
+        return $total;
     }
 
     /**
@@ -106,9 +143,7 @@ class StorageClass extends Database
         if ($photos > $mediaTable) {
             $used = max(0, $schema - $mediaTable) + $photos;
         }
-        if ($used < $photos) {
-            $used = $photos;
-        }
+        $used = max($used, $photos, $this->serverBytes());
 
         $left = max(0, $capacity - $used);
         $percent = $capacity > 0 ? min(100, round(100 * $used / $capacity, 1)) : 0.0;
