@@ -41,9 +41,9 @@ require __DIR__ . '/../layout/admin_header.php';
         <span class="muted"><?= (int) $storage['photo_count'] ?> saved <?= (int) $storage['photo_count'] === 1 ? 'file' : 'files' ?></span>
     </div>
     <div class="stat">
-        <span class="label">Other shop data</span>
+        <span class="label">Everything else</span>
         <strong><?= e(StorageClass::label($otherBytes)) ?></strong>
-        <span class="muted">orders, bookings, and the rest</span>
+        <span class="muted">orders, bookings, and the database's own files</span>
     </div>
 </div>
 
