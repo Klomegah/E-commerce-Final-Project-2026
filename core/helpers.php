@@ -12,6 +12,7 @@
  * - I asked why a print needed a code, had it explained, and kept print_code. I removed softcopy as a file type on a print.
  * - The images are served from the saved file, not from a path that disappears. I wanted that after I reloaded and some of the live photographs were gone.
  * - A link on a print or a story is a real URL. I removed the forced portfolio / shop / exhibition types.
+ * - An upload now stops when the estimated photograph disk has no room left.
  */
 
 require_once __DIR__ . '/currency.php';
@@ -354,6 +355,10 @@ function ask_store_image($file, $prefix = 'img')
     $bytes = file_get_contents($file['tmp_name']);
     if ($bytes === false || $bytes === '') {
         return [null, 'The image could not be read. Please try again.'];
+    }
+    require_once __DIR__ . '/../classes/StorageClass.php';
+    if (!(new StorageClass())->roomFor(strlen($bytes))) {
+        return [null, 'There is not enough storage left for that photograph. Remove unused photographs, then try again.'];
     }
     $name = $prefix . '_' . bin2hex(random_bytes(8)) . '.' . $types[$info[2]];
     require_once __DIR__ . '/../classes/MediaClass.php';

@@ -16,7 +16,7 @@ Fallback: [askphotos.up.railway.app](https://askphotos.up.railway.app/)
 - Work pages: images, Behind the image, exhibitions, awards, and Narrating Our Waka (NOW).
 - Prices are stored in cedis and shown in the visitor's currency.
 - Register, then open the activation link before signing in. Google sign-in is optional.
-- Admin: dashboard (revenue, orders to print, new enquiries), shop orders, service orders, prints, sizes, paper, presets, services and availability, home and about, portfolio, customers, and an activity log.
+- Admin: dashboard (revenue, orders to print, new enquiries), storage (a close estimate of photograph disk used and left), shop orders, service orders, prints, sizes, paper, presets, services and availability, home and about, portfolio, customers, and an activity log.
 
 ## Run it locally
 

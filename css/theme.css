@@ -424,7 +424,10 @@ html[data-theme="light"] .stat {
     color: var(--ink);
 }
 html[data-theme="light"] a.stat:hover,
-html[data-theme="light"] .stat-alert { border-color: var(--ink); }
+html[data-theme="light"] .stat-alert,
+html[data-theme="light"] .storage-warn { border-color: var(--ink); }
+html[data-theme="light"] .storage-full { border-color: var(--error); }
+html[data-theme="light"] .storage-full .storage-warning { color: var(--error); }
 html[data-theme="light"] .seg,
 html[data-theme="light"] .seg a + a { border-color: var(--line-strong); }
 html[data-theme="light"] .seg a { color: var(--ink); }

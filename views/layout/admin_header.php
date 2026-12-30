@@ -10,12 +10,14 @@
  * - From the admin pages I could not get back to the public site. I asked for that way back, without a second line saying the viewer is an admin.
  * - The rail uses the same black as the public site. A hover that turned the whole menu black was not usable, and I stopped it.
  * - The admin stays signed in. I kept sending this back while the session was ending the admin with everyone else.
+ * - Storage sits in Overview, next to Dashboard, so the disk figure has its own tab.
  */
 $adminActive = $adminActive ?? '';
 $groups = [
     'Overview' => [
         'dashboard' => ['index.php', 'Dashboard'],
         'analytics' => ['analytics.php', 'Analytics'],
+        'storage' => ['storage.php', 'Storage'],
     ],
     'Orders' => [
         'orders' => ['orders.php', 'Shop orders'],

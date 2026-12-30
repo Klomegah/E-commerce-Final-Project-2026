@@ -14,6 +14,7 @@ require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../classes/OrderClass.php';
 require_once __DIR__ . '/../../classes/ServiceClass.php';
 require_once __DIR__ . '/../../classes/CustomerClass.php';
+require_once __DIR__ . '/../../classes/StorageClass.php';
 
 require_admin();
 
@@ -23,6 +24,7 @@ $o = $orderModel->countByStatus();
 $b = $serviceModel->countByStatus();
 $recent = array_slice($orderModel->listForAdmin(), 0, 6);
 $newEnquiries = $serviceModel->listBookings('enquiry');
+$storage = (new StorageClass())->snapshot();
 
 $pageTitle = 'Dashboard';
 $adminActive = 'dashboard';
@@ -38,6 +40,11 @@ require __DIR__ . '/../layout/admin_header.php';
     <div class="stat"><span class="label">Print revenue</span><strong><?= money($orderModel->paidRevenue()) ?></strong></div>
     <div class="stat"><span class="label">Services revenue</span><strong><?= money($serviceModel->paidRevenue()) ?></strong></div>
     <div class="stat"><span class="label">Customers</span><strong><?= (new CustomerClass())->countCustomers() ?></strong></div>
+    <a class="stat<?= $storage['level'] !== 'ok' ? ' stat-alert' : '' ?>" href="storage.php">
+        <span class="label">Storage left</span>
+        <strong><?= e($storage['left_label']) ?></strong>
+        <span class="muted"><?= e($storage['used_label']) ?> used</span>
+    </a>
 </div>
 
 <div class="admin-cols">
